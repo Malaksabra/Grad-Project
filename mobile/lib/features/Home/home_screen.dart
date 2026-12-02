@@ -6,6 +6,8 @@ import 'widgets/section_card.dart';
 import 'widgets/welcome_card.dart';
 // استيراد شاشة الطفل بالدوائر البصرية
 import 'child_dashboard_screen.dart';
+import '../child_follow_up/follow_up_texts.dart';
+import '../child_follow_up/widgets/follow_up_home_card.dart';
 
 class HomeScreen extends StatelessWidget {
   const HomeScreen({super.key, this.onSectionTap});
@@ -111,7 +113,11 @@ class HomeScreen extends StatelessWidget {
                         ],
                       ),
                     ),
-                    Icon(Icons.arrow_forward_ios_rounded, color: Color(0xFF1B4D2E), size: 18),
+                    Icon(
+                      Icons.arrow_forward_ios_rounded,
+                      color: Color(0xFF1B4D2E),
+                      size: 18,
+                    ),
                   ],
                 ),
               ),
@@ -151,6 +157,17 @@ class HomeScreen extends StatelessWidget {
               iconAsset: HomeAssets.socialSituations,
               colors: HomeStyle.socialSituations,
             ),
+            const SizedBox(height: HomeStyle.cardSpacing),
+            Text(
+              FollowUpTexts.homeHeading,
+              style: Theme.of(context).textTheme.headlineSmall?.copyWith(
+                fontFamily: HomeStyle.headingFont,
+                fontWeight: FontWeight.w700,
+                color: HomeStyle.primaryText,
+              ),
+            ),
+            const SizedBox(height: HomeStyle.cardSpacing),
+            const FollowUpHomeCard(),
           ],
         ),
       ),
@@ -158,13 +175,13 @@ class HomeScreen extends StatelessWidget {
   }
 
   Widget _buildSection(
-      HomeProgress progress,
-      HomeSection section, {
-        required String title,
-        required String description,
-        required String iconAsset,
-        required HomeSectionColors colors,
-      }) {
+    HomeProgress progress,
+    HomeSection section, {
+    required String title,
+    required String description,
+    required String iconAsset,
+    required HomeSectionColors colors,
+  }) {
     return Padding(
       padding: const EdgeInsets.only(bottom: HomeStyle.cardSpacing),
       child: SectionCard(
