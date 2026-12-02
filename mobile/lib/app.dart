@@ -4,6 +4,8 @@ import 'package:flutter_localizations/flutter_localizations.dart';
 import 'app_shell.dart';
 import 'core/constants/app_constants.dart';
 import 'core/theme/app_theme.dart';
+// التعديل: استيراد شاشة الطفل
+import 'features/home/child_dashboard_screen.dart';
 
 class App extends StatelessWidget {
   const App({super.key});
@@ -21,7 +23,7 @@ class App extends StatelessWidget {
         GlobalWidgetsLocalizations.delegate,
         GlobalCupertinoLocalizations.delegate,
       ],
-      home: const AppShell(),
+      home: const ChildDashboardScreen(), // التعديل: كانت AppShell
     );
   }
 }
