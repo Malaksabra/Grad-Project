@@ -5,6 +5,8 @@ import 'home_progress.dart';
 import 'home_style.dart';
 import 'widgets/section_card.dart';
 import 'widgets/welcome_card.dart';
+import '../child_follow_up/follow_up_texts.dart';
+import '../child_follow_up/widgets/follow_up_home_card.dart';
 
 class HomeScreen extends StatefulWidget {
   const HomeScreen({super.key, this.onSectionTap});
@@ -218,6 +220,17 @@ class _HomeScreenState extends State<HomeScreen> {
               iconAsset: HomeAssets.socialSituations,
               colors: HomeStyle.socialSituations,
             ),
+            const SizedBox(height: HomeStyle.cardSpacing),
+            Text(
+              FollowUpTexts.homeHeading,
+              style: Theme.of(context).textTheme.headlineSmall?.copyWith(
+                fontFamily: HomeStyle.headingFont,
+                fontWeight: FontWeight.w700,
+                color: HomeStyle.primaryText,
+              ),
+            ),
+            const SizedBox(height: HomeStyle.cardSpacing),
+            const FollowUpHomeCard(),
           ],
         ),
       ),
@@ -225,13 +238,13 @@ class _HomeScreenState extends State<HomeScreen> {
   }
 
   Widget _buildSection(
-      HomeProgress progress,
-      HomeSection section, {
-        required String title,
-        required String description,
-        required String iconAsset,
-        required HomeSectionColors colors,
-      }) {
+    HomeProgress progress,
+    HomeSection section, {
+    required String title,
+    required String description,
+    required String iconAsset,
+    required HomeSectionColors colors,
+  }) {
     return Padding(
       padding: const EdgeInsets.only(bottom: HomeStyle.cardSpacing),
       child: SectionCard(
