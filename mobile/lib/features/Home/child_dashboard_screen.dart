@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 // استيراد الشاشات الفعلية
+import '../../app_shell.dart';
+import '../parent_lock/parent_lock.dart';
 import '../../features/daily_routines/routine_details_screen.dart';
 import '../../features/daily_routines/self_reliance_categories_screen.dart';
 import '../../features/games/screens/child_game_screen.dart';
@@ -120,7 +122,21 @@ class _ChildDashboardScreenState extends State<ChildDashboardScreen> {
                   padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 14),
                   child: Row(
                     children: [
-                      const Text('✨', style: TextStyle(fontSize: 22)),
+                  IconButton(
+                  icon: const Icon(
+                  Icons.lock_outline_rounded,
+                    color: Color(0xFF1E3A8A),
+                  ),
+            tooltip: 'جزء الأهل',
+            onPressed: () async {
+              final isUnlocked = await requireParentUnlock(context);
+              if (!isUnlocked || !context.mounted) return;
+              Navigator.push(
+                context,
+                MaterialPageRoute(builder: (_) => const AppShell()),
+              );
+            },
+          ),
                       const SizedBox(width: 8),
                       const Expanded(
                         child: Center(

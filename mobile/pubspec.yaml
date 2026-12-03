@@ -39,6 +39,12 @@ dependencies:
   flutter_tts: ^4.2.5
   audioplayers: ^6.0.0 # تم إضافة مكتبة الصوت هنا
   shared_preferences: ^2.5.3
+  local_auth: ^2.3.0
+  flutter_secure_storage: ^10.3.4
+  google_sign_in: ^7.2.0
+  crypto: ^3.0.8
+  local_auth_android: ^1.0.52
+  local_auth_darwin: ^1.6.0
 dev_dependencies:
   flutter_test:
     sdk: flutter
