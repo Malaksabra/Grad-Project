@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
+import 'package:grad_project/core/stars/stars_manager.dart';
 
 import '../communication_colors.dart';
 import '../communication_texts.dart';
@@ -47,7 +48,15 @@ class _SignsScreenState extends State<SignsScreen> {
     super.dispose();
   }
 
-  void _goTo(_Step step) => setState(() => _step = step);
+  void _goTo(_Step step) {
+    setState(() => _step = step);
+    if (step == _Step.result) {
+      StarsManager.instance.awardStarForUnit(
+        type: StarUnitType.signSituation,
+        unitId: 'sign_$_index',
+      );
+    }
+  }
 
   void _onClipFinished() {
     // Replaying the clip later must not send the child back a step.
@@ -207,12 +216,6 @@ class _SignsScreenState extends State<SignsScreen> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        const Text(
-          '⭐',
-          textAlign: TextAlign.center,
-          style: TextStyle(fontSize: 64),
-        ),
-        const SizedBox(height: 8),
         Text(
           CommunicationTexts.allDone,
           textAlign: TextAlign.center,

@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 
-
 class HomeSectionColors {
   const HomeSectionColors({
     required this.background,
@@ -19,7 +18,6 @@ class HomeStyle {
   static const Color screenBackground = Color(0xFFF3F9FF);
   static const Color appBarBackground = Colors.white;
   static const Color primaryText = Color(0xFF1F2A44);
-  static const Color star = Color(0xFFF5B400);
   static const Color badgeBorder = Color(0xFFD6E8F7);
   static const Color progressTrack = Colors.white;
   static const Color iconCircle = Colors.white;
@@ -55,9 +53,7 @@ class HomeStyle {
   static const double iconCircleSize = 76;
   static const double iconSize = 44;
   static const double progressHeight = 12;
-  static const double starsBadgeWidth = 100;
 }
-
 
 class HomeAssets {
   const HomeAssets._();

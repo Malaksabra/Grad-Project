@@ -1,9 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 
-import 'app_shell.dart';
 import 'core/constants/app_constants.dart';
 import 'core/theme/app_theme.dart';
+// التعديل: استيراد شاشة الطفل
+import 'features/home/child_dashboard_screen.dart';
 import 'features/parent_lock/parent_lock.dart';
 
 class App extends StatelessWidget {
@@ -29,7 +30,7 @@ class App extends StatelessWidget {
           GlobalCupertinoLocalizations.delegate,
         ],
         // The parents make a PIN before anything else.
-        home: const ParentLockGate(child: AppShell()),
+        home: const ParentLockGate(child: ChildDashboardScreen()),
       ),
     );
   }

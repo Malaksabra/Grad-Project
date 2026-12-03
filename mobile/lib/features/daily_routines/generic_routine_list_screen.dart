@@ -4,12 +4,10 @@ import 'generic_routine_active_screen.dart';
 
 class GenericRoutineListScreen extends StatelessWidget {
   final RoutineData routine;
-  final int currentStars;
 
   const GenericRoutineListScreen({
     super.key,
     required this.routine,
-    required this.currentStars,
   });
 
   @override
@@ -32,22 +30,6 @@ class GenericRoutineListScreen extends StatelessWidget {
                   const Expanded(
                     child: Center(
                       child: Text('الصبح', style: TextStyle(fontSize: 22, fontWeight: FontWeight.bold, color: Color(0xFF1E2A44))),
-                    ),
-                  ),
-                  // 3. النجوم أصبحت على الشمال
-                  Container(
-                    padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
-                    decoration: BoxDecoration(
-                      color: Colors.white,
-                      borderRadius: BorderRadius.circular(24),
-                      border: Border.all(color: const Color(0xFFDCE8F5), width: 2),
-                    ),
-                    child: Row(
-                      children: [
-                        Text('$currentStars', style: const TextStyle(fontSize: 18, fontWeight: FontWeight.bold)),
-                        const SizedBox(width: 6),
-                        const Icon(Icons.star_rounded, color: Color(0xFFF5B82E), size: 24),
-                      ],
                     ),
                   ),
                 ],
@@ -170,7 +152,6 @@ class GenericRoutineListScreen extends StatelessWidget {
                                       MaterialPageRoute(
                                         builder: (context) => GenericRoutineActiveScreen(
                                           routine: routine,
-                                          currentStars: currentStars,
                                         ),
                                       ),
                                     );

@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:grad_project/core/stars/stars_manager.dart';
 
 import '../../../shared/widgets/section_top_bar.dart';
 import '../social_activities.dart';
@@ -99,17 +100,17 @@ class SocialSituationsScreen extends StatelessWidget {
     final rowCount = (socialActivities.length / _columnCount).ceil();
     final heightForRows =
         (availableHeight - _gridBottomPadding - _gap * (rowCount - 1)) /
-        rowCount;
+            rowCount;
 
     return heightForRows
         .clamp(
-          textScaler.scale(_minCardHeight),
-          textScaler.scale(_maxCardHeight),
-        )
+      textScaler.scale(_minCardHeight),
+      textScaler.scale(_maxCardHeight),
+    )
         .toDouble();
   }
 
-  /// Opens the story of a card. Cards without a story yet do nothing.
+  /// Opens the story of a card. Cards without a story yet do nothing and award no stars.
   void _openActivity(BuildContext context, SocialActivity activity) {
     final String? storyId = switch (activity.title) {
       SocialSituationsTexts.share => QuestionStoryIds.sharing,

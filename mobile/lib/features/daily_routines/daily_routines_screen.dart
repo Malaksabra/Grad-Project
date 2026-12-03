@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 
 import '../../shared/widgets/section_top_bar.dart';
-import '../Home/home_progress.dart';
 import 'routine_details_screen.dart'; // استيراد صفحة تفاصيل الروتين
 import 'self_reliance_categories_screen.dart'; // استيراد صفحة أنشطة أعتمد على نفسي
 
@@ -20,13 +19,6 @@ class _DailyRoutinesScreenState extends State<DailyRoutinesScreen> {
   static const Color cardColor = Color(0xFFE3F6E8);
   static const Color edgeColor = Color(0xFF4CBB7F);
   static const Color textColor = Color(0xFF1B4D2E);
-
-  /// النجوم دلوقتي مصدرها واحد: HomeProgress، فبتظهر في كل الأقسام.
-  void _syncStars(int? updatedStars) {
-    if (updatedStars == null) return;
-    final delta = updatedStars - HomeProgress.instance.stars;
-    if (delta > 0) HomeProgress.instance.addStars(delta);
-  }
 
   @override
   Widget build(BuildContext context) {
@@ -54,17 +46,15 @@ class _DailyRoutinesScreenState extends State<DailyRoutinesScreen> {
                             child: _RoutineCard(
                               title: 'الروتين اليومي',
                               imagePath:
-                                  'assets/images/daily_routines/image3.png',
-                              onTap: () async {
-                                final updatedStars =
-                                    await Navigator.push<int>(
+                              'assets/images/daily_routines/image3.png',
+                              onTap: () {
+                                Navigator.push(
                                   context,
                                   MaterialPageRoute(
                                     builder: (context) =>
-                                        const RoutineDetailsScreen(),
+                                    const RoutineDetailsScreen(),
                                   ),
                                 );
-                                _syncStars(updatedStars);
                               },
                             ),
                           ),
@@ -73,20 +63,15 @@ class _DailyRoutinesScreenState extends State<DailyRoutinesScreen> {
                             child: _RoutineCard(
                               title: 'الاعتماد على النفس',
                               imagePath:
-                                  'assets/images/daily_routines/image4.jpg',
-                              onTap: () async {
-                                final updatedStars =
-                                    await Navigator.push<int>(
+                              'assets/images/daily_routines/image4.jpg',
+                              onTap: () {
+                                Navigator.push(
                                   context,
                                   MaterialPageRoute(
                                     builder: (context) =>
-                                        SelfRelianceCategoriesScreen(
-                                      currentStars:
-                                          HomeProgress.instance.stars,
-                                    ),
+                                    const SelfRelianceCategoriesScreen(),
                                   ),
                                 );
-                                _syncStars(updatedStars);
                               },
                             ),
                           ),
@@ -119,8 +104,11 @@ class _HeaderCard extends StatelessWidget {
             const CircleAvatar(
               radius: 30,
               backgroundColor: Colors.white,
-              child: Icon(Icons.calendar_month_rounded,
-                  size: 32, color: Color(0xFF6C7BD9)),
+              child: Icon(
+                Icons.calendar_month_rounded,
+                size: 32,
+                color: Color(0xFF6C7BD9),
+              ),
             ),
             const SizedBox(width: 16),
             Expanded(

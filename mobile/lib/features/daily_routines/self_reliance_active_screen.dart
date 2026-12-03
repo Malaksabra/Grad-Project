@@ -3,12 +3,10 @@ import 'routine_model.dart';
 
 class SelfRelianceActiveScreen extends StatefulWidget {
   final RoutineData routine;
-  final int initialStars;
 
   const SelfRelianceActiveScreen({
     super.key,
     required this.routine,
-    required this.initialStars,
   });
 
   @override
@@ -17,19 +15,8 @@ class SelfRelianceActiveScreen extends StatefulWidget {
 
 class _SelfRelianceActiveScreenState extends State<SelfRelianceActiveScreen> {
   int currentStepIndex = 0;
-  late int sessionStars;
-
-  @override
-  void initState() {
-    super.initState();
-    sessionStars = widget.initialStars;
-  }
 
   void _nextStep() {
-    setState(() {
-      sessionStars += 5;
-    });
-
     if (currentStepIndex < widget.routine.steps.length - 1) {
       setState(() {
         currentStepIndex++;
@@ -41,7 +28,7 @@ class _SelfRelianceActiveScreenState extends State<SelfRelianceActiveScreen> {
         builder: (context) => AlertDialog(
           shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
           title: const Text('شاطر يا بطل! 🎉', textAlign: TextAlign.center, style: TextStyle(color: Color(0xFF1B4D2E), fontWeight: FontWeight.bold)),
-          content: Text('عملت نشاط ${widget.routine.title} بنفسك واكتسبت نجوم جديدة!', textAlign: TextAlign.center, style: const TextStyle(fontSize: 16)),
+          content: Text('عملت نشاط ${widget.routine.title} بنفسك!', textAlign: TextAlign.center, style: const TextStyle(fontSize: 16)),
           actions: [
             Center(
               child: ElevatedButton(
@@ -52,7 +39,7 @@ class _SelfRelianceActiveScreenState extends State<SelfRelianceActiveScreen> {
                 ),
                 onPressed: () {
                   Navigator.pop(context);
-                  Navigator.pop(context, sessionStars);
+                  Navigator.pop(context, true);
                 },
                 child: const Text('حسناً', style: TextStyle(color: Colors.white, fontSize: 16, fontWeight: FontWeight.bold)),
               ),
@@ -98,7 +85,7 @@ class _SelfRelianceActiveScreenState extends State<SelfRelianceActiveScreen> {
                   // زر الرجوع على اليمين
                   IconButton(
                     icon: const Icon(Icons.arrow_forward_ios_rounded, color: Color(0xFF1E2A44)),
-                    onPressed: () => Navigator.pop(context, sessionStars),
+                    onPressed: () => Navigator.pop(context),
                   ),
                   const Expanded(
                     child: Center(
@@ -107,26 +94,6 @@ class _SelfRelianceActiveScreenState extends State<SelfRelianceActiveScreen> {
                         style: TextStyle(fontSize: 20, fontWeight: FontWeight.bold, color: Color(0xFF1E2A44)),
                         overflow: TextOverflow.ellipsis,
                       ),
-                    ),
-                  ),
-                  // النجوم على الشمال
-                  Container(
-                    padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
-                    decoration: BoxDecoration(
-                      color: Colors.white,
-                      borderRadius: BorderRadius.circular(24),
-                      border: Border.all(color: const Color(0xFFDCE8F5), width: 2),
-                    ),
-                    child: Row(
-                      children: [
-                        Text('$sessionStars', style: const TextStyle(fontSize: 18, fontWeight: FontWeight.bold)),
-                        const SizedBox(width: 6),
-                        Icon(
-                          sessionStars > 0 ? Icons.star_rounded : Icons.star_border_rounded,
-                          color: const Color(0xFFF5B82E),
-                          size: 24,
-                        ),
-                      ],
                     ),
                   ),
                 ],
@@ -278,14 +245,14 @@ class _SelfRelianceActiveScreenState extends State<SelfRelianceActiveScreen> {
                               children: [
                                 Flexible(
                                   child: Text(
-                                    isLastStep ? 'خلصت كله!' : 'الخطوة التالية (+5 ⭐)',
+                                    isLastStep ? 'خلصت كله!' : 'الخطوة التالية',
                                     style: const TextStyle(fontSize: 14, fontWeight: FontWeight.bold, color: Colors.white),
                                     overflow: TextOverflow.ellipsis,
                                   ),
                                 ),
                                 const SizedBox(width: 4),
-                                Icon(
-                                  isLastStep ? Icons.star_rounded : Icons.arrow_forward_rounded,
+                                const Icon(
+                                  Icons.arrow_forward_rounded,
                                   color: Colors.white,
                                   size: 20,
                                 ),
