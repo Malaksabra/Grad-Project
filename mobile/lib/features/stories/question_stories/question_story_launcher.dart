@@ -16,7 +16,7 @@ class QuestionStoryLauncher {
     QuestionStoryRepository? repository,
     StoryProfileStorage? storage,
   }) : _repository = repository ?? AssetQuestionStoryRepository(),
-       _storage = storage ?? SharedPreferencesStoryProfileStorage();
+        _storage = storage ?? SharedPreferencesStoryProfileStorage();
 
   final QuestionStoryRepository _repository;
   final StoryProfileStorage _storage;
@@ -73,9 +73,9 @@ class QuestionStoryLauncher {
   /// The saved names, or the ones the parents enter now. Null when the
   /// parents leave the screen without saving.
   Future<StoryProfile?> _resolveProfile(
-    BuildContext context,
-    QuestionStoryLibrary library,
-  ) async {
+      BuildContext context,
+      QuestionStoryLibrary library,
+      ) async {
     final saved = await _storage.read();
     if (saved != null) return saved;
     if (!context.mounted) return null;
@@ -86,9 +86,9 @@ class QuestionStoryLauncher {
   }
 
   Future<StoryProfile?> _askForNames(
-    BuildContext context,
-    StoryProfile initialProfile,
-  ) {
+      BuildContext context,
+      StoryProfile initialProfile,
+      ) {
     return Navigator.of(context).push<StoryProfile>(
       MaterialPageRoute<StoryProfile>(
         builder: (_) => StoryProfileScreen(initialProfile: initialProfile),

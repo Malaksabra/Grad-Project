@@ -1,8 +1,6 @@
 import 'package:flutter/material.dart';
 
-import '../../features/Home/home_progress.dart';
-
-/// Top bar for section pages: back-to-home button and the shared stars badge.
+/// Top bar for section pages: back-to-home button.
 class SectionTopBar extends StatelessWidget {
   const SectionTopBar({super.key, required this.onBack, this.title});
 
@@ -34,40 +32,6 @@ class SectionTopBar extends StatelessWidget {
                 ),
               ),
             ),
-          ),
-          ListenableBuilder(
-            listenable: HomeProgress.instance,
-            builder: (context, _) {
-              final stars = HomeProgress.instance.stars;
-              return Container(
-                padding:
-                    const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
-                decoration: BoxDecoration(
-                  color: Colors.white,
-                  borderRadius: BorderRadius.circular(24),
-                  border: Border.all(color: const Color(0xFFDCE8F5), width: 2),
-                ),
-                child: Row(
-                  children: [
-                    Text(
-                      '$stars',
-                      style: const TextStyle(
-                        fontSize: 18,
-                        fontWeight: FontWeight.bold,
-                      ),
-                    ),
-                    const SizedBox(width: 6),
-                    Icon(
-                      stars > 0
-                          ? Icons.star_rounded
-                          : Icons.star_border_rounded,
-                      color: const Color(0xFFF5B82E),
-                      size: 24,
-                    ),
-                  ],
-                ),
-              );
-            },
           ),
         ],
       ),
