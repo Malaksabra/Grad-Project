@@ -1,22 +1,39 @@
 import 'package:flutter/material.dart';
+import 'package:grad_project/core/stars/stars_manager.dart';
 
 import 'home_progress.dart';
 import 'home_style.dart';
 import 'widgets/section_card.dart';
 import 'widgets/welcome_card.dart';
-// استيراد شاشة الطفل بالدوائر البصرية
-import 'child_dashboard_screen.dart';
 import '../child_follow_up/follow_up_texts.dart';
 import '../child_follow_up/widgets/follow_up_home_card.dart';
 
-class HomeScreen extends StatelessWidget {
+class HomeScreen extends StatefulWidget {
   const HomeScreen({super.key, this.onSectionTap});
 
   final ValueChanged<HomeSection>? onSectionTap;
 
   @override
+  State<HomeScreen> createState() => _HomeScreenState();
+}
+
+class _HomeScreenState extends State<HomeScreen> {
+  @override
+  void initState() {
+    super.initState();
+    StarsManager.instance.enterParentPreview();
+  }
+
+  @override
+  void dispose() {
+    StarsManager.instance.exitParentPreview();
+    super.dispose();
+  }
+
+  @override
   Widget build(BuildContext context) {
     final progress = HomeProgress.instance;
+    final stars = StarsManager.instance;
 
     return Scaffold(
       backgroundColor: HomeStyle.screenBackground,
@@ -40,38 +57,84 @@ class HomeScreen extends StatelessWidget {
             color: HomeStyle.primaryText,
           ),
         ),
-        // الـ actions بتنتهي عند الشمال في RTL فالنجوم هتظهر فوق شمال
-        actions: [
-          Padding(
-            padding: const EdgeInsetsDirectional.only(
-              end: HomeStyle.screenPadding,
-            ),
-            child: Center(
-              child: ListenableBuilder(
-                listenable: progress,
-                builder: (context, _) => _StarsBadge(stars: progress.stars),
-              ),
-            ),
-          ),
-        ],
       ),
       body: ListenableBuilder(
-        listenable: progress,
+        listenable: Listenable.merge([progress, stars]),
         builder: (context, _) => ListView(
           padding: const EdgeInsets.all(HomeStyle.screenPadding),
           children: [
             const WelcomeCard(),
             const SizedBox(height: HomeStyle.cardSpacing),
 
-            // 🌟 كارت الانتقال لعالم الطفل (مضاف بكل هدوء وبنفس استايل التطبيق)
+            // 🌟 كارت عرض نجوم الطفل للأهل (وضع معاينة فقط بدون إضافة نجوم)
+            Container(
+              width: double.infinity,
+              padding: const EdgeInsets.all(16),
+              decoration: BoxDecoration(
+                color: const Color(0xFFFFF8E1),
+                borderRadius: BorderRadius.circular(20),
+                border: Border.all(color: const Color(0xFFFFB300), width: 2),
+              ),
+              child: Row(
+                children: [
+                  const CircleAvatar(
+                    backgroundColor: Color(0xFFFFECB3),
+                    radius: 22,
+                    child: Text('⭐', style: TextStyle(fontSize: 22)),
+                  ),
+                  const SizedBox(width: 14),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        const Text(
+                          'نجوم طفلي اليوم',
+                          style: TextStyle(
+                            fontSize: 15,
+                            fontWeight: FontWeight.bold,
+                            color: Color(0xFF5D4037),
+                          ),
+                        ),
+                        const SizedBox(height: 2),
+                        Text(
+                          'إجمالي النجوم المكتسبة: ${stars.totalStars} ⭐ (التجربة هنا لا تضيف نجومًا)',
+                          style: const TextStyle(
+                            fontSize: 12,
+                            color: Color(0xFF795548),
+                            fontWeight: FontWeight.w600,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                  Container(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 12,
+                      vertical: 6,
+                    ),
+                    decoration: BoxDecoration(
+                      color: const Color(0xFFFFB300),
+                      borderRadius: BorderRadius.circular(14),
+                    ),
+                    child: Text(
+                      '${stars.totalStars}',
+                      style: const TextStyle(
+                        fontSize: 16,
+                        fontWeight: FontWeight.bold,
+                        color: Colors.white,
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+            const SizedBox(height: HomeStyle.cardSpacing),
+
+            // 🌟 كارت الانتقال لعالم الطفل
             GestureDetector(
               onTap: () {
-                Navigator.push(
-                  context,
-                  MaterialPageRoute(
-                    builder: (context) => const ChildDashboardScreen(),
-                  ),
-                );
+                StarsManager.instance.exitParentPreview();
+                Navigator.pop(context);
               },
               child: Container(
                 width: double.infinity,
@@ -191,40 +254,9 @@ class HomeScreen extends StatelessWidget {
         colors: colors,
         completed: progress.completedOf(section),
         total: progress.totalOf(section),
-        onTap: onSectionTap == null ? null : () => onSectionTap!(section),
-      ),
-    );
-  }
-}
-
-class _StarsBadge extends StatelessWidget {
-  const _StarsBadge({required this.stars});
-
-  final int stars;
-
-  @override
-  Widget build(BuildContext context) {
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 6),
-      decoration: BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.circular(24),
-        border: Border.all(color: HomeStyle.badgeBorder),
-      ),
-      child: Row(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          const Icon(Icons.star_rounded, color: HomeStyle.star),
-          const SizedBox(width: 6),
-          Text(
-            '$stars',
-            style: Theme.of(context).textTheme.titleMedium?.copyWith(
-              fontFamily: HomeStyle.headingFont,
-              fontWeight: FontWeight.w700,
-              color: HomeStyle.primaryText,
-            ),
-          ),
-        ],
+        onTap: widget.onSectionTap == null
+            ? null
+            : () => widget.onSectionTap!(section),
       ),
     );
   }

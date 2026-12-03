@@ -19,10 +19,6 @@ class HomeProgress extends ChangeNotifier {
     for (final section in HomeSection.values) section: 0,
   };
 
-  int _stars = 0;
-
-  int get stars => _stars;
-
   int completedOf(HomeSection section) => _completed[section]!;
 
   int totalOf(HomeSection section) => _totals[section]!;
@@ -30,11 +26,6 @@ class HomeProgress extends ChangeNotifier {
   void markStepCompleted(HomeSection section) {
     if (completedOf(section) >= totalOf(section)) return;
     _completed[section] = completedOf(section) + 1;
-    notifyListeners();
-  }
-
-  void addStars(int amount) {
-    _stars += amount;
     notifyListeners();
   }
 }

@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:grad_project/core/stars/stars_manager.dart';
 
 import '../../stories_colors.dart';
 import '../../stories_texts.dart';
@@ -58,7 +59,13 @@ class _QuestionStoryScreenState extends State<QuestionStoryScreen> {
     }
   }
 
-  void _openMyStory() {
+  Future<void> _openMyStory() async {
+    await StarsManager.instance.awardStarForUnit(
+      type: StarUnitType.story,
+      unitId: widget.story.id,
+    );
+    if (!mounted) return;
+
     Navigator.of(context).pushReplacement(
       MaterialPageRoute<void>(
         builder: (_) => MyStoryScreen(

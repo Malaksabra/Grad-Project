@@ -1,28 +1,18 @@
 import 'package:flutter/material.dart';
+import 'package:grad_project/core/stars/stars_manager.dart';
 import 'routine_model.dart';
 import 'self_reliance_active_screen.dart';
 
 class SelfRelianceCategoriesScreen extends StatefulWidget {
-  final int currentStars;
-
-  const SelfRelianceCategoriesScreen({
-    super.key,
-    required this.currentStars,
-  });
+  const SelfRelianceCategoriesScreen({super.key});
 
   @override
-  State<SelfRelianceCategoriesScreen> createState() => _SelfRelianceCategoriesScreenState();
+  State<SelfRelianceCategoriesScreen> createState() =>
+      _SelfRelianceCategoriesScreenState();
 }
 
-class _SelfRelianceCategoriesScreenState extends State<SelfRelianceCategoriesScreen> {
-  late int stars;
-
-  @override
-  void initState() {
-    super.initState();
-    stars = widget.currentStars;
-  }
-
+class _SelfRelianceCategoriesScreenState
+    extends State<SelfRelianceCategoriesScreen> {
   static const Color mintContainerColor = Color(0xFFE3F6E8);
   static const Color mintBorderColor = Color(0xFF4CBB7F);
   static const Color darkTextColor = Color(0xFF1B4D2E);
@@ -59,8 +49,11 @@ class _SelfRelianceCategoriesScreenState extends State<SelfRelianceCategoriesScr
                 children: [
                   // زر الرجوع على اليمين
                   IconButton(
-                    icon: const Icon(Icons.arrow_forward_ios_rounded, color: Color(0xFF1E2A44)),
-                    onPressed: () => Navigator.pop(context, stars),
+                    icon: const Icon(
+                      Icons.arrow_forward_ios_rounded,
+                      color: Color(0xFF1E2A44),
+                    ),
+                    onPressed: () => Navigator.pop(context),
                   ),
                   const Expanded(
                     child: Center(
@@ -72,26 +65,6 @@ class _SelfRelianceCategoriesScreenState extends State<SelfRelianceCategoriesScr
                           color: Color(0xFF1E2A44),
                         ),
                       ),
-                    ),
-                  ),
-                  // النجوم على الشمال
-                  Container(
-                    padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
-                    decoration: BoxDecoration(
-                      color: Colors.white,
-                      borderRadius: BorderRadius.circular(24),
-                      border: Border.all(color: const Color(0xFFDCE8F5), width: 2),
-                    ),
-                    child: Row(
-                      children: [
-                        Text('$stars', style: const TextStyle(fontSize: 18, fontWeight: FontWeight.bold)),
-                        const SizedBox(width: 6),
-                        Icon(
-                          stars > 0 ? Icons.star_rounded : Icons.star_border_rounded,
-                          color: const Color(0xFFF5B82E),
-                          size: 24,
-                        ),
-                      ],
                     ),
                   ),
                 ],
@@ -121,9 +94,15 @@ class _SelfRelianceCategoriesScreenState extends State<SelfRelianceCategoriesScr
                       child: Row(
                         children: [
                           Container(
-                            decoration: const BoxDecoration(color: mintContainerColor, shape: BoxShape.circle),
+                            decoration: const BoxDecoration(
+                              color: mintContainerColor,
+                              shape: BoxShape.circle,
+                            ),
                             child: IconButton(
-                              icon: const Icon(Icons.volume_up_rounded, color: mintBorderColor),
+                              icon: const Icon(
+                                Icons.volume_up_rounded,
+                                color: mintBorderColor,
+                              ),
                               onPressed: () {},
                             ),
                           ),
@@ -171,7 +150,8 @@ class _SelfRelianceCategoriesScreenState extends State<SelfRelianceCategoriesScr
                           GridView.builder(
                             shrinkWrap: true,
                             physics: const NeverScrollableScrollPhysics(),
-                            gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
+                            gridDelegate:
+                            const SliverGridDelegateWithFixedCrossAxisCount(
                               crossAxisCount: 2,
                               crossAxisSpacing: 14,
                               mainAxisSpacing: 14,
@@ -180,31 +160,35 @@ class _SelfRelianceCategoriesScreenState extends State<SelfRelianceCategoriesScr
                             itemCount: morningRoutinesData.length,
                             itemBuilder: (context, index) {
                               final routine = morningRoutinesData[index];
-                              final String? cardImage = getBestRoutineImage(routine.id);
+                              final String? cardImage = getBestRoutineImage(
+                                routine.id,
+                              );
 
                               return GestureDetector(
                                 onTap: () async {
-                                  final updatedStars = await Navigator.push<int>(
+                                  final completed = await Navigator.push<bool>(
                                     context,
                                     MaterialPageRoute(
                                       builder: (_) => SelfRelianceActiveScreen(
                                         routine: routine,
-                                        initialStars: stars,
                                       ),
                                     ),
                                   );
-
-                                  if (updatedStars != null) {
-                                    setState(() {
-                                      stars = updatedStars;
-                                    });
+                                  if (completed == true) {
+                                    await StarsManager.instance.awardStarForUnit(
+                                      type: StarUnitType.selfReliance,
+                                      unitId: routine.id,
+                                    );
                                   }
                                 },
                                 child: Container(
                                   decoration: BoxDecoration(
                                     color: Colors.white,
                                     borderRadius: BorderRadius.circular(22),
-                                    border: Border.all(color: const Color(0xFFD0E8D7), width: 1.5),
+                                    border: Border.all(
+                                      color: const Color(0xFFD0E8D7),
+                                      width: 1.5,
+                                    ),
                                     boxShadow: [
                                       BoxShadow(
                                         color: Colors.black.withOpacity(0.05),
@@ -223,11 +207,12 @@ class _SelfRelianceCategoriesScreenState extends State<SelfRelianceCategoriesScr
                                             ? Image.asset(
                                           cardImage,
                                           fit: BoxFit.contain,
-                                          errorBuilder: (_, __, ___) => Icon(
-                                            routine.icon,
-                                            size: 50,
-                                            color: mintBorderColor,
-                                          ),
+                                          errorBuilder: (_, __, ___) =>
+                                              Icon(
+                                                routine.icon,
+                                                size: 50,
+                                                color: mintBorderColor,
+                                              ),
                                         )
                                             : Icon(
                                           routine.icon,

@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:grad_project/core/stars/stars_manager.dart';
 
 import '../data/level_storage.dart';
 import '../data/shared_preferences_level_storage.dart';
@@ -53,9 +54,17 @@ class _ChildGameScreenState extends State<ChildGameScreen> {
     });
   }
 
-  // Only saves the day. The page is not rebuilt, so the child still sees the
-  // end of the round until leaving.
-  void _onFinished() => _settings.markFinished(_today);
+  // Only saves the day and awards the daily star for the completed game unit.
+  // The page is not rebuilt, so the child still sees the end of the round
+  // until leaving.
+  void _onFinished() {
+    _settings.markFinished(_today);
+    final unitId = '${_settings.selectedGame.name}_${_settings.selectedLevel}';
+    StarsManager.instance.awardStarForUnit(
+      type: StarUnitType.game,
+      unitId: unitId,
+    );
+  }
 
   @override
   void dispose() {

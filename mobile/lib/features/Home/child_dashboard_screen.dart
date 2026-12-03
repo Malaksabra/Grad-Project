@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:grad_project/core/stars/stars_manager.dart';
 // استيراد الشاشات الفعلية
 import '../../features/daily_routines/routine_details_screen.dart';
 import '../../features/daily_routines/self_reliance_categories_screen.dart';
@@ -7,6 +8,9 @@ import '../../features/social_situations/screens/social_situations_screen.dart';
 import '../../features/stories/stories_texts.dart';
 import '../../features/communication/screens/what_i_want_screen.dart';
 import '../../features/communication/screens/signs_screen.dart';
+// التعديل: استيراد صفحة الأهل
+import '../../app_shell.dart';
+
 class ChildDashboardScreen extends StatefulWidget {
   const ChildDashboardScreen({super.key});
 
@@ -15,8 +19,6 @@ class ChildDashboardScreen extends StatefulWidget {
 }
 
 class _ChildDashboardScreenState extends State<ChildDashboardScreen> {
-  int totalStars = 0; // إجمالي النجوم المكتسبة
-
   @override
   Widget build(BuildContext context) {
     // قائمة الأنشطة والدوائر البصرية للطفل (بما فيها دائرة الألعاب كشكل بصري شبه الإشارات)
@@ -33,7 +35,7 @@ class _ChildDashboardScreenState extends State<ChildDashboardScreen> {
         'imagePath': 'assets/images/daily_routines/image4.jpg',
         'color': const Color(0xFF1565C0),
         'gradient': [const Color(0xFFEBF5FF), const Color(0xFFBBDEFB)],
-        'screen': SelfRelianceCategoriesScreen(currentStars: totalStars),
+        'screen': const SelfRelianceCategoriesScreen(),
       },
       {
         'title': 'الألعاب ', // دائرة الألعاب المضافة كشكل بصري شبه الإشارات
@@ -43,12 +45,11 @@ class _ChildDashboardScreenState extends State<ChildDashboardScreen> {
         'screen': const ChildGameScreen(),
       },
       {
-      'title': 'أقول نفسي في إيه؟',
-      'icon': Icons.record_voice_over_rounded,
-      'color': const Color(0xFFE65100),
-      'gradient': [const Color(0xFFFFF3E0), const Color(0xFFFFCC80)],
-      'screen': const WhatIWantScreen(),
-
+        'title': 'أقول نفسي في إيه؟',
+        'icon': Icons.record_voice_over_rounded,
+        'color': const Color(0xFFE65100),
+        'gradient': [const Color(0xFFFFF3E0), const Color(0xFFFFCC80)],
+        'screen': const WhatIWantScreen(),
       },
       {
         'title': 'الإشارات ',
@@ -71,6 +72,59 @@ class _ChildDashboardScreenState extends State<ChildDashboardScreen> {
 
     return Scaffold(
       backgroundColor: const Color(0xFFEBF8FF), // خلفية سماوية فاتحة ومبهجة ومليئة بالحيوية
+      // التعديل: زر صغير تحت يفتح صفحة الأهل
+      bottomNavigationBar: SafeArea(
+        child: Padding(
+          padding: const EdgeInsets.fromLTRB(24, 6, 24, 12),
+          child: Container(
+            height: 52,
+            decoration: BoxDecoration(
+              gradient: const LinearGradient(
+                colors: [Color(0xFF38BDF8), Color(0xFF0284C7)],
+                begin: Alignment.topLeft,
+                end: Alignment.bottomRight,
+              ),
+              borderRadius: BorderRadius.circular(26),
+              boxShadow: [
+                BoxShadow(
+                  color: const Color(0xFF0284C7).withOpacity(0.35),
+                  blurRadius: 12,
+                  offset: const Offset(0, 5),
+                ),
+              ],
+            ),
+            child: Material(
+              color: Colors.transparent,
+              child: InkWell(
+                borderRadius: BorderRadius.circular(26),
+                onTap: () => Navigator.push(
+                  context,
+                  MaterialPageRoute(builder: (_) => const AppShell()),
+                ),
+                child: const Row(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  children: [
+                    Icon(
+                      Icons.family_restroom_rounded,
+                      size: 24,
+                      color: Colors.white,
+                    ),
+                    SizedBox(width: 10),
+                    Text(
+                      'لوحة الأهل',
+                      style: TextStyle(
+                        fontSize: 17,
+                        fontWeight: FontWeight.w900,
+                        color: Colors.white,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ),
+          ),
+        ),
+      ),
       body: Stack(
         children: [
           // 🎨 أشكال خلفية حيوية ومررحة تكسر الملل
@@ -134,38 +188,50 @@ class _ChildDashboardScreenState extends State<ChildDashboardScreen> {
                           ),
                         ),
                       ),
-                      Container(
-                        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
-                        decoration: BoxDecoration(
-                          color: Colors.white,
-                          borderRadius: BorderRadius.circular(24),
-                          border: Border.all(color: const Color(0xFFFFD54F), width: 2.5),
-                          boxShadow: [
-                            BoxShadow(
-                              color: const Color(0xFFFFB300).withOpacity(0.25),
-                              blurRadius: 8,
-                              offset: const Offset(0, 3),
+                      ListenableBuilder(
+                        listenable: StarsManager.instance,
+                        builder: (context, _) {
+                          final totalStars = StarsManager.instance.totalStars;
+                          return Container(
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: 14,
+                              vertical: 8,
                             ),
-                          ],
-                        ),
-                        child: Row(
-                          children: [
-                            Text(
-                              '$totalStars',
-                              style: const TextStyle(
-                                fontSize: 18,
-                                fontWeight: FontWeight.bold,
-                                color: Color(0xFF1E3A8A),
+                            decoration: BoxDecoration(
+                              color: Colors.white,
+                              borderRadius: BorderRadius.circular(24),
+                              border: Border.all(
+                                color: const Color(0xFFFFD54F),
+                                width: 2.5,
                               ),
+                              boxShadow: [
+                                BoxShadow(
+                                  color: const Color(0xFFFFB300).withOpacity(0.25),
+                                  blurRadius: 8,
+                                  offset: const Offset(0, 3),
+                                ),
+                              ],
                             ),
-                            const SizedBox(width: 6),
-                            const Icon(
-                              Icons.star_rounded,
-                              color: Color(0xFFFFB300),
-                              size: 26,
+                            child: Row(
+                              children: [
+                                Text(
+                                  '$totalStars',
+                                  style: const TextStyle(
+                                    fontSize: 18,
+                                    fontWeight: FontWeight.bold,
+                                    color: Color(0xFF1E3A8A),
+                                  ),
+                                ),
+                                const SizedBox(width: 6),
+                                const Icon(
+                                  Icons.star_rounded,
+                                  color: Color(0xFFFFB300),
+                                  size: 26,
+                                ),
+                              ],
                             ),
-                          ],
-                        ),
+                          );
+                        },
                       ),
                     ],
                   ),
@@ -261,18 +327,13 @@ class _ChildDashboardScreenState extends State<ChildDashboardScreen> {
 
                             return GestureDetector(
                               onTap: item['screen'] != null
-                                  ? () async {
-                                final updatedStars = await Navigator.push<int>(
+                                  ? () {
+                                Navigator.push(
                                   context,
                                   MaterialPageRoute(
                                     builder: (_) => item['screen'],
                                   ),
                                 );
-                                if (updatedStars != null) {
-                                  setState(() {
-                                    totalStars = updatedStars;
-                                  });
-                                }
                               }
                                   : null, // لو مفيش شاشة زي الإشارات والألعاب حالياً، مش هتعمل أكشن
                               child: Column(
