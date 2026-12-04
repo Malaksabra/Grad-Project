@@ -184,24 +184,51 @@ class _AccountTile extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final account = controller.linkedAccount;
+    // The button goes under the text, not beside it: on a small phone or
+    // with large text, a button beside it does not fit.
     if (account == null) {
-      return ListTile(
-        leading: const Icon(Icons.account_circle_outlined),
-        title: const Text(ParentLockTexts.noAccount),
-        trailing: FilledButton.tonal(
+      return _TileWithButton(
+        tile: const ListTile(
+          leading: Icon(Icons.account_circle_outlined),
+          title: Text(ParentLockTexts.noAccount),
+        ),
+        button: FilledButton.tonal(
           onPressed: () => _link(context),
           child: const Text(ParentLockTexts.signInWithGoogle),
         ),
       );
     }
-    return ListTile(
-      leading: const Icon(Icons.account_circle_rounded),
-      title: const Text(ParentLockTexts.linkedAs),
-      subtitle: Text(account.email, textDirection: TextDirection.ltr),
-      trailing: TextButton(
+    return _TileWithButton(
+      tile: ListTile(
+        leading: const Icon(Icons.account_circle_rounded),
+        title: const Text(ParentLockTexts.linkedAs),
+        subtitle: Text(account.email, textDirection: TextDirection.ltr),
+      ),
+      button: TextButton(
         onPressed: () => _unlink(context),
         child: const Text(ParentLockTexts.unlink),
       ),
+    );
+  }
+}
+
+class _TileWithButton extends StatelessWidget {
+  const _TileWithButton({required this.tile, required this.button});
+
+  final Widget tile;
+  final Widget button;
+
+  @override
+  Widget build(BuildContext context) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        tile,
+        Padding(
+          padding: const EdgeInsets.symmetric(horizontal: ParentLockStyle.gap),
+          child: button,
+        ),
+      ],
     );
   }
 }

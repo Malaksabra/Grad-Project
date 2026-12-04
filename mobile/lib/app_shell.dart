@@ -7,7 +7,6 @@ import 'features/Home/home_progress.dart';
 import 'features/Home/home_screen.dart';
 import 'features/games/screens/games_screen.dart';
 import 'features/social_situations/screens/social_situations_screen.dart';
-import 'features/home/child_dashboard_screen.dart';
 
 /// The main frame of the app: the current section page and the tab bar.
 class AppShell extends StatefulWidget {
@@ -55,7 +54,7 @@ class _AppShellState extends State<AppShell> {
       AppTab.routines => DailyRoutinesScreen(onBack: _goHome),
       AppTab.socialSituations => SocialSituationsScreen(onBack: _goHome),
 
-    // تمرير onBack: _goHome لشاشة الألعاب لحل المشكلة نهائياً
+      // تمرير onBack: _goHome لشاشة الألعاب لحل المشكلة نهائياً
       AppTab.play => GamesScreen(onBack: _goHome),
     };
   }

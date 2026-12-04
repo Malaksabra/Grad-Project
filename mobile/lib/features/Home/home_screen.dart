@@ -7,6 +7,8 @@ import 'widgets/section_card.dart';
 import 'widgets/welcome_card.dart';
 import '../child_follow_up/follow_up_texts.dart';
 import '../child_follow_up/widgets/follow_up_home_card.dart';
+import '../parent_lock/parent_lock.dart';
+import '../parent_lock/parent_lock_texts.dart';
 
 class HomeScreen extends StatefulWidget {
   const HomeScreen({super.key, this.onSectionTap});
@@ -21,12 +23,19 @@ class _HomeScreenState extends State<HomeScreen> {
   @override
   void initState() {
     super.initState();
-    StarsManager.instance.enterParentPreview();
+    // Told after the frame: the child's page under this one listens to the
+    // stars, and it must not be rebuilt while this page is being built.
+    WidgetsBinding.instance.addPostFrameCallback(
+      (_) => StarsManager.instance.enterParentPreview(),
+    );
   }
 
   @override
   void dispose() {
-    StarsManager.instance.exitParentPreview();
+    // Same reason: the tree is locked while this page is being removed.
+    WidgetsBinding.instance.addPostFrameCallback(
+      (_) => StarsManager.instance.exitParentPreview(),
+    );
     super.dispose();
   }
 
@@ -57,6 +66,20 @@ class _HomeScreenState extends State<HomeScreen> {
             color: HomeStyle.primaryText,
           ),
         ),
+        // The parents' area is already unlocked here, so the settings open
+        // directly. Deleting all data still asks for the lock again.
+        actions: [
+          IconButton(
+            tooltip: ParentLockTexts.settingsTitle,
+            onPressed: () => Navigator.of(context).push(
+              MaterialPageRoute(builder: (_) => const ParentSettingsScreen()),
+            ),
+            icon: const Icon(
+              Icons.settings_outlined,
+              color: HomeStyle.primaryText,
+            ),
+          ),
+        ],
       ),
       body: ListenableBuilder(
         listenable: Listenable.merge([progress, stars]),

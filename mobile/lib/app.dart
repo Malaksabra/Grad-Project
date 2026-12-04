@@ -4,7 +4,7 @@ import 'package:flutter_localizations/flutter_localizations.dart';
 import 'core/constants/app_constants.dart';
 import 'core/theme/app_theme.dart';
 // التعديل: استيراد شاشة الطفل
-import 'features/home/child_dashboard_screen.dart';
+import 'features/Home/child_dashboard_screen.dart';
 import 'features/parent_lock/parent_lock.dart';
 
 class App extends StatelessWidget {

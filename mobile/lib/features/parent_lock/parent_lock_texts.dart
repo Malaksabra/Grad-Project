@@ -46,6 +46,7 @@ class ParentLockTexts {
   static const String forgotPin = 'نسيت الرقم السري؟';
   static const String close = 'رجوع';
   static const String deleteDigit = 'مسح آخر رقم';
+  static const String accessHandleLabel = 'جزء الأهل. اسحبوا لجوه عشان تفتحوه';
 
   static String wrongPin(int attemptsLeft) => attemptsLeft == 1
       ? 'رقم غلط. فاضل محاولة واحدة.'

@@ -7,8 +7,10 @@ plugins {
 
 android {
     namespace = "com.example.grad_project"
-    compileSdk = flutter.compileSdkVersion
-    ndkVersion = flutter.ndkVersion
+    // The plugins (flutter_tts, flutter_secure_storage, ...) are built
+    // against SDK 36 and NDK 27. Both work on older phones too.
+    compileSdk = 36
+    ndkVersion = "27.0.12077973"
 
     compileOptions {
         sourceCompatibility = JavaVersion.VERSION_11
@@ -24,8 +26,9 @@ android {
         applicationId = "com.example.grad_project"
         // You can update the following values to match your application needs.
         // For more information, see: https://flutter.dev/to/review-gradle-config.
-        // flutter_secure_storage needs Android 6.0 (API 23) or newer.
-        minSdk = 23
+        // flutter_tts needs Android 7.0 (API 24) or newer, and
+        // flutter_secure_storage needs 6.0 (API 23).
+        minSdk = 24
         targetSdk = flutter.targetSdkVersion
         versionCode = flutter.versionCode
         versionName = flutter.versionName

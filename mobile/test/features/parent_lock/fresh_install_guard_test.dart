@@ -1,4 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
+import 'package:grad_project/core/stars/stars_manager.dart';
 import 'package:grad_project/features/parent_lock/data/app_data_wiper.dart';
 import 'package:grad_project/features/parent_lock/data/fresh_install_guard.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -40,6 +41,16 @@ void main() {
     final preferences = await SharedPreferences.getInstance();
     expect(store.values, isEmpty);
     expect(preferences.getInt('games_selected_level'), isNull);
+  });
+
+  test('deleting all data resets the stars shown right away', () async {
+    SharedPreferences.setMockInitialValues({'stars_total_v1': 12});
+    await StarsManager.instance.init();
+    expect(StarsManager.instance.totalStars, 12);
+
+    await DeviceAppDataWiper(InMemoryKeyValueStore()).wipeAll();
+
+    expect(StarsManager.instance.totalStars, 0);
   });
 
   test(

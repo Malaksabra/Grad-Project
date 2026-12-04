@@ -1,5 +1,6 @@
 import 'package:shared_preferences/shared_preferences.dart';
 
+import '../../../core/stars/stars_manager.dart';
 import 'fresh_install_guard.dart';
 import 'key_value_store.dart';
 
@@ -23,5 +24,8 @@ class DeviceAppDataWiper implements AppDataWiper {
     // The app is still installed, so the next start must not be treated as
     // a fresh install.
     await preferences.setBool(FreshInstallGuard.installedFlagKey, true);
+    // The stars are also kept in memory, so read them again (now zero)
+    // instead of showing the old count until the app restarts.
+    await StarsManager.instance.init();
   }
 }
