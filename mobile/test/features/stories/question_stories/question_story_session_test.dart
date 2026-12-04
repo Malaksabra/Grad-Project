@@ -4,7 +4,7 @@ import 'package:grad_project/features/stories/question_stories/logic/question_st
 import 'question_story_test_data.dart';
 
 QuestionStorySession _newSession() {
-  return QuestionStorySession(story: sampleStory, profile: sampleProfile);
+  return QuestionStorySession(story: sampleStory);
 }
 
 void main() {
@@ -35,7 +35,7 @@ void main() {
     expect(session.choose(0), AnswerResult.ignored);
   });
 
-  test('a correct answer tells the sentence with the real names', () {
+  test('a correct answer tells the sentence of the page', () {
     final session = _newSession();
 
     final result = session.choose(1);
@@ -43,7 +43,7 @@ void main() {
     expect(result, AnswerResult.correct);
     expect(session.isAnswered, isTrue);
     expect(session.correctIndex, 1);
-    expect(session.toldLines, ['Omar saw Youssef.']);
+    expect(session.toldLines, ['I saw my friend.']);
   });
 
   test('still accepts the right answer after a wrong one', () {
@@ -52,7 +52,7 @@ void main() {
       ..choose(1);
 
     expect(session.isAnswered, isTrue);
-    expect(session.toldLines, ['Omar saw Youssef.']);
+    expect(session.toldLines, ['I saw my friend.']);
   });
 
   test('ignores more taps once the question is answered', () {
@@ -92,7 +92,7 @@ void main() {
     session.choose(0);
 
     expect(session.isAnswered, isTrue);
-    expect(session.toldLines, ['Omar saw Youssef.', 'Second line.']);
+    expect(session.toldLines, ['I saw my friend.', 'Second line.']);
   });
 
   test('stays on the last page when asked to move on', () {

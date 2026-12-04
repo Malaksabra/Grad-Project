@@ -21,8 +21,7 @@ class _FakeBundle extends AssetBundle {
 
 const String _smallLibrary = '''
 {
-  "defaults": { "childName": "Omar", "friendName": "Youssef" },
-  "myStory": { "title": "{child}", "button": "my story" },
+  "myStory": { "title": "My story", "button": "my story" },
   "stories": [
     {
       "id": "one",
@@ -31,12 +30,12 @@ const String _smallLibrary = '''
       "pages": [
         {
           "image": "a.png",
-          "question": "{friend}?",
+          "question": "Friend?",
           "choices": [
             { "label": "yes", "image": null, "correct": true },
             { "label": "no", "image": null, "correct": false }
           ],
-          "storyLine": "{child} knows."
+          "storyLine": "I know."
         }
       ]
     }
@@ -52,7 +51,7 @@ void main() {
 
     expect(bundle.requestedKey, AssetQuestionStoryRepository.assetPath);
     expect(library.stories.single.id, 'one');
-    expect(library.defaultProfile.childName, 'Omar');
+    expect(library.myStoryTitle, 'My story');
   });
 
   test('reads Arabic text without breaking it', () async {

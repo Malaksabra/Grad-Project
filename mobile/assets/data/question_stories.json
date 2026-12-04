@@ -1,8 +1,7 @@
 {
   "version": 2,
   "gender": "boy",
-  "defaults": { "childName": "أحمد", "friendName": "سامي" },
-  "myStory": { "title": "حكاية {child}", "button": "حكايتي" },
+  "myStory": { "title": "حكايتي", "button": "حكايتي" },
   "stories": [
     {
       "id": "sharing",
@@ -11,13 +10,13 @@
       "pages": [
         {
           "image": "assets/stories/sharing/p1.jpeg",
-          "question": "{friend} حاسس بإيه؟",
+          "question": "صاحبي حاسس بإيه؟",
           "choices": [
             { "label": "زعلان", "image": "assets/emotions/sad.jpeg", "correct": true },
             { "label": "فرحان", "image": "assets/emotions/happy.jpeg", "correct": false },
             { "label": "خايف", "image": "assets/emotions/scared.jpeg", "correct": false }
           ],
-          "storyLine": "أنا معايا ألوان كتير، وصاحبي {friend} معاه ولا لون، وهو زعلان."
+          "storyLine": "أنا معايا ألوان كتير، وصاحبي معاه ولا لون، وهو زعلان."
         },
         {
           "image": "assets/stories/sharing/p2.jpeg",
@@ -27,11 +26,11 @@
             { "label": "أخبّي الألوان", "image": null, "correct": false },
             { "label": "أمشي", "image": null, "correct": false }
           ],
-          "storyLine": "أنا ادّيت {friend} لون وقلت له: اتفضل. وهو قال لي: شكراً يا {child}."
+          "storyLine": "أنا ادّيت صاحبي لون وقلت له: اتفضل. وهو قال لي: شكراً."
         },
         {
           "image": "assets/stories/sharing/p3.jpeg",
-          "question": "أنا و{friend} حاسين بإيه؟",
+          "question": "أنا وصاحبي حاسين بإيه؟",
           "choices": [
             { "label": "فرحانين", "image": "assets/emotions/happy.jpeg", "correct": true },
             { "label": "زعلانين", "image": "assets/emotions/sad.jpeg", "correct": false },
@@ -48,23 +47,23 @@
       "pages": [
         {
           "image": "assets/stories/feelings/f1.jpeg",
-          "question": "إيه اللي حصل للعبة {friend}؟",
+          "question": "إيه اللي حصل للعبة صاحبي؟",
           "choices": [
             { "label": "اتكسرت", "image": null, "correct": true },
             { "label": "ضاعت", "image": null, "correct": false },
             { "label": "اتغسلت", "image": null, "correct": false }
           ],
-          "storyLine": "لعبة صاحبي {friend} اتكسرت."
+          "storyLine": "لعبة صاحبي اتكسرت."
         },
         {
           "image": "assets/stories/feelings/f2.jpeg",
-          "question": "{friend} حاسس بإيه؟",
+          "question": "صاحبي حاسس بإيه؟",
           "choices": [
             { "label": "زعلان", "image": "assets/emotions/sad.jpeg", "correct": true },
             { "label": "فرحان", "image": "assets/emotions/happy.jpeg", "correct": false },
             { "label": "خايف", "image": "assets/emotions/scared.jpeg", "correct": false }
           ],
-          "storyLine": "{friend} زعلان، وشه حزين وبيعيّط."
+          "storyLine": "صاحبي زعلان، وشه حزين وبيعيّط."
         },
         {
           "image": "assets/stories/feelings/f3.jpeg",
@@ -74,17 +73,17 @@
             { "label": "أضحك عليه", "image": null, "correct": false },
             { "label": "أمشي", "image": null, "correct": false }
           ],
-          "storyLine": "أنا بصيت على {friend} وسألته بلطف: مالك؟ وقلت له: أنا معاك."
+          "storyLine": "أنا بصيت على صاحبي وسألته بلطف: مالك؟ وقلت له: أنا معاك."
         },
         {
           "image": "assets/stories/feelings/f4.jpeg",
-          "question": "{friend} حاسس بإيه دلوقتي؟",
+          "question": "صاحبي حاسس بإيه دلوقتي؟",
           "choices": [
             { "label": "مبسوط", "image": "assets/emotions/happy.jpeg", "correct": true },
             { "label": "زعلان", "image": "assets/emotions/sad.jpeg", "correct": false },
             { "label": "خايف", "image": "assets/emotions/scared.jpeg", "correct": false }
           ],
-          "storyLine": "{friend} حس بتحسن، وأنا كمان فرحان."
+          "storyLine": "صاحبي حس بتحسن، وأنا كمان فرحان."
         }
       ]
     },

@@ -1,5 +1,3 @@
-import 'story_profile.dart';
-
 /// One answer the child can pick under a story picture.
 class QuestionChoice {
   const QuestionChoice({
@@ -47,7 +45,6 @@ class QuestionPage {
 
   final String imagePath;
 
-  /// May contain the `{child}` and `{friend}` name markers.
   final String question;
 
   final List<QuestionChoice> choices;
@@ -55,15 +52,6 @@ class QuestionPage {
   /// The sentence the child "tells" after a correct answer. Practice
   /// questions have none, because they are not part of the story.
   final String? storyLine;
-
-  /// The question with the real names filled in.
-  String questionFor(StoryProfile profile) => profile.fill(question);
-
-  /// The story sentence with the real names filled in, if the page has one.
-  String? storyLineFor(StoryProfile profile) {
-    final line = storyLine;
-    return line == null ? null : profile.fill(line);
-  }
 }
 
 /// Whether a story is finished, or only holds a place for a later one.
@@ -118,20 +106,14 @@ class QuestionStory {
 /// Everything in `stories.json`.
 class QuestionStoryLibrary {
   const QuestionStoryLibrary({
-    required this.defaultProfile,
     required this.myStoryTitle,
     required this.myStoryButton,
     required this.stories,
   });
 
   factory QuestionStoryLibrary.fromJson(Map<String, dynamic> json) {
-    final defaults = json['defaults'] as Map<String, dynamic>;
     final myStory = json['myStory'] as Map<String, dynamic>;
     return QuestionStoryLibrary(
-      defaultProfile: StoryProfile(
-        childName: defaults['childName'] as String,
-        friendName: defaults['friendName'] as String,
-      ),
       myStoryTitle: myStory['title'] as String,
       myStoryButton: myStory['button'] as String,
       stories: [
@@ -141,10 +123,6 @@ class QuestionStoryLibrary {
     );
   }
 
-  /// The names used until the parents enter the real ones.
-  final StoryProfile defaultProfile;
-
-  /// May contain the `{child}` name marker.
   final String myStoryTitle;
 
   final String myStoryButton;

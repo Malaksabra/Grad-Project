@@ -8,7 +8,6 @@ import '../../widgets/story_page_image.dart';
 import '../../widgets/story_sentence_card.dart';
 import '../logic/question_story_session.dart';
 import '../models/question_story_models.dart';
-import '../models/story_profile.dart';
 import '../question_stories_colors.dart';
 import '../question_stories_texts.dart';
 import '../widgets/question_story_top_bar.dart';
@@ -21,14 +20,12 @@ class QuestionStoryScreen extends StatefulWidget {
   const QuestionStoryScreen({
     super.key,
     required this.story,
-    required this.profile,
     required this.myStoryTitle,
   });
 
   final QuestionStory story;
-  final StoryProfile profile;
 
-  /// Title of the final "my story" page, may hold the `{child}` marker.
+  /// Title of the final "my story" page.
   final String myStoryTitle;
 
   @override
@@ -44,7 +41,6 @@ class _QuestionStoryScreenState extends State<QuestionStoryScreen> {
 
   late final QuestionStorySession _session = QuestionStorySession(
     story: widget.story,
-    profile: widget.profile,
   );
 
   void _choose(int choiceIndex) {
@@ -69,7 +65,7 @@ class _QuestionStoryScreenState extends State<QuestionStoryScreen> {
     Navigator.of(context).pushReplacement(
       MaterialPageRoute<void>(
         builder: (_) => MyStoryScreen(
-          title: widget.profile.fill(widget.myStoryTitle),
+          title: widget.myStoryTitle,
           lines: _session.toldLines,
         ),
       ),
@@ -104,7 +100,7 @@ class _QuestionStoryScreenState extends State<QuestionStoryScreen> {
               ),
               const SizedBox(height: _gap),
               StorySentenceCard(
-                text: page.questionFor(widget.profile),
+                text: page.question,
                 backgroundColor: StoriesColors.background,
                 edgeColor: StoriesColors.edge,
                 textColor: StoriesColors.text,

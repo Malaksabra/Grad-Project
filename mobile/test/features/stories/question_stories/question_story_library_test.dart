@@ -3,7 +3,6 @@ import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:grad_project/features/stories/question_stories/models/question_story_models.dart';
-import 'package:grad_project/features/stories/question_stories/models/story_profile.dart';
 
 // flutter test runs from the mobile folder, so this is the real shipped file.
 const String _storiesFile = 'assets/data/question_stories.json';
@@ -69,32 +68,20 @@ void main() {
       }
     });
 
-    test('uses only the two known name markers', () {
+    // Requirement 12.5: characters are called by their role, never by a
+    // name, so no text may wait for a name to be filled in.
+    test('has no name markers to fill in', () {
       final library = _loadLibrary();
-      final markers = RegExp(r'\{[^}]*\}');
-      const known = {'{child}', '{friend}'};
+      final texts = [
+        library.myStoryTitle,
+        for (final page in _allPages(library)) ...[
+          page.question,
+          ?page.storyLine,
+        ],
+      ];
 
-      for (final page in _allPages(library)) {
-        final texts = [page.question, ?page.storyLine];
-        for (final text in texts) {
-          for (final match in markers.allMatches(text)) {
-            expect(known, contains(match.group(0)), reason: text);
-          }
-        }
-      }
-    });
-
-    test('leaves no marker behind after the names are filled in', () {
-      final library = _loadLibrary();
-
-      for (final page in _allPages(library)) {
-        final texts = [
-          page.questionFor(library.defaultProfile),
-          ?page.storyLineFor(library.defaultProfile),
-        ];
-        for (final text in texts) {
-          expect(text, isNot(contains('{')));
-        }
+      for (final text in texts) {
+        expect(text, isNot(contains('{')), reason: text);
       }
     });
 
@@ -125,14 +112,6 @@ void main() {
       final library = _loadLibrary();
 
       expect(library.storyById('nothing'), isNull);
-    });
-
-    test('fills the names into the title of "my story"', () {
-      final library = _loadLibrary();
-      const profile = StoryProfile(childName: 'Omar', friendName: 'Youssef');
-
-      expect(profile.fill(library.myStoryTitle), isNot(contains('{child}')));
-      expect(profile.fill(library.myStoryTitle), contains('Omar'));
     });
   });
 }
