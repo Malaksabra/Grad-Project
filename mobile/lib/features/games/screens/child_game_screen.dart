@@ -183,7 +183,15 @@ class _ChildPlaySessionState extends State<ChildPlaySession> {
         );
       },
       // Built once, so the game keeps its state while the time changes.
-      child: buildGameScreen(widget.game, _level, onFinished: _onFinished),
+      child: buildGameScreen(
+        widget.game,
+        _level,
+        onFinished: _onFinished,
+        // A level left in the middle earlier today continues where it was.
+        savedProgress: widget.settings.progressOf(widget.game, _level),
+        onProgress: (snapshot) =>
+            widget.settings.saveProgress(widget.game, _level, snapshot),
+      ),
     );
   }
 }

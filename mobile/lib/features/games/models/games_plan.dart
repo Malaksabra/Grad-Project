@@ -12,6 +12,7 @@ class GamesPlan {
     required this.dayKey,
     this.usedSeconds = 0,
     this.bonusSeconds = 0,
+    this.progress = const {},
   });
 
   /// The Saturday that started the week of [weeklyGame], like "2026-11-07".
@@ -39,6 +40,12 @@ class GamesPlan {
   /// Extra seconds the parent added for [dayKey] only.
   final int bonusSeconds;
 
+  /// Levels the child left in the middle on [dayKey], by [progressKey], so
+  /// they can be continued the same day. Each value is a game's snapshot.
+  final Map<String, Map<String, Object?>> progress;
+
+  static String progressKey(GameKind game, int level) => '${game.name}_$level';
+
   int levelOf(GameKind game) =>
       (levels[game] ?? 0).clamp(0, game.levelCount - 1).toInt();
 
@@ -51,6 +58,7 @@ class GamesPlan {
     String? dayKey,
     int? usedSeconds,
     int? bonusSeconds,
+    Map<String, Map<String, Object?>>? progress,
   }) {
     return GamesPlan(
       weekKey: weekKey ?? this.weekKey,
@@ -61,6 +69,7 @@ class GamesPlan {
       dayKey: dayKey ?? this.dayKey,
       usedSeconds: usedSeconds ?? this.usedSeconds,
       bonusSeconds: bonusSeconds ?? this.bonusSeconds,
+      progress: progress ?? this.progress,
     );
   }
 
@@ -73,6 +82,7 @@ class GamesPlan {
     'dayKey': dayKey,
     'usedSeconds': usedSeconds,
     'bonusSeconds': bonusSeconds,
+    'progress': progress,
   };
 
   /// Reads a saved plan. Throws [FormatException] if it cannot be read.
@@ -103,6 +113,16 @@ class GamesPlan {
 
     int count(Object? value) => value is int && value > 0 ? value : 0;
 
+    final progress = <String, Map<String, Object?>>{};
+    final rawProgress = json['progress'];
+    if (rawProgress is Map) {
+      rawProgress.forEach((key, value) {
+        if (key is String && value is Map) {
+          progress[key] = Map<String, Object?>.from(value);
+        }
+      });
+    }
+
     return GamesPlan(
       weekKey: week,
       weeklyGame: weekly,
@@ -112,6 +132,7 @@ class GamesPlan {
       dayKey: day,
       usedSeconds: count(json['usedSeconds']),
       bonusSeconds: count(json['bonusSeconds']),
+      progress: progress,
     );
   }
 }

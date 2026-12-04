@@ -27,6 +27,8 @@ class OddOneOutGameScreen extends StatefulWidget {
     this.vegetables = GamesImages.vegetables,
     this.random,
     this.onFinished,
+    this.savedProgress,
+    this.onProgress,
   });
 
   /// The level number: 0, 1 or 2.
@@ -41,6 +43,14 @@ class OddOneOutGameScreen extends StatefulWidget {
   /// Called once when a round ends: true if the child won, false if the
   /// level time is up.
   final ValueChanged<bool>? onFinished;
+
+  /// A level left in the middle earlier today, to continue it. A snapshot
+  /// that does not fit is ignored and a new round starts.
+  final Map<String, Object?>? savedProgress;
+
+  /// Called with a snapshot each time the round changes, or with null when
+  /// there is nothing to continue (the round is over or not started).
+  final ValueChanged<Map<String, Object?>?>? onProgress;
 
   @override
   State<OddOneOutGameScreen> createState() => _OddOneOutGameScreenState();
@@ -69,6 +79,10 @@ class _OddOneOutGameScreenState extends State<OddOneOutGameScreen> {
       seconds: _level.seconds,
       random: widget.random,
     );
+    final saved = widget.savedProgress;
+    if (saved != null && _game.restore(saved)) {
+      _message = GamesTexts.messageResume;
+    }
   }
 
   @override
@@ -82,6 +96,7 @@ class _OddOneOutGameScreenState extends State<OddOneOutGameScreen> {
     _clock = Timer.periodic(const Duration(seconds: 1), (timer) {
       if (!mounted) return;
       setState(_game.tick);
+      _reportProgress();
       if (_game.status != OddOneOutStatus.playing) {
         timer.cancel();
         _reportEnd();
@@ -98,6 +113,7 @@ class _OddOneOutGameScreenState extends State<OddOneOutGameScreen> {
   void _onPick(int index) {
     final outcome = _game.pick(index);
     if (outcome == PickOutcome.ignored) return;
+    _reportProgress();
 
     // The clock starts with the first picture of the game.
     if (_clock == null) _startClock();
@@ -121,9 +137,12 @@ class _OddOneOutGameScreenState extends State<OddOneOutGameScreen> {
           _game.nextRound();
           _message = GamesTexts.oddMessageStart;
         });
+        _reportProgress();
       });
     }
   }
+
+  void _reportProgress() => widget.onProgress?.call(_game.snapshot());
 
   void _newRound() {
     _clock?.cancel();
@@ -134,6 +153,7 @@ class _OddOneOutGameScreenState extends State<OddOneOutGameScreen> {
       _game.restart();
       _message = GamesTexts.oddMessageStart;
     });
+    _reportProgress();
   }
 
   @override

@@ -56,6 +56,10 @@ class GamesTexts {
   static const String tryGamesTitle = 'جرّبوا الألعاب';
   static String levelChipLabel(int index) => 'المستوى ${levelNames[index]}';
 
+  // Shown when the child comes back to a level left in the middle today.
+  static const String messageResume =
+      'كمّل من المكان اللي وقفت فيه. الوقت هيكمّل لما تلعب.';
+
   // Memory game page.
   static const String gameGuide = 'نقلب كارتين ونشوف لو زي بعض. خدنا وقتنا.';
   static const String gameTitle = 'نلاقي الكروت اللي زي بعض';

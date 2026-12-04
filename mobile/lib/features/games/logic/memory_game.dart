@@ -147,6 +147,46 @@ class MemoryGame {
   /// Starts a new round with a new shuffle and the full time.
   void restart() => _deal();
 
+  /// The round as plain data, to continue it later with [restore]. Null when
+  /// there is nothing to keep: the round is over or not started.
+  /// Cards turned but not matched are kept face down.
+  Map<String, Object?>? snapshot() {
+    if (_status != MemoryStatus.playing || !_started) return null;
+    return {
+      'images': [for (final card in _cards) card.image],
+      'matched': [for (final card in _cards) card.isMatched],
+      'remaining': _remaining,
+    };
+  }
+
+  /// Continues a round saved by [snapshot]. Returns false, and changes
+  /// nothing, if it does not fit this game.
+  bool restore(Map<String, Object?> saved) {
+    final images = saved['images'];
+    final matched = saved['matched'];
+    final remaining = saved['remaining'];
+    if (images is! List ||
+        matched is! List ||
+        remaining is! int ||
+        images.length != pairs * 2 ||
+        matched.length != images.length ||
+        remaining < 1 ||
+        remaining > seconds ||
+        images.any((image) => image is! String) ||
+        matched.any((value) => value is! bool)) {
+      return false;
+    }
+    _deal();
+    _cards = [
+      for (var i = 0; i < images.length; i++)
+        MemoryCard(id: i, image: images[i] as String)
+          ..isMatched = matched[i] as bool,
+    ];
+    _started = true;
+    _remaining = remaining;
+    return true;
+  }
+
   void _deal() {
     final picked = (List.of(_images)..shuffle(_random)).take(pairs).toList();
     final deck = [...picked, ...picked]..shuffle(_random);

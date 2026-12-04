@@ -14,6 +14,8 @@ import 'day_key.dart';
 ///   open one extra game until the end of the week.
 /// * The child has [defaultDailyMinutes] of play a day. The parent can add
 ///   time for today only.
+/// * A level left in the middle continues where it stopped, the same day
+///   only, and only until today's play time is over.
 ///
 /// Screens listen to it, and it saves through a [GamesPlanStorage].
 class GamesSettings extends ChangeNotifier {
@@ -53,6 +55,32 @@ class GamesSettings extends ChangeNotifier {
   int get remainingSeconds =>
       (dailyLimitSeconds - _plan.usedSeconds).clamp(0, dailyLimitSeconds);
   bool get isTimeUp => remainingSeconds == 0;
+
+  /// The saved middle of [level] of [game] from today, or null.
+  Map<String, Object?>? progressOf(GameKind game, int level) =>
+      _plan.progress[GamesPlan.progressKey(game, level)];
+
+  /// Keeps the middle of [level] of [game] for later today, or forgets it
+  /// with null. Nothing is kept once today's time is over.
+  Future<void> saveProgress(
+    GameKind game,
+    int level,
+    Map<String, Object?>? snapshot,
+  ) {
+    _catchUp();
+    final key = GamesPlan.progressKey(game, level);
+    if (snapshot != null && isTimeUp) return Future.value();
+    if (snapshot == null && !_plan.progress.containsKey(key)) {
+      return Future.value();
+    }
+    final progress = {..._plan.progress};
+    if (snapshot == null) {
+      progress.remove(key);
+    } else {
+      progress[key] = snapshot;
+    }
+    return _update((plan) => plan.copyWith(progress: progress));
+  }
 
   /// The game that comes after [game] in [GameKind] order, back to the first
   /// one after the last.
@@ -111,7 +139,15 @@ class GamesSettings extends ChangeNotifier {
       _catchUp();
       return Future.value();
     }
-    return _update((plan) => plan.copyWith(usedSeconds: plan.usedSeconds + 1));
+    return _update((plan) {
+      final used = plan.usedSeconds + 1;
+      final limit = defaultDailySeconds + plan.bonusSeconds;
+      // When today's time is over, every level starts again from the start.
+      return plan.copyWith(
+        usedSeconds: used,
+        progress: used >= limit ? const {} : null,
+      );
+    });
   }
 
   Future<void> _update(GamesPlan Function(GamesPlan plan) change) async {
@@ -139,7 +175,18 @@ class GamesSettings extends ChangeNotifier {
 
     final day = dayKey(now);
     if (plan.dayKey != day) {
-      plan = plan.copyWith(dayKey: day, usedSeconds: 0, bonusSeconds: 0);
+      plan = plan.copyWith(
+        dayKey: day,
+        usedSeconds: 0,
+        bonusSeconds: 0,
+        progress: const {},
+      );
+    }
+
+    // Saved levels never outlive today's play time.
+    final limit = defaultDailySeconds + plan.bonusSeconds;
+    if (plan.usedSeconds >= limit && plan.progress.isNotEmpty) {
+      plan = plan.copyWith(progress: const {});
     }
 
     if (identical(plan, _plan)) return false;

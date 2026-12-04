@@ -132,6 +132,47 @@ class PuzzleGame {
   /// Starts a new round with a new picture, a new shuffle and the full time.
   void restart() => _deal();
 
+  /// The round as plain data, to continue it later with [restore]. Null when
+  /// there is nothing to keep: the round is over or not started.
+  /// The chosen piece is not kept.
+  Map<String, Object?>? snapshot() {
+    if (_status != PuzzleStatus.playing || !_started) return null;
+    return {
+      'image': _image,
+      'pieces': List.of(_pieceAt),
+      'remaining': _remaining,
+    };
+  }
+
+  /// Continues a round saved by [snapshot]. Returns false, and changes
+  /// nothing, if it does not fit this game.
+  bool restore(Map<String, Object?> saved) {
+    final image = saved['image'];
+    final pieces = saved['pieces'];
+    final remaining = saved['remaining'];
+    if (image is! String ||
+        pieces is! List ||
+        remaining is! int ||
+        remaining < 1 ||
+        remaining > seconds ||
+        pieces.length != pieceCount ||
+        pieces.any((piece) => piece is! int)) {
+      return false;
+    }
+    final order = pieces.cast<int>();
+    // Every piece must be there exactly once.
+    if ({...order}.length != pieceCount ||
+        order.any((piece) => piece < 0 || piece >= pieceCount)) {
+      return false;
+    }
+    _deal();
+    _image = image;
+    _pieceAt = List.of(order);
+    _started = true;
+    _remaining = remaining;
+    return true;
+  }
+
   void _deal() {
     _image = _images[_random.nextInt(_images.length)];
     _pieceAt = List.generate(pieceCount, (i) => i);
