@@ -2,8 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../../../shared/widgets/section_top_bar.dart';
 
-import '../data/level_storage.dart';
-import '../data/shared_preferences_level_storage.dart';
+import '../data/games_plan_storage.dart';
 import '../games_colors.dart';
 import '../games_images.dart';
 import '../games_styles.dart';
@@ -12,20 +11,25 @@ import '../logic/games_settings.dart';
 import '../models/game_kind.dart';
 import '../widgets/game_icon.dart';
 import '../widgets/games_image.dart';
+import '../widgets/parent_plan_panel.dart';
 import '../widgets/thick_box.dart';
 import 'game_launcher.dart';
 import 'levels_screen.dart';
 
-/// Home screen of the games section: the list of games.
-/// It also owns the settings (the level chosen for the child), so they stay
-/// the same while the parent moves between the pages of the section.
+/// The parent's games section: the child's plan (this week's game, an extra
+/// game, today's time, next week's game), then the list of games to try.
+/// It owns the settings, so they stay the same while the parent moves
+/// between the pages of the section.
 class GamesScreen extends StatefulWidget {
-  const GamesScreen({super.key, this.storage, required this.onBack});
+  const GamesScreen({super.key, this.storage, this.now, required this.onBack});
 
   final VoidCallback onBack;
 
-  /// Where the chosen level is saved. Defaults to the phone's storage.
-  final LevelStorage? storage;
+  /// Where the plan is saved. Defaults to the phone's storage.
+  final GamesPlanStorage? storage;
+
+  /// The current time. For tests only: lets a test choose the day.
+  final DateTime Function()? now;
 
   @override
   State<GamesScreen> createState() => _GamesScreenState();
@@ -38,7 +42,8 @@ class _GamesScreenState extends State<GamesScreen> {
   void initState() {
     super.initState();
     _settings = GamesSettings(
-      widget.storage ?? SharedPreferencesLevelStorage(),
+      widget.storage ?? SharedPreferencesGamesPlanStorage(),
+      now: widget.now,
     );
     _settings.load();
   }
@@ -50,7 +55,7 @@ class _GamesScreenState extends State<GamesScreen> {
   }
 
   void _openLevels(GameKind game) {
-    // The child may have finished the game since the last time: read it again.
+    // The child may have played since the last time: read it again.
     _settings.load();
     Navigator.of(context).push(
       MaterialPageRoute<void>(
@@ -83,25 +88,26 @@ class _GamesScreenState extends State<GamesScreen> {
             children: [
               const _SectionHeader(),
               const SizedBox(height: 16),
-              _ActivityCard(
-                title: GamesTexts.memoryCardsTitle,
-                imagePath: GamesImages.memoryCards,
-                onTap: () => _openLevels(GameKind.memory),
+              ParentPlanPanel(settings: _settings),
+              const SizedBox(height: 18),
+              Text(
+                GamesTexts.tryGamesTitle,
+                style: GamesStyles.display(size: 21),
               ),
-              const SizedBox(height: 12),
-              _ActivityCard(
-                title: GamesTexts.puzzleTitle,
-                imagePath: GamesImages.puzzleCards,
-                onTap: () => _openLevels(GameKind.puzzle),
+              Text(
+                GamesTexts.levelsGuide,
+                style: GamesStyles.body(size: 14.7, color: GamesColors.inkSoft),
               ),
-              const SizedBox(height: 12),
-              _ActivityCard(
-                title: GamesTexts.oddOneOutTitle,
-                imagePath: GamesImages.oddOneOutCards,
-                onTap: () => _openLevels(GameKind.oddOneOut),
-              ),
-              // A new game: add it to GameKind, then copy _ActivityCard here,
-              // with a SizedBox(height: 12) before it.
+              const SizedBox(height: 10),
+              // A new game only needs to be added to GameKind.
+              for (final game in GameKind.values) ...[
+                _ActivityCard(
+                  title: game.title,
+                  imagePath: game.image,
+                  onTap: () => _openLevels(game),
+                ),
+                const SizedBox(height: 12),
+              ],
             ],
           ),
         ),

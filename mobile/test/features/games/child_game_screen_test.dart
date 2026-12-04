@@ -2,23 +2,39 @@ import 'dart:math';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:grad_project/features/games/data/level_storage.dart';
+import 'package:grad_project/features/games/data/games_plan_storage.dart';
 import 'package:grad_project/features/games/games_texts.dart';
-import 'package:grad_project/features/games/models/child_choice.dart';
+import 'package:grad_project/features/games/logic/games_settings.dart';
 import 'package:grad_project/features/games/models/game_kind.dart';
+import 'package:grad_project/features/games/models/games_plan.dart';
 import 'package:grad_project/features/games/screens/child_game_screen.dart';
 import 'package:grad_project/features/games/screens/game_launcher.dart';
 import 'package:grad_project/features/games/screens/memory_game_screen.dart';
 import 'package:grad_project/features/games/screens/odd_one_out_game_screen.dart';
 import 'package:grad_project/features/games/screens/puzzle_game_screen.dart';
 
+// 2026-11-07 is a Saturday.
 final DateTime _today = DateTime(2026, 11, 7, 10);
 final DateTime _tomorrow = DateTime(2026, 11, 8, 9);
+
+GamesPlan _plan({
+  GameKind weekly = GameKind.memory,
+  GameKind? extra,
+  Map<GameKind, int> levels = const {},
+  int usedSeconds = 0,
+}) => GamesPlan(
+  weekKey: '2026-11-07',
+  weeklyGame: weekly,
+  extraGame: extra,
+  levels: levels,
+  dayKey: '2026-11-07',
+  usedSeconds: usedSeconds,
+);
 
 void main() {
   Future<void> pumpChild(
     WidgetTester tester,
-    LevelStorage storage, {
+    GamesPlanStorage storage, {
     DateTime? now,
   }) async {
     tester.view.physicalSize = const Size(800, 1600);
@@ -33,132 +49,117 @@ void main() {
     await tester.pumpAndSettle();
   }
 
-  testWidgets('opens the game and level the parent chose', (tester) async {
-    await pumpChild(
-      tester,
-      InMemoryLevelStorage(const ChildChoice(GameKind.puzzle, 1)),
-    );
-
-    expect(find.byType(PuzzleGameScreen), findsOneWidget);
-    expect(find.text(GamesTexts.levelTitle(1)), findsOneWidget);
-  });
-
-  testWidgets('opens the odd one out game when it was chosen', (tester) async {
-    await pumpChild(
-      tester,
-      InMemoryLevelStorage(const ChildChoice(GameKind.oddOneOut, 2)),
-    );
-
-    expect(find.byType(OddOneOutGameScreen), findsOneWidget);
-  });
-
-  testWidgets('opens the first memory level when nothing was chosen', (
+  testWidgets('shows only the weekly game, at the level the parent set', (
     tester,
   ) async {
-    await pumpChild(tester, InMemoryLevelStorage());
+    await pumpChild(
+      tester,
+      InMemoryGamesPlanStorage(
+        _plan(weekly: GameKind.puzzle, levels: {GameKind.puzzle: 1}),
+      ),
+    );
 
-    expect(find.byType(MemoryGameScreen), findsOneWidget);
-    expect(find.text(GamesTexts.levelTitle(0)), findsOneWidget);
-  });
-
-  testWidgets('shows no list of games and no level choices', (tester) async {
-    await pumpChild(tester, InMemoryLevelStorage());
-
-    expect(find.text(GamesTexts.chooseForChild), findsNothing);
-    expect(find.text(GamesTexts.puzzleTitle), findsNothing);
+    expect(find.text(GamesTexts.puzzleTitle), findsOneWidget);
+    expect(find.text(GamesTexts.levelTitle(1)), findsOneWidget);
+    expect(find.text(GamesTexts.memoryCardsTitle), findsNothing);
     expect(find.text(GamesTexts.oddOneOutTitle), findsNothing);
   });
 
-  testWidgets('the game is the child version: the time up panel has no retry', (
-    tester,
-  ) async {
-    await pumpChild(tester, InMemoryLevelStorage());
-
-    await tester.tap(find.byKey(const ValueKey('card_0')));
-    await tester.pump(const Duration(seconds: 125));
-
-    expect(find.text(GamesTexts.timeUp), findsOneWidget);
-    expect(find.text(GamesTexts.timeUpTomorrow), findsOneWidget);
-    expect(find.text(GamesTexts.tryAgain), findsNothing);
-    expect(find.text(GamesTexts.tryAgainQuestion), findsNothing);
-    expect(find.text(GamesTexts.exit), findsOneWidget);
-  });
-
-  testWidgets('when the time is up the day is saved as finished', (
-    tester,
-  ) async {
-    final storage = InMemoryLevelStorage();
-    await pumpChild(tester, storage);
-
-    await tester.tap(find.byKey(const ValueKey('card_0')));
-    await tester.pump(const Duration(seconds: 125));
-
-    expect(await storage.readFinishedDay(), '2026-11-07');
-    // The child still sees the end of the round, not the "done" page.
-    expect(find.text(GamesTexts.timeUp), findsOneWidget);
-  });
-
-  testWidgets('leaving the game halfway does not lock it', (tester) async {
-    final storage = InMemoryLevelStorage();
-    await pumpChild(tester, storage);
-
-    await tester.tap(find.byKey(const ValueKey('card_0')));
-    await tester.pump(const Duration(seconds: 10));
-
-    expect(await storage.readFinishedDay(), isNull);
-  });
-
-  testWidgets('after finishing, the same day shows only the done page', (
-    tester,
-  ) async {
-    await pumpChild(tester, InMemoryLevelStorage(null, '2026-11-07'));
-
-    expect(find.text(GamesTexts.childDoneTitle), findsOneWidget);
-    expect(find.text(GamesTexts.childDoneSubtitle), findsOneWidget);
-    expect(find.byType(MemoryGameScreen), findsNothing);
-    expect(find.byKey(const ValueKey('card_0')), findsNothing);
-  });
-
-  testWidgets('the next day the game opens again', (tester) async {
+  testWidgets('opens the game at the level the parent set', (tester) async {
     await pumpChild(
       tester,
-      InMemoryLevelStorage(null, '2026-11-07'),
+      InMemoryGamesPlanStorage(
+        _plan(weekly: GameKind.puzzle, levels: {GameKind.puzzle: 1}),
+      ),
+    );
+
+    await tester.tap(find.text(GamesTexts.puzzleTitle));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 500));
+
+    final game = tester.widget<PuzzleGameScreen>(find.byType(PuzzleGameScreen));
+    expect(game.levelIndex, 1);
+  });
+
+  testWidgets('shows the extra game the parent opened', (tester) async {
+    await pumpChild(
+      tester,
+      InMemoryGamesPlanStorage(_plan(extra: GameKind.oddOneOut)),
+    );
+
+    expect(find.text(GamesTexts.memoryCardsTitle), findsOneWidget);
+    expect(find.text(GamesTexts.oddOneOutTitle), findsOneWidget);
+  });
+
+  testWidgets('shows the time left and no parent controls', (tester) async {
+    await pumpChild(tester, InMemoryGamesPlanStorage(_plan(usedSeconds: 60)));
+
+    expect(find.text(GamesTexts.timeLeftLabel), findsOneWidget);
+    expect(find.text('14:00'), findsOneWidget);
+    expect(find.text(GamesTexts.chooseForChild), findsNothing);
+    expect(find.text(GamesTexts.planTitle), findsNothing);
+  });
+
+  testWidgets('when today\'s time is over it shows the done message', (
+    tester,
+  ) async {
+    await pumpChild(
+      tester,
+      InMemoryGamesPlanStorage(
+        _plan(usedSeconds: GamesSettings.defaultDailySeconds),
+      ),
+    );
+
+    expect(find.text(GamesTexts.childDoneTitle), findsOneWidget);
+    expect(find.text(GamesTexts.memoryCardsTitle), findsNothing);
+  });
+
+  testWidgets('the next day the games open again', (tester) async {
+    await pumpChild(
+      tester,
+      InMemoryGamesPlanStorage(
+        _plan(usedSeconds: GamesSettings.defaultDailySeconds),
+      ),
       now: _tomorrow,
     );
 
-    expect(find.byType(MemoryGameScreen), findsOneWidget);
     expect(find.text(GamesTexts.childDoneTitle), findsNothing);
+    expect(find.text(GamesTexts.memoryCardsTitle), findsOneWidget);
   });
 
-  testWidgets('the exit button of the done page closes it', (tester) async {
-    tester.view.physicalSize = const Size(800, 1600);
-    tester.view.devicePixelRatio = 1;
-    addTearDown(tester.view.reset);
-    final storage = InMemoryLevelStorage(null, '2026-11-07');
-
-    await tester.pumpWidget(
-      MaterialApp(
-        home: Builder(
-          builder: (context) => TextButton(
-            onPressed: () => Navigator.of(context).push(
-              MaterialPageRoute<void>(
-                builder: (_) =>
-                    ChildGameScreen(storage: storage, now: () => _today),
-              ),
-            ),
-            child: const Text('open'),
-          ),
-        ),
-      ),
+  testWidgets('playing uses today\'s time, and the game closes at once', (
+    tester,
+  ) async {
+    final storage = InMemoryGamesPlanStorage(
+      _plan(usedSeconds: GamesSettings.defaultDailySeconds - 3),
     );
-    await tester.tap(find.text('open'));
-    await tester.pumpAndSettle();
+    await pumpChild(tester, storage);
+
+    await tester.tap(find.text(GamesTexts.memoryCardsTitle));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 500));
+    expect(find.byType(MemoryGameScreen), findsOneWidget);
+
+    await tester.pump(const Duration(seconds: 4));
+
+    expect(find.byType(MemoryGameScreen), findsNothing);
     expect(find.text(GamesTexts.childDoneTitle), findsOneWidget);
+    expect(storage.saved!.usedSeconds, GamesSettings.defaultDailySeconds);
+  });
 
-    await tester.tap(find.text(GamesTexts.exit));
-    await tester.pumpAndSettle();
+  testWidgets('the child can play again after the level time is up', (
+    tester,
+  ) async {
+    await pumpChild(tester, InMemoryGamesPlanStorage(_plan()));
 
-    expect(find.text(GamesTexts.childDoneTitle), findsNothing);
+    await tester.tap(find.text(GamesTexts.memoryCardsTitle));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 500));
+    await tester.tap(find.byKey(const ValueKey('card_0')));
+    await tester.pump(const Duration(seconds: 125));
+
+    expect(find.text(GamesTexts.timeUp), findsOneWidget);
+    expect(find.text(GamesTexts.tryAgain), findsOneWidget);
   });
 
   group('buildGameScreen', () {
@@ -171,7 +172,7 @@ void main() {
       );
     });
 
-    testWidgets('the child version reports the end only once', (tester) async {
+    testWidgets('a game reports the end of a round only once', (tester) async {
       tester.view.physicalSize = const Size(800, 1600);
       tester.view.devicePixelRatio = 1;
       addTearDown(tester.view.reset);
@@ -182,8 +183,7 @@ void main() {
           home: MemoryGameScreen(
             levelIndex: 0,
             random: Random(1),
-            isForChild: true,
-            onFinished: () => reports++,
+            onFinished: (_) => reports++,
           ),
         ),
       );

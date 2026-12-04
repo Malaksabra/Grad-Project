@@ -35,4 +35,27 @@ class GamesColors {
 
   // The star shown when the child wins.
   static const Color star = Color(0xFFF5C73B);
+
+  // The "connect the circuit" game: dark calm tiles, grey pipes that glow
+  // blue when the power reaches them, and a warm yellow lamp.
+  static const Color circuitTile = Color(0xFF34405C);
+  static const Color circuitEmpty = Color(0xFF465373);
+  static const Color circuitTileEdge = Color(0xFF232B3F);
+  static const Color circuitPipe = Color(0xFFB9C2D3);
+  static const Color circuitPower = Color(0xFF4FD1FF);
+  static const Color circuitLamp = Color(0xFFFFD54F);
+
+  // The "guess the color code" game: six clear colors that are easy to tell
+  // apart, in the order of GamesTexts.colorNames.
+  static const List<Color> codeColors = [
+    Color(0xFFE53935), // red
+    Color(0xFFFDD835), // yellow
+    Color(0xFF1E88E5), // blue
+    Color(0xFF43A047), // green
+    Color(0xFFFB8C00), // orange
+    Color(0xFF8E24AA), // purple
+  ];
+
+  // The hint "this color is in another place".
+  static const Color hintElsewhere = Color(0xFFF59E0B);
 }

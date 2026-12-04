@@ -1,17 +1,37 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:grad_project/features/games/data/games_plan_storage.dart';
 import 'package:grad_project/features/games/games_texts.dart';
+import 'package:grad_project/features/games/models/game_kind.dart';
 import 'package:grad_project/features/games/screens/games_screen.dart';
+
+// 2026-11-07 is a Saturday.
+final DateTime _today = DateTime(2026, 11, 7, 10);
+
+Widget _screen(InMemoryGamesPlanStorage storage) => MaterialApp(
+  home: GamesScreen(onBack: () {}, storage: storage, now: () => _today),
+);
+
+// The card of a game in the "try the games" list, which is the last place
+// the game's name shows on the page.
+Future<void> _openGame(WidgetTester tester, String title) async {
+  final card = find.text(title).last;
+  await tester.ensureVisible(card);
+  await tester.pumpAndSettle();
+  await tester.tap(card);
+  await tester.pumpAndSettle();
+}
 
 void main() {
   testWidgets('shows the section header and the memory cards game', (
     tester,
   ) async {
-    await tester.pumpWidget(MaterialApp(home: GamesScreen(onBack: () {})));
+    await tester.pumpWidget(_screen(InMemoryGamesPlanStorage()));
+    await tester.pumpAndSettle();
 
     expect(find.text(GamesTexts.sectionTitle), findsOneWidget);
     expect(find.text(GamesTexts.sectionSubtitle), findsOneWidget);
-    expect(find.text(GamesTexts.memoryCardsTitle), findsOneWidget);
+    expect(find.text(GamesTexts.memoryCardsTitle), findsWidgets);
   });
 
   testWidgets('opens the levels page, then a level to play', (tester) async {
@@ -19,10 +39,10 @@ void main() {
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.reset);
 
-    await tester.pumpWidget(MaterialApp(home: GamesScreen(onBack: () {})));
-
-    await tester.tap(find.text(GamesTexts.memoryCardsTitle));
+    await tester.pumpWidget(_screen(InMemoryGamesPlanStorage()));
     await tester.pumpAndSettle();
+
+    await _openGame(tester, GamesTexts.memoryCardsTitle);
     expect(find.text(GamesTexts.levelsTitle), findsOneWidget);
 
     await tester.tap(find.text(GamesTexts.levelTitle(0)));
@@ -37,15 +57,90 @@ void main() {
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.reset);
 
-    await tester.pumpWidget(MaterialApp(home: GamesScreen(onBack: () {})));
-
-    await tester.tap(find.text(GamesTexts.memoryCardsTitle));
+    await tester.pumpWidget(_screen(InMemoryGamesPlanStorage()));
     await tester.pumpAndSettle();
+
+    await _openGame(tester, GamesTexts.memoryCardsTitle);
     expect(find.text(GamesTexts.levelsTitle), findsOneWidget);
 
     await tester.tap(find.byIcon(Icons.arrow_back));
     await tester.pumpAndSettle();
     expect(find.text(GamesTexts.levelsTitle), findsNothing);
     expect(find.text(GamesTexts.sectionSubtitle), findsOneWidget);
+  });
+
+  group('the parent plan', () {
+    Future<InMemoryGamesPlanStorage> pumpPlan(WidgetTester tester) async {
+      tester.view.physicalSize = const Size(800, 2400);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
+      final storage = InMemoryGamesPlanStorage();
+      await tester.pumpWidget(_screen(storage));
+      await tester.pumpAndSettle();
+      return storage;
+    }
+
+    testWidgets('shows this week\'s game and today\'s time', (tester) async {
+      await pumpPlan(tester);
+
+      expect(find.text(GamesTexts.weeklyGameLabel), findsOneWidget);
+      expect(
+        find.text(GamesTexts.todayTimeSummary('15:00', '15:00')),
+        findsOneWidget,
+      );
+      expect(
+        find.text(GamesTexts.nextWeekAutomatic(GamesTexts.puzzleTitle)),
+        findsOneWidget,
+      );
+    });
+
+    testWidgets('changes the level of this week\'s game', (tester) async {
+      final storage = await pumpPlan(tester);
+
+      await tester.tap(
+        find.bySemanticsLabel(
+          '${GamesTexts.memoryCardsTitle} ${GamesTexts.levelChipLabel(2)}',
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      expect(storage.saved!.levelOf(GameKind.memory), 2);
+    });
+
+    testWidgets('adds 5 minutes for today', (tester) async {
+      final storage = await pumpPlan(tester);
+
+      await tester.tap(find.text(GamesTexts.addFiveMinutes));
+      await tester.pumpAndSettle();
+
+      expect(storage.saved!.bonusSeconds, 300);
+      expect(
+        find.text(GamesTexts.todayTimeSummary('20:00', '20:00')),
+        findsOneWidget,
+      );
+    });
+
+    testWidgets('opens and closes an extra game', (tester) async {
+      final storage = await pumpPlan(tester);
+
+      // The extra game choices come first among the puzzle names.
+      await tester.tap(find.bySemanticsLabel(GamesTexts.puzzleTitle).first);
+      await tester.pumpAndSettle();
+      expect(storage.saved!.extraGame, GameKind.puzzle);
+
+      await tester.tap(find.text(GamesTexts.closeExtraGame));
+      await tester.pumpAndSettle();
+      expect(storage.saved!.extraGame, isNull);
+    });
+
+    testWidgets('chooses next week\'s game', (tester) async {
+      final storage = await pumpPlan(tester);
+
+      // Next week's choices come after the extra game choices.
+      await tester.tap(find.bySemanticsLabel(GamesTexts.oddOneOutTitle).at(1));
+      await tester.pumpAndSettle();
+
+      expect(storage.saved!.nextWeekGame, GameKind.oddOneOut);
+    });
   });
 }
