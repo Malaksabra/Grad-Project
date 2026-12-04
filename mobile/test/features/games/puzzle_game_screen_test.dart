@@ -168,7 +168,7 @@ void main() {
     },
   );
 
-  testWidgets('for the child there is no play again after winning', (
+  testWidgets('a win is reported once, and the round can be played again', (
     tester,
   ) async {
     _useTallScreen(tester);
@@ -178,8 +178,7 @@ void main() {
         home: PuzzleGameScreen(
           levelIndex: _levelIndex,
           random: Random(_seed),
-          isForChild: true,
-          onFinished: () => finished++,
+          onFinished: (won) => finished += won ? 1 : 100,
         ),
       ),
     );
@@ -190,7 +189,7 @@ void main() {
     }
 
     expect(find.text(GamesTexts.won), findsOneWidget);
-    expect(find.text(GamesTexts.playAgain), findsNothing);
+    expect(find.text(GamesTexts.playAgain), findsOneWidget);
     expect(find.text(GamesTexts.exit), findsOneWidget);
     expect(finished, 1);
   });

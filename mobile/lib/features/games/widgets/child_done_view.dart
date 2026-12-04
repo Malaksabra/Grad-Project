@@ -6,8 +6,8 @@ import '../games_texts.dart';
 import 'game_button.dart';
 import 'games_page.dart';
 
-/// What the child sees after finishing the game of the day: no game and no
-/// choices, only a happy message. The game opens again the next day.
+/// What the child sees when today's play time is over: no game and no
+/// choices, only a happy message. The games open again the next day.
 class ChildDoneView extends StatelessWidget {
   const ChildDoneView({super.key});
 

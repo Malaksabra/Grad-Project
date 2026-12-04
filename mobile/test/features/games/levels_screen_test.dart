@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:grad_project/features/games/data/level_storage.dart';
+import 'package:grad_project/features/games/data/games_plan_storage.dart';
 import 'package:grad_project/features/games/games_texts.dart';
 import 'package:grad_project/features/games/logic/games_settings.dart';
 import 'package:grad_project/features/games/models/game_kind.dart';
@@ -12,14 +12,16 @@ void main() {
   int? played;
 
   setUp(() {
-    settings = GamesSettings(InMemoryLevelStorage());
+    settings = GamesSettings(
+      InMemoryGamesPlanStorage(),
+      now: () => DateTime(2026, 11, 7, 10),
+    );
     played = null;
   });
 
   Future<void> pumpLevels(
     WidgetTester tester, {
     GameKind game = GameKind.memory,
-    DateTime? now,
   }) async {
     tester.view.physicalSize = const Size(800, 1600);
     tester.view.devicePixelRatio = 1;
@@ -31,7 +33,6 @@ void main() {
           game: game,
           settings: settings,
           onPlay: (i) => played = i,
-          now: () => now ?? DateTime(2026, 11, 7, 10),
         ),
       ),
     );
@@ -83,25 +84,24 @@ void main() {
     expect(find.text('3:00'), findsOneWidget);
   });
 
-  testWidgets('the first level of memory is the chosen one at the start', (
-    tester,
-  ) async {
+  testWidgets('the weekly game shows its child level', (tester) async {
+    // A fresh plan starts with the memory game as this week's game.
     await pumpLevels(tester);
 
     expect(find.text(GamesTexts.chosenForChild), findsOneWidget);
     expect(find.text(GamesTexts.chooseForChild), findsNWidgets(2));
   });
 
-  testWidgets('another game shows no chosen level at the start', (
+  testWidgets('a game not open this week has no child level buttons', (
     tester,
   ) async {
     await pumpLevels(tester, game: GameKind.puzzle);
 
     expect(find.text(GamesTexts.chosenForChild), findsNothing);
-    expect(find.text(GamesTexts.chooseForChild), findsNWidgets(3));
+    expect(find.text(GamesTexts.chooseForChild), findsNothing);
   });
 
-  testWidgets('choosing a level for the child updates the settings', (
+  testWidgets('the parent can move the child level up and down', (
     tester,
   ) async {
     await pumpLevels(tester);
@@ -109,24 +109,22 @@ void main() {
     // The first button that says "choose" belongs to the second level.
     await tester.tap(find.text(GamesTexts.chooseForChild).first);
     await tester.pumpAndSettle();
-
-    expect(settings.selectedGame, GameKind.memory);
-    expect(settings.selectedLevel, 1);
-    expect(find.text(GamesTexts.chosenForChild), findsOneWidget);
-    expect(find.text(GamesTexts.chooseForChild), findsNWidgets(2));
-  });
-
-  testWidgets('choosing a puzzle level changes the chosen game too', (
-    tester,
-  ) async {
-    await pumpLevels(tester, game: GameKind.puzzle);
+    expect(settings.levelOf(GameKind.memory), 1);
 
     await tester.tap(find.text(GamesTexts.chooseForChild).first);
     await tester.pumpAndSettle();
+    expect(settings.levelOf(GameKind.memory), 0);
+    expect(settings.weeklyGame, GameKind.memory);
+  });
 
-    expect(settings.selectedGame, GameKind.puzzle);
-    expect(settings.selectedLevel, 0);
-    expect(find.text(GamesTexts.chosenForChild), findsOneWidget);
+  testWidgets('the extra game has child level buttons too', (tester) async {
+    await settings.setExtraGame(GameKind.puzzle);
+    await pumpLevels(tester, game: GameKind.puzzle);
+
+    await tester.tap(find.text(GamesTexts.chooseForChild).last);
+    await tester.pumpAndSettle();
+
+    expect(settings.levelOf(GameKind.puzzle), 2);
   });
 
   testWidgets('tapping a level asks to play it', (tester) async {
@@ -136,36 +134,5 @@ void main() {
     await tester.pump();
 
     expect(played, 2);
-  });
-
-  testWidgets('tells the parents when the child finished today', (
-    tester,
-  ) async {
-    await settings.markFinished('2026-11-07');
-    await pumpLevels(tester);
-
-    expect(find.text(GamesTexts.finishedNotice), findsOneWidget);
-  });
-
-  testWidgets('shows no note the next day or when the child did not play', (
-    tester,
-  ) async {
-    await pumpLevels(tester);
-    expect(find.text(GamesTexts.finishedNotice), findsNothing);
-
-    await settings.markFinished('2026-11-07');
-    await pumpLevels(tester, now: DateTime(2026, 11, 8, 9));
-    expect(find.text(GamesTexts.finishedNotice), findsNothing);
-  });
-
-  testWidgets('the parents can still choose, for the next day', (tester) async {
-    await settings.markFinished('2026-11-07');
-    await pumpLevels(tester);
-
-    await tester.tap(find.text(GamesTexts.chooseForChild).first);
-    await tester.pumpAndSettle();
-
-    expect(settings.selectedLevel, 1);
-    expect(settings.isFinishedOn('2026-11-07'), isTrue);
   });
 }

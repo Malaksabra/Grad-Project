@@ -26,8 +26,9 @@ class MemoryGameScreen extends StatefulWidget {
     required this.levelIndex,
     this.images = GamesImages.fruits,
     this.random,
-    this.isForChild = false,
     this.onFinished,
+    this.savedProgress,
+    this.onProgress,
   });
 
   /// The level number: 0, 1 or 2.
@@ -39,11 +40,17 @@ class MemoryGameScreen extends StatefulWidget {
   /// For tests only: makes the shuffle repeatable.
   final Random? random;
 
-  /// True on the child's page: the child cannot play the round again.
-  final bool isForChild;
+  /// Called once when a round ends: true if the child won, false if the
+  /// level time is up.
+  final ValueChanged<bool>? onFinished;
 
-  /// Called once when the round ends, by winning or when the time is up.
-  final VoidCallback? onFinished;
+  /// A level left in the middle earlier today, to continue it. A snapshot
+  /// that does not fit is ignored and a new round starts.
+  final Map<String, Object?>? savedProgress;
+
+  /// Called with a snapshot each time the round changes, or with null when
+  /// there is nothing to continue (the round is over or not started).
+  final ValueChanged<Map<String, Object?>?>? onProgress;
 
   @override
   State<MemoryGameScreen> createState() => _MemoryGameScreenState();
@@ -71,6 +78,10 @@ class _MemoryGameScreenState extends State<MemoryGameScreen> {
       seconds: _level.seconds,
       random: widget.random,
     );
+    final saved = widget.savedProgress;
+    if (saved != null && _game.restore(saved)) {
+      _message = GamesTexts.messageResume;
+    }
   }
 
   @override
@@ -84,6 +95,7 @@ class _MemoryGameScreenState extends State<MemoryGameScreen> {
     _clock = Timer.periodic(const Duration(seconds: 1), (timer) {
       if (!mounted) return;
       setState(_game.tick);
+      _reportProgress();
       if (_game.status != MemoryStatus.playing) {
         timer.cancel();
         _reportEnd();
@@ -94,12 +106,13 @@ class _MemoryGameScreenState extends State<MemoryGameScreen> {
   void _reportEnd() {
     if (_hasReportedEnd || _game.status == MemoryStatus.playing) return;
     _hasReportedEnd = true;
-    widget.onFinished?.call();
+    widget.onFinished?.call(_game.status == MemoryStatus.won);
   }
 
   void _onCardTap(int index) {
     final outcome = _game.flip(index);
     if (outcome == FlipOutcome.ignored) return;
+    _reportProgress();
 
     // The clock starts with the first card of the round.
     if (_clock == null) _startClock();
@@ -126,6 +139,8 @@ class _MemoryGameScreenState extends State<MemoryGameScreen> {
     }
   }
 
+  void _reportProgress() => widget.onProgress?.call(_game.snapshot());
+
   void _newRound() {
     _clock?.cancel();
     _clock = null;
@@ -135,6 +150,7 @@ class _MemoryGameScreenState extends State<MemoryGameScreen> {
       _game.restart();
       _message = GamesTexts.messageStart;
     });
+    _reportProgress();
   }
 
   @override
@@ -155,7 +171,7 @@ class _MemoryGameScreenState extends State<MemoryGameScreen> {
           ? null
           : EndPanel(
               won: _game.status == MemoryStatus.won,
-              onPlayAgain: widget.isForChild ? null : _newRound,
+              onPlayAgain: _newRound,
               onExit: () => Navigator.of(context).maybePop(),
             ),
     );
