@@ -1,0 +1,23 @@
+// Arabic texts of the first-launch questions, kept in one place.
+class ChildProfileTexts {
+  const ChildProfileTexts._();
+
+  static String step({required int number, required int total}) {
+    return 'سؤال $number من $total';
+  }
+
+  static const String welcome = 'أهلاً بيكم في خطوة بخطوة';
+
+  static const String genderQuestion = 'طفلك ولد ولا بنت؟';
+  static const String genderHint = 'علشان نكلّم طفلك بالطريقة الصح.';
+  static const String boy = 'ولد';
+  static const String girl = 'بنت';
+  static const String ageNote = 'التطبيق معمول للأطفال من 6 لـ 12 سنة.';
+
+  static const String nameQuestion = 'اسم طفلك إيه؟';
+  static const String optional = 'اختياري';
+  static const String nameHint = 'اكتبي الاسم هنا';
+  static const String start = 'يلا نبدأ';
+  static const String skip = 'تخطّي';
+  static const String back = 'رجوع';
+}

@@ -5,6 +5,8 @@ import 'package:grad_project/app_shell.dart';
 import 'package:grad_project/core/navigation/app_tab.dart';
 import 'package:grad_project/core/navigation/app_tab_bar.dart';
 import 'package:grad_project/features/Home/child_dashboard_screen.dart';
+import 'package:grad_project/features/child_profile/data/child_profile_storage.dart';
+import 'package:grad_project/features/child_profile/models/child_profile.dart';
 import 'package:grad_project/features/communication/screens/communication_screen.dart';
 import 'package:grad_project/features/parent_lock/data/fresh_install_guard.dart';
 import 'package:grad_project/features/parent_lock/parent_lock.dart';
@@ -35,6 +37,10 @@ void main() {
         parentLockServices: makeTestServices(
           store: store,
           biometrics: FakeBiometrics(isOnPhone: false),
+        ),
+        // The questions about the child are answered too.
+        childProfileStorage: InMemoryChildProfileStorage(
+          const ChildProfile(gender: ChildGender.boy),
         ),
       ),
     );
