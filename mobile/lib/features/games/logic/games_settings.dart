@@ -1,87 +1,164 @@
 import 'package:flutter/foundation.dart';
 
-import '../data/level_storage.dart';
-import '../models/child_choice.dart';
+import '../data/games_plan_storage.dart';
 import '../models/game_kind.dart';
+import '../models/games_plan.dart';
+import 'day_key.dart';
 
-/// The game and level the parents chose for the child, and the day the child
-/// finished the game. Screens listen to it, and it saves through a
-/// [LevelStorage].
+/// The rules of the child's games, around a saved [GamesPlan]:
+///
+/// * The week runs from Saturday to Friday, with one game a week.
+/// * The parent chooses next week's game. If not chosen when the week starts,
+///   the game after this week's one (in [GameKind] order) is used.
+/// * The parent cannot change this week's game, but can change its level and
+///   open one extra game until the end of the week.
+/// * The child has [defaultDailyMinutes] of play a day. The parent can add
+///   time for today only.
+///
+/// Screens listen to it, and it saves through a [GamesPlanStorage].
 class GamesSettings extends ChangeNotifier {
-  GamesSettings(this._storage);
+  GamesSettings(this._storage, {DateTime Function()? now})
+    : _now = now ?? DateTime.now {
+    _plan = _freshPlan(_now());
+  }
 
-  final LevelStorage _storage;
+  static const int defaultDailyMinutes = 15;
+  static const int defaultDailySeconds = defaultDailyMinutes * 60;
 
-  GameKind _selectedGame = GameKind.memory;
-  int _selectedLevel = 0;
-  String? _finishedDay;
+  final GamesPlanStorage _storage;
+  final DateTime Function() _now;
+  late GamesPlan _plan;
 
-  GameKind get selectedGame => _selectedGame;
+  GameKind get weeklyGame => _plan.weeklyGame;
+  GameKind? get nextWeekGame => _plan.nextWeekGame;
+  GameKind? get extraGame => _plan.extraGame;
 
-  /// The number of the chosen level: 0, 1 or 2.
-  int get selectedLevel => _selectedLevel;
+  /// The game used next week if the parent does not choose one.
+  GameKind get automaticNextWeekGame => gameAfter(_plan.weeklyGame);
 
-  /// True if the child already finished the game on [day] (see `dayKey`).
-  bool isFinishedOn(String day) => _finishedDay == day;
+  /// The games the child can play this week: the weekly one first.
+  List<GameKind> get openGames => [
+    _plan.weeklyGame,
+    if (_plan.extraGame != null) _plan.extraGame!,
+  ];
 
-  /// Reads what was saved. Keeps the first level of the memory game, and no
-  /// finished day, for anything that was not saved or cannot be read.
+  bool isOpen(GameKind game) => openGames.contains(game);
+
+  /// The level (0, 1 or 2) the child plays in [game].
+  int levelOf(GameKind game) => _plan.levelOf(game);
+
+  /// Today's play time, with what the parent added.
+  int get dailyLimitSeconds => defaultDailySeconds + _plan.bonusSeconds;
+  int get usedSeconds => _plan.usedSeconds;
+  int get remainingSeconds =>
+      (dailyLimitSeconds - _plan.usedSeconds).clamp(0, dailyLimitSeconds);
+  bool get isTimeUp => remainingSeconds == 0;
+
+  /// The game that comes after [game] in [GameKind] order, back to the first
+  /// one after the last.
+  static GameKind gameAfter(GameKind game) =>
+      GameKind.values[(game.index + 1) % GameKind.values.length];
+
+  /// Reads what was saved, then starts a new week or a new day if one began.
+  /// Anything that cannot be read is replaced by a fresh plan.
   Future<void> load() async {
-    var changed = false;
-
+    GamesPlan? saved;
     try {
-      final saved = await _storage.read();
-      if (saved != null) {
-        final level = saved.level.clamp(0, saved.game.levelCount - 1).toInt();
-        if (saved.game != _selectedGame || level != _selectedLevel) {
-          _selectedGame = saved.game;
-          _selectedLevel = level;
-          changed = true;
-        }
-      }
+      saved = await _storage.read();
     } on Object {
-      // The saved choice could not be read, so the first choice stays.
+      // Unreadable: a fresh plan is used.
     }
-
-    try {
-      final day = await _storage.readFinishedDay();
-      if (day != _finishedDay) {
-        _finishedDay = day;
-        changed = true;
-      }
-    } on Object {
-      // The finished day could not be read, so the child can play.
-    }
-
-    if (changed) notifyListeners();
-  }
-
-  /// Chooses a game and level for the child and saves them. This never opens
-  /// the game again on a day the child already finished: the new choice
-  /// shows up the next day.
-  Future<void> select(GameKind game, int level) async {
-    RangeError.checkValueInInterval(level, 0, game.levelCount - 1, 'level');
-    if (game != _selectedGame || level != _selectedLevel) {
-      _selectedGame = game;
-      _selectedLevel = level;
-      notifyListeners();
-    }
-    try {
-      await _storage.write(ChildChoice(game, level));
-    } on Object {
-      // Saving is best effort: the choice still works until the app closes.
-    }
-  }
-
-  /// The child finished the game on [day]. It stays locked until the next
-  /// day.
-  Future<void> markFinished(String day) async {
-    _finishedDay = day;
+    _plan = saved ?? _freshPlan(_now());
+    _catchUp();
     notifyListeners();
+    await _save();
+  }
+
+  /// The parent chooses next week's game.
+  Future<void> chooseNextWeekGame(GameKind game) =>
+      _update((plan) => plan.copyWith(nextWeekGame: () => game));
+
+  /// The parent opens [game] for the rest of the week, or closes the extra
+  /// game with null. This week's game cannot be the extra one.
+  Future<void> setExtraGame(GameKind? game) {
+    if (game == _plan.weeklyGame) {
+      throw ArgumentError.value(game, 'game', 'is already the weekly game');
+    }
+    return _update((plan) => plan.copyWith(extraGame: () => game));
+  }
+
+  /// The parent sets the level of [game], up or down.
+  Future<void> setLevel(GameKind game, int level) {
+    RangeError.checkValueInInterval(level, 0, game.levelCount - 1, 'level');
+    return _update(
+      (plan) => plan.copyWith(levels: {...plan.levels, game: level}),
+    );
+  }
+
+  /// The parent adds play time for today only.
+  Future<void> addTodayMinutes(int minutes) {
+    if (minutes < 1) {
+      throw ArgumentError.value(minutes, 'minutes', 'must be at least 1');
+    }
+    return _update(
+      (plan) => plan.copyWith(bonusSeconds: plan.bonusSeconds + minutes * 60),
+    );
+  }
+
+  /// One second of the child's play passed.
+  Future<void> addPlayedSecond() {
+    if (isTimeUp) {
+      _catchUp();
+      return Future.value();
+    }
+    return _update((plan) => plan.copyWith(usedSeconds: plan.usedSeconds + 1));
+  }
+
+  Future<void> _update(GamesPlan Function(GamesPlan plan) change) async {
+    _catchUp();
+    _plan = change(_plan);
+    notifyListeners();
+    await _save();
+  }
+
+  // Starts a new week and a new day when the calendar moved on. Returns true
+  // if something changed.
+  bool _catchUp() {
+    final now = _now();
+    var plan = _plan;
+
+    final week = weekKey(now);
+    if (plan.weekKey != week) {
+      plan = plan.copyWith(
+        weekKey: week,
+        weeklyGame: plan.nextWeekGame ?? gameAfter(plan.weeklyGame),
+        nextWeekGame: () => null,
+        extraGame: () => null,
+      );
+    }
+
+    final day = dayKey(now);
+    if (plan.dayKey != day) {
+      plan = plan.copyWith(dayKey: day, usedSeconds: 0, bonusSeconds: 0);
+    }
+
+    if (identical(plan, _plan)) return false;
+    _plan = plan;
+    notifyListeners();
+    return true;
+  }
+
+  Future<void> _save() async {
     try {
-      await _storage.writeFinishedDay(day);
+      await _storage.write(_plan);
     } on Object {
-      // Saving is best effort: the game stays locked until the app closes.
+      // Saving is best effort: the plan still works until the app closes.
     }
   }
+
+  static GamesPlan _freshPlan(DateTime now) => GamesPlan(
+    weekKey: weekKey(now),
+    weeklyGame: GameKind.values.first,
+    dayKey: dayKey(now),
+  );
 }

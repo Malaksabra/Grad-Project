@@ -1,24 +1,33 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:grad_project/core/stars/stars_manager.dart';
 
-import '../data/level_storage.dart';
-import '../data/shared_preferences_level_storage.dart';
-import '../logic/day_key.dart';
+import '../data/games_plan_storage.dart';
+import '../games_colors.dart';
+import '../games_styles.dart';
+import '../games_texts.dart';
 import '../logic/games_settings.dart';
+import '../models/game_kind.dart';
 import '../widgets/child_done_view.dart';
+import '../widgets/games_image.dart';
+import '../widgets/games_page.dart';
+import '../widgets/guide_row.dart';
+import '../widgets/thick_box.dart';
+import '../widgets/time_label.dart';
 import 'game_launcher.dart';
 
-/// What the child sees when opening the games: only the game and the level
-/// the parent chose, with no list and no choices.
+/// What the child sees when opening the games: this week's game, and the
+/// extra game if the parent opened one, each at the level the parent set.
 ///
-/// The child plays it once a day. When the round ends (the child wins, or the
-/// time is up) the game is locked until the next day, and the page shows a
-/// "done for today" message instead.
+/// The child can play and replay while today's play time lasts. When it is
+/// over, even in the middle of a level, the game closes and a "done for
+/// today" message shows instead.
 class ChildGameScreen extends StatefulWidget {
   const ChildGameScreen({super.key, this.storage, this.now});
 
-  /// Where the parent's choice is saved. Defaults to the phone's storage.
-  final LevelStorage? storage;
+  /// Where the parent's plan is saved. Defaults to the phone's storage.
+  final GamesPlanStorage? storage;
 
   /// The current time. For tests only: lets a test choose the day.
   final DateTime Function()? now;
@@ -30,40 +39,22 @@ class ChildGameScreen extends StatefulWidget {
 class _ChildGameScreenState extends State<ChildGameScreen> {
   late final GamesSettings _settings;
   bool _isLoaded = false;
-  bool _isDoneToday = false;
-
-  String get _today => dayKey((widget.now ?? DateTime.now)());
 
   @override
   void initState() {
     super.initState();
     _settings = GamesSettings(
-      widget.storage ?? SharedPreferencesLevelStorage(),
+      widget.storage ?? SharedPreferencesGamesPlanStorage(),
+      now: widget.now,
     );
     _load();
   }
 
-  // The choice and the finished day are read every time this page opens, so
-  // they are always the latest ones.
+  // The plan is read every time this page opens, so it is the latest one.
   Future<void> _load() async {
     await _settings.load();
     if (!mounted) return;
-    setState(() {
-      _isDoneToday = _settings.isFinishedOn(_today);
-      _isLoaded = true;
-    });
-  }
-
-  // Only saves the day and awards the daily star for the completed game unit.
-  // The page is not rebuilt, so the child still sees the end of the round
-  // until leaving.
-  void _onFinished() {
-    _settings.markFinished(_today);
-    final unitId = '${_settings.selectedGame.name}_${_settings.selectedLevel}';
-    StarsManager.instance.awardStarForUnit(
-      type: StarUnitType.game,
-      unitId: unitId,
-    );
+    setState(() => _isLoaded = true);
   }
 
   @override
@@ -72,15 +63,207 @@ class _ChildGameScreenState extends State<ChildGameScreen> {
     super.dispose();
   }
 
+  void _play(GameKind game) {
+    Navigator.of(context).push(
+      MaterialPageRoute<void>(
+        builder: (_) => ChildPlaySession(settings: _settings, game: game),
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     if (!_isLoaded) return const Scaffold(backgroundColor: Colors.white);
-    if (_isDoneToday) return const ChildDoneView();
-    return buildGameScreen(
-      _settings.selectedGame,
-      _settings.selectedLevel,
-      isForChild: true,
-      onFinished: _onFinished,
+    return ListenableBuilder(
+      listenable: _settings,
+      builder: (context, _) {
+        if (_settings.isTimeUp) return const ChildDoneView();
+        return GamesPage(
+          title: GamesTexts.sectionTitle,
+          child: SingleChildScrollView(
+            padding: const EdgeInsets.fromLTRB(16, 6, 16, 28),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                const GuideRow(text: GamesTexts.childGuide),
+                _TimeLeftBar(seconds: _settings.remainingSeconds),
+                const SizedBox(height: 14),
+                for (final game in _settings.openGames) ...[
+                  _ChildGameCard(
+                    game: game,
+                    level: _settings.levelOf(game),
+                    onTap: () => _play(game),
+                  ),
+                  const SizedBox(height: 12),
+                ],
+              ],
+            ),
+          ),
+        );
+      },
+    );
+  }
+}
+
+/// One game played by the child. It counts today's play time every second,
+/// and closes the game when the time is over.
+class ChildPlaySession extends StatefulWidget {
+  const ChildPlaySession({
+    super.key,
+    required this.settings,
+    required this.game,
+  });
+
+  final GamesSettings settings;
+  final GameKind game;
+
+  @override
+  State<ChildPlaySession> createState() => _ChildPlaySessionState();
+}
+
+class _ChildPlaySessionState extends State<ChildPlaySession> {
+  Timer? _clock;
+  late final int _level;
+
+  @override
+  void initState() {
+    super.initState();
+    // The level stays the same for the whole visit, even if the parent
+    // changes it meanwhile.
+    _level = widget.settings.levelOf(widget.game);
+    _clock = Timer.periodic(const Duration(seconds: 1), (_) {
+      widget.settings.addPlayedSecond();
+      if (widget.settings.isTimeUp) _clock?.cancel();
+    });
+  }
+
+  @override
+  void dispose() {
+    _clock?.cancel();
+    super.dispose();
+  }
+
+  // A star only for a win. StarsManager gives one star per level a day.
+  void _onFinished(bool won) {
+    if (!won) return;
+    StarsManager.instance.awardStarForUnit(
+      type: StarUnitType.game,
+      unitId: '${widget.game.name}_$_level',
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return ListenableBuilder(
+      listenable: widget.settings,
+      builder: (context, child) {
+        if (widget.settings.isTimeUp) return const ChildDoneView();
+        return Scaffold(
+          backgroundColor: Colors.white,
+          body: Column(
+            children: [
+              Expanded(
+                child: MediaQuery.removePadding(
+                  context: context,
+                  removeBottom: true,
+                  child: child!,
+                ),
+              ),
+              SafeArea(
+                top: false,
+                child: Padding(
+                  padding: const EdgeInsets.fromLTRB(16, 4, 16, 8),
+                  child: _TimeLeftBar(
+                    seconds: widget.settings.remainingSeconds,
+                  ),
+                ),
+              ),
+            ],
+          ),
+        );
+      },
+      // Built once, so the game keeps its state while the time changes.
+      child: buildGameScreen(widget.game, _level, onFinished: _onFinished),
+    );
+  }
+}
+
+/// "وقت اللعب الباقي" with today's remaining time.
+class _TimeLeftBar extends StatelessWidget {
+  const _TimeLeftBar({required this.seconds});
+
+  final int seconds;
+
+  @override
+  Widget build(BuildContext context) {
+    final style = GamesStyles.display(size: 18, color: GamesColors.text);
+    return ThickBox(
+      fill: GamesColors.background,
+      border: GamesColors.edge,
+      radius: BorderRadius.circular(999),
+      bottom: 4,
+      padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 8),
+      child: Row(
+        children: [
+          Expanded(child: Text(GamesTexts.timeLeftLabel, style: style)),
+          TimeLabel(seconds: seconds, style: style, iconSize: 24),
+        ],
+      ),
+    );
+  }
+}
+
+class _ChildGameCard extends StatelessWidget {
+  const _ChildGameCard({
+    required this.game,
+    required this.level,
+    required this.onTap,
+  });
+
+  final GameKind game;
+  final int level;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    return Semantics(
+      button: true,
+      label: game.title,
+      excludeSemantics: true,
+      child: GestureDetector(
+        onTap: onTap,
+        child: ThickBox(
+          fill: GamesColors.background,
+          border: GamesColors.edge,
+          radius: BorderRadius.circular(30),
+          side: 0,
+          top: 0,
+          bottom: 6,
+          padding: const EdgeInsets.all(10),
+          child: Column(
+            children: [
+              ClipRRect(
+                borderRadius: BorderRadius.circular(22),
+                child: AspectRatio(
+                  aspectRatio: 2 / 1,
+                  child: GamesImage(game.image),
+                ),
+              ),
+              const SizedBox(height: 8),
+              Text(
+                game.title,
+                textAlign: TextAlign.center,
+                style: GamesStyles.display(size: 20, color: GamesColors.text),
+              ),
+              Text(
+                GamesTexts.levelTitle(level),
+                textAlign: TextAlign.center,
+                style: GamesStyles.body(size: 15.2, color: GamesColors.text),
+              ),
+            ],
+          ),
+        ),
+      ),
     );
   }
 }

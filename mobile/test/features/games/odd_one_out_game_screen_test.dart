@@ -106,7 +106,7 @@ void main() {
     expect(find.text(GamesTexts.roundOf(1, 3)), findsOneWidget);
   });
 
-  testWidgets('for the child there is no play again, and the end is reported', (
+  testWidgets('a win is reported once, and the round can be played again', (
     tester,
   ) async {
     _useTallScreen(tester);
@@ -116,8 +116,7 @@ void main() {
         home: OddOneOutGameScreen(
           levelIndex: _levelIndex,
           random: Random(_seed),
-          isForChild: true,
-          onFinished: () => finished++,
+          onFinished: (won) => finished += won ? 1 : 100,
         ),
       ),
     );
@@ -132,7 +131,7 @@ void main() {
     }
 
     expect(find.text(GamesTexts.won), findsOneWidget);
-    expect(find.text(GamesTexts.playAgain), findsNothing);
+    expect(find.text(GamesTexts.playAgain), findsOneWidget);
     expect(finished, 1);
   });
 
@@ -164,9 +163,7 @@ void main() {
     expect(find.text('0:00'), findsOneWidget);
   });
 
-  testWidgets('for the child, time up shows no retry and reports the end', (
-    tester,
-  ) async {
+  testWidgets('time up is reported once as a loss', (tester) async {
     _useTallScreen(tester);
     var finished = 0;
     await tester.pumpWidget(
@@ -174,8 +171,7 @@ void main() {
         home: OddOneOutGameScreen(
           levelIndex: _levelIndex,
           random: Random(_seed),
-          isForChild: true,
-          onFinished: () => finished++,
+          onFinished: (won) => finished += won ? 100 : 1,
         ),
       ),
     );
@@ -184,8 +180,7 @@ void main() {
     await tester.pump(const Duration(seconds: 95));
 
     expect(find.text(GamesTexts.timeUp), findsOneWidget);
-    expect(find.text(GamesTexts.timeUpTomorrow), findsOneWidget);
-    expect(find.text(GamesTexts.tryAgain), findsNothing);
+    expect(find.text(GamesTexts.tryAgain), findsOneWidget);
     expect(finished, 1);
   });
 }

@@ -13,4 +13,18 @@ void main() {
       dayKey(DateTime(2026, 11, 7, 23, 59)),
     );
   });
+
+  test('the week starts on Saturday and ends on Friday', () {
+    // 2026-11-07 is a Saturday.
+    expect(weekKey(DateTime(2026, 11, 7, 0, 1)), '2026-11-07');
+    expect(weekKey(DateTime(2026, 11, 8)), '2026-11-07');
+    expect(weekKey(DateTime(2026, 11, 13, 23, 59)), '2026-11-07');
+    expect(weekKey(DateTime(2026, 11, 14)), '2026-11-14');
+    expect(weekKey(DateTime(2026, 11, 6)), '2026-10-31');
+  });
+
+  test('a week across a month and a year', () {
+    // 2027-01-01 is a Friday, so its week started on 2026-12-26.
+    expect(weekKey(DateTime(2027, 1, 1)), '2026-12-26');
+  });
 }

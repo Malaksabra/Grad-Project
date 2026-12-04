@@ -23,7 +23,6 @@ class PuzzleGameScreen extends StatefulWidget {
     required this.levelIndex,
     this.images = GamesImages.fruits,
     this.random,
-    this.isForChild = false,
     this.onFinished,
   });
 
@@ -36,11 +35,9 @@ class PuzzleGameScreen extends StatefulWidget {
   /// For tests only: makes the shuffle repeatable.
   final Random? random;
 
-  /// True on the child's page: the child cannot play the round again.
-  final bool isForChild;
-
-  /// Called once when the round ends, by winning or when the time is up.
-  final VoidCallback? onFinished;
+  /// Called once when a round ends: true if the child won, false if the
+  /// level time is up.
+  final ValueChanged<bool>? onFinished;
 
   @override
   State<PuzzleGameScreen> createState() => _PuzzleGameScreenState();
@@ -87,7 +84,7 @@ class _PuzzleGameScreenState extends State<PuzzleGameScreen> {
   void _reportEnd() {
     if (_hasReportedEnd || _game.status == PuzzleStatus.playing) return;
     _hasReportedEnd = true;
-    widget.onFinished?.call();
+    widget.onFinished?.call(_game.status == PuzzleStatus.won);
   }
 
   void _onPieceTap(int position) {
@@ -167,7 +164,7 @@ class _PuzzleGameScreenState extends State<PuzzleGameScreen> {
           : EndPanel(
               won: _game.status == PuzzleStatus.won,
               compact: _game.status == PuzzleStatus.won,
-              onPlayAgain: widget.isForChild ? null : _newRound,
+              onPlayAgain: _newRound,
               onExit: () => Navigator.of(context).maybePop(),
             ),
     );

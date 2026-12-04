@@ -9,8 +9,7 @@ import 'game_icon.dart';
 
 /// What is shown when the round is over, in any game.
 ///
-/// A null [onPlayAgain] is for the child, who plays only once a day: there is
-/// no "play again" button and no "try again?" question.
+/// A null [onPlayAgain] hides the "play again" button.
 /// The [compact] form is smaller, so it can sit under the board without
 /// hiding it.
 class EndPanel extends StatelessWidget {
@@ -34,11 +33,9 @@ class EndPanel extends StatelessWidget {
 
   String get _title => won ? GamesTexts.won : GamesTexts.timeUp;
 
-  // The line under the time-up title: a question for the parent's try-out,
-  // and a promise for the child.
-  String get _subtitle => onPlayAgain == null
-      ? GamesTexts.timeUpTomorrow
-      : GamesTexts.tryAgainQuestion;
+  // The line under the time-up title, only when the round can be replayed.
+  String? get _subtitle =>
+      onPlayAgain == null ? null : GamesTexts.tryAgainQuestion;
 
   Widget _buildButtons({required bool big}) {
     final playAgain = onPlayAgain;
@@ -77,11 +74,11 @@ class EndPanel extends StatelessWidget {
           textAlign: TextAlign.center,
           style: GamesStyles.display(size: 24),
         ),
-        if (!won)
+        if (!won && _subtitle != null)
           Padding(
             padding: const EdgeInsets.only(top: 4),
             child: Text(
-              _subtitle,
+              _subtitle!,
               style: GamesStyles.body(color: GamesColors.inkSoft),
             ),
           ),

@@ -1,251 +1,247 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:grad_project/features/games/data/level_storage.dart';
+import 'package:grad_project/features/games/data/games_plan_storage.dart';
 import 'package:grad_project/features/games/logic/games_settings.dart';
-import 'package:grad_project/features/games/models/child_choice.dart';
 import 'package:grad_project/features/games/models/game_kind.dart';
+import 'package:grad_project/features/games/models/games_plan.dart';
 
-/// A storage that always fails, like a phone with no space left.
-class _BrokenStorage implements LevelStorage {
+class _BrokenStorage implements GamesPlanStorage {
   @override
-  Future<ChildChoice?> read() async => throw StateError('cannot read');
-
-  @override
-  Future<void> write(ChildChoice choice) async =>
-      throw StateError('cannot write');
+  Future<GamesPlan?> read() async => throw StateError('cannot read');
 
   @override
-  Future<String?> readFinishedDay() async => throw StateError('cannot read');
-
-  @override
-  Future<void> writeFinishedDay(String? day) async =>
-      throw StateError('cannot write');
+  Future<void> write(GamesPlan plan) async => throw StateError('cannot write');
 }
 
+// 2026-11-07 is a Saturday.
+final DateTime _saturday = DateTime(2026, 11, 7, 10);
+
 void main() {
-  group('InMemoryLevelStorage', () {
-    test('has nothing saved at first', () async {
-      expect(await InMemoryLevelStorage().read(), isNull);
+  late DateTime now;
+  late InMemoryGamesPlanStorage storage;
+
+  GamesSettings make([GamesPlanStorage? other]) =>
+      GamesSettings(other ?? storage, now: () => now);
+
+  Future<GamesSettings> loaded([GamesPlanStorage? other]) async {
+    final settings = make(other);
+    await settings.load();
+    return settings;
+  }
+
+  setUp(() {
+    now = _saturday;
+    storage = InMemoryGamesPlanStorage();
+  });
+
+  group('a fresh plan', () {
+    test(
+      'starts with the first game, its first level, and 15 minutes',
+      () async {
+        final settings = await loaded();
+
+        expect(settings.weeklyGame, GameKind.values.first);
+        expect(settings.extraGame, isNull);
+        expect(settings.nextWeekGame, isNull);
+        expect(settings.openGames, [GameKind.values.first]);
+        expect(settings.levelOf(GameKind.memory), 0);
+        expect(settings.dailyLimitSeconds, 15 * 60);
+        expect(settings.remainingSeconds, 15 * 60);
+        expect(settings.isTimeUp, isFalse);
+      },
+    );
+
+    test('is saved after loading', () async {
+      await loaded();
+      expect(storage.saved, isNotNull);
     });
 
-    test('gives back what was written', () async {
-      final storage = InMemoryLevelStorage();
+    test('broken storage still gives a working plan', () async {
+      final settings = await loaded(_BrokenStorage());
+      await settings.setLevel(GameKind.memory, 2);
 
-      await storage.write(const ChildChoice(GameKind.puzzle, 2));
-
-      expect(await storage.read(), const ChildChoice(GameKind.puzzle, 2));
-    });
-
-    test('keeps the finished day, and null clears it', () async {
-      final storage = InMemoryLevelStorage();
-      expect(await storage.readFinishedDay(), isNull);
-
-      await storage.writeFinishedDay('2026-11-07');
-      expect(await storage.readFinishedDay(), '2026-11-07');
-
-      await storage.writeFinishedDay(null);
-      expect(await storage.readFinishedDay(), isNull);
-    });
-
-    test('can start with a saved choice', () async {
-      final storage = InMemoryLevelStorage(
-        const ChildChoice(GameKind.memory, 1),
-      );
-
-      expect(await storage.read(), const ChildChoice(GameKind.memory, 1));
+      expect(settings.levelOf(GameKind.memory), 2);
     });
   });
 
-  group('GamesSettings', () {
-    test('starts with the first level of the memory game', () {
-      final settings = GamesSettings(InMemoryLevelStorage());
+  group('daily time', () {
+    test('played seconds lower the remaining time until it is up', () async {
+      final settings = await loaded();
+      for (var i = 0; i < 15 * 60; i++) {
+        await settings.addPlayedSecond();
+      }
 
-      expect(settings.selectedGame, GameKind.memory);
-      expect(settings.selectedLevel, 0);
+      expect(settings.remainingSeconds, 0);
+      expect(settings.isTimeUp, isTrue);
+
+      await settings.addPlayedSecond();
+      expect(settings.usedSeconds, 15 * 60);
     });
 
-    test('load keeps the first choice when nothing was saved', () async {
-      final settings = GamesSettings(InMemoryLevelStorage());
-      var calls = 0;
-      settings.addListener(() => calls++);
+    test('the parent adds time for today only', () async {
+      final settings = await loaded();
+      for (var i = 0; i < 15 * 60; i++) {
+        await settings.addPlayedSecond();
+      }
+      await settings.addTodayMinutes(5);
 
+      expect(settings.isTimeUp, isFalse);
+      expect(settings.remainingSeconds, 5 * 60);
+
+      now = DateTime(2026, 11, 8, 9);
+      await settings.load();
+      expect(settings.dailyLimitSeconds, 15 * 60);
+      expect(settings.remainingSeconds, 15 * 60);
+    });
+
+    test('a new day gives the full time again', () async {
+      final settings = await loaded();
+      await settings.addPlayedSecond();
+      await settings.addPlayedSecond();
+
+      now = DateTime(2026, 11, 8, 0, 0, 1);
+      await settings.addPlayedSecond();
+
+      expect(settings.usedSeconds, 1);
+    });
+
+    test('the time is kept when the app opens again', () async {
+      final first = await loaded();
+      await first.addPlayedSecond();
+      await first.addTodayMinutes(10);
+
+      final again = await loaded();
+      expect(again.usedSeconds, 1);
+      expect(again.dailyLimitSeconds, 25 * 60);
+    });
+
+    test('adding less than a minute is refused', () async {
+      final settings = await loaded();
+      expect(() => settings.addTodayMinutes(0), throwsArgumentError);
+    });
+  });
+
+  group('the weekly game', () {
+    test('stays the same until Friday', () async {
+      final settings = await loaded();
+      await settings.chooseNextWeekGame(GameKind.oddOneOut);
+
+      now = DateTime(2026, 11, 13, 23, 59); // Friday
+      await settings.load();
+      expect(settings.weeklyGame, GameKind.memory);
+    });
+
+    test('on Saturday it becomes the game the parent chose', () async {
+      final settings = await loaded();
+      await settings.chooseNextWeekGame(GameKind.oddOneOut);
+
+      now = DateTime(2026, 11, 14, 8);
       await settings.load();
 
-      expect(settings.selectedGame, GameKind.memory);
-      expect(settings.selectedLevel, 0);
-      expect(calls, 0);
+      expect(settings.weeklyGame, GameKind.oddOneOut);
+      expect(settings.nextWeekGame, isNull);
     });
 
-    test('load reads the saved choice and tells the listeners', () async {
-      final settings = GamesSettings(
-        InMemoryLevelStorage(const ChildChoice(GameKind.oddOneOut, 2)),
-      );
-      var calls = 0;
-      settings.addListener(() => calls++);
+    test('if the parent forgot, the next game in order is used', () async {
+      final settings = await loaded();
 
+      now = DateTime(2026, 11, 14, 8);
       await settings.load();
+      expect(settings.weeklyGame, GameKind.puzzle);
 
-      expect(settings.selectedGame, GameKind.oddOneOut);
-      expect(settings.selectedLevel, 2);
-      expect(calls, 1);
+      now = DateTime(2026, 11, 21, 8);
+      await settings.load();
+      expect(settings.weeklyGame, GameKind.oddOneOut);
+
+      // After the last game it goes back to the first one.
+      now = DateTime(2026, 11, 28, 8);
+      await settings.load();
+      expect(settings.weeklyGame, GameKind.memory);
     });
 
-    test('load fixes a saved level that is outside the levels', () async {
-      final tooBig = GamesSettings(
-        InMemoryLevelStorage(const ChildChoice(GameKind.puzzle, 9)),
-      );
-      final tooSmall = GamesSettings(
-        InMemoryLevelStorage(const ChildChoice(GameKind.puzzle, -3)),
-      );
-
-      await tooBig.load();
-      await tooSmall.load();
-
-      expect(tooBig.selectedLevel, GameKind.puzzle.levelCount - 1);
-      expect(tooSmall.selectedLevel, 0);
+    test('says which game comes automatically', () async {
+      final settings = await loaded();
+      expect(settings.automaticNextWeekGame, GameKind.puzzle);
     });
 
-    test('select changes the game and level, tells and saves', () async {
-      final storage = InMemoryLevelStorage();
-      final settings = GamesSettings(storage);
-      var calls = 0;
-      settings.addListener(() => calls++);
+    test('the new week starts even while the app stays open', () async {
+      final settings = await loaded();
 
-      await settings.select(GameKind.puzzle, 1);
+      now = DateTime(2026, 11, 14, 8);
+      await settings.addPlayedSecond();
 
-      expect(settings.selectedGame, GameKind.puzzle);
-      expect(settings.selectedLevel, 1);
-      expect(calls, 1);
-      expect(await storage.read(), const ChildChoice(GameKind.puzzle, 1));
+      expect(settings.weeklyGame, GameKind.puzzle);
+    });
+  });
+
+  group('the extra game', () {
+    test('is open with the weekly game until the end of the week', () async {
+      final settings = await loaded();
+      await settings.setExtraGame(GameKind.puzzle);
+
+      expect(settings.openGames, [GameKind.memory, GameKind.puzzle]);
+      expect(settings.isOpen(GameKind.puzzle), isTrue);
+
+      now = DateTime(2026, 11, 13, 20);
+      await settings.load();
+      expect(settings.extraGame, GameKind.puzzle);
+
+      now = DateTime(2026, 11, 14, 8);
+      await settings.load();
+      expect(settings.extraGame, isNull);
     });
 
-    test('the same level of another game is a new choice', () async {
-      final settings = GamesSettings(InMemoryLevelStorage());
-      var calls = 0;
-      settings.addListener(() => calls++);
+    test('can be closed', () async {
+      final settings = await loaded();
+      await settings.setExtraGame(GameKind.puzzle);
+      await settings.setExtraGame(null);
 
-      await settings.select(GameKind.oddOneOut, 0);
-
-      expect(settings.selectedGame, GameKind.oddOneOut);
-      expect(calls, 1);
+      expect(settings.openGames, [GameKind.memory]);
     });
 
-    test(
-      'selecting the same choice again does not tell the listeners',
-      () async {
-        final settings = GamesSettings(InMemoryLevelStorage());
-        await settings.select(GameKind.puzzle, 1);
-        var calls = 0;
-        settings.addListener(() => calls++);
+    test('cannot be the weekly game', () async {
+      final settings = await loaded();
+      expect(() => settings.setExtraGame(GameKind.memory), throwsArgumentError);
+    });
+  });
 
-        await settings.select(GameKind.puzzle, 1);
+  group('levels', () {
+    test('the parent moves a level up and down, and it is saved', () async {
+      final settings = await loaded();
+      await settings.setLevel(GameKind.memory, 2);
+      await settings.setLevel(GameKind.memory, 1);
 
-        expect(calls, 0);
-      },
+      final again = await loaded();
+      expect(again.levelOf(GameKind.memory), 1);
+    });
+
+    test('a level out of range is refused', () async {
+      final settings = await loaded();
+      expect(() => settings.setLevel(GameKind.memory, 3), throwsRangeError);
+      expect(() => settings.setLevel(GameKind.memory, -1), throwsRangeError);
+    });
+  });
+
+  test('the plan survives a trip through JSON', () {
+    final plan = GamesPlan(
+      weekKey: '2026-11-07',
+      weeklyGame: GameKind.puzzle,
+      nextWeekGame: GameKind.memory,
+      extraGame: GameKind.oddOneOut,
+      levels: const {GameKind.puzzle: 2, GameKind.oddOneOut: 1},
+      dayKey: '2026-11-09',
+      usedSeconds: 120,
+      bonusSeconds: 300,
     );
 
-    test('select rejects a level that does not exist', () async {
-      final storage = InMemoryLevelStorage();
-      final settings = GamesSettings(storage);
-      var calls = 0;
-      settings.addListener(() => calls++);
+    final copy = GamesPlan.fromJson(plan.toJson());
 
-      await expectLater(settings.select(GameKind.memory, 3), throwsRangeError);
-      await expectLater(settings.select(GameKind.memory, -1), throwsRangeError);
+    expect(copy.toJson(), plan.toJson());
+  });
 
-      expect(settings.selectedLevel, 0);
-      expect(calls, 0);
-      expect(await storage.read(), isNull);
-    });
-
-    test(
-      'a new settings object finds the choice saved by the old one',
-      () async {
-        final storage = InMemoryLevelStorage();
-        await GamesSettings(storage).select(GameKind.oddOneOut, 2);
-        final next = GamesSettings(storage);
-
-        await next.load();
-
-        expect(next.selectedGame, GameKind.oddOneOut);
-        expect(next.selectedLevel, 2);
-      },
+  test('a broken saved plan is refused', () {
+    expect(
+      () => GamesPlan.fromJson({'weeklyGame': 'chess'}),
+      throwsFormatException,
     );
-
-    test('load keeps the first choice when the storage fails', () async {
-      final settings = GamesSettings(_BrokenStorage());
-
-      await settings.load();
-
-      expect(settings.selectedGame, GameKind.memory);
-      expect(settings.selectedLevel, 0);
-    });
-
-    test('select still changes the choice when saving fails', () async {
-      final settings = GamesSettings(_BrokenStorage());
-      var calls = 0;
-      settings.addListener(() => calls++);
-
-      await settings.select(GameKind.puzzle, 2);
-
-      expect(settings.selectedGame, GameKind.puzzle);
-      expect(settings.selectedLevel, 2);
-      expect(calls, 1);
-    });
-
-    test('markFinished locks that day only, and saves it', () async {
-      final storage = InMemoryLevelStorage();
-      final settings = GamesSettings(storage);
-      var calls = 0;
-      settings.addListener(() => calls++);
-
-      await settings.markFinished('2026-11-07');
-
-      expect(settings.isFinishedOn('2026-11-07'), isTrue);
-      expect(settings.isFinishedOn('2026-11-08'), isFalse);
-      expect(calls, 1);
-      expect(await storage.readFinishedDay(), '2026-11-07');
-    });
-
-    test('load reads the finished day saved earlier', () async {
-      final settings = GamesSettings(InMemoryLevelStorage(null, '2026-11-07'));
-
-      await settings.load();
-
-      expect(settings.isFinishedOn('2026-11-07'), isTrue);
-    });
-
-    test(
-      'choosing a game for the child does not unlock the finished day',
-      () async {
-        final storage = InMemoryLevelStorage();
-        final settings = GamesSettings(storage);
-        await settings.markFinished('2026-11-07');
-
-        await settings.select(GameKind.puzzle, 0);
-        await settings.select(GameKind.memory, 0);
-
-        expect(settings.isFinishedOn('2026-11-07'), isTrue);
-        expect(await storage.readFinishedDay(), '2026-11-07');
-      },
-    );
-
-    test('a choice made on a finished day is kept for the next day', () async {
-      final storage = InMemoryLevelStorage();
-      final settings = GamesSettings(storage);
-      await settings.markFinished('2026-11-07');
-
-      await settings.select(GameKind.puzzle, 2);
-
-      expect(await storage.read(), const ChildChoice(GameKind.puzzle, 2));
-      expect(settings.isFinishedOn('2026-11-08'), isFalse);
-    });
-
-    test('markFinished still locks when saving fails', () async {
-      final settings = GamesSettings(_BrokenStorage());
-
-      await settings.markFinished('2026-11-07');
-
-      expect(settings.isFinishedOn('2026-11-07'), isTrue);
-    });
   });
 }

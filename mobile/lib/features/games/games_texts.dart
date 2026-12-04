@@ -11,12 +11,12 @@ class GamesTexts {
 
   // Levels page.
   static const String levelsGuide =
-      'جرّبوا أي مستوى، واختاروا اللي هيظهر للطفل.';
+      'جرّبوا أي مستوى. التجربة مش بتتحسب من نجوم الطفل ولا من وقته.';
   static const String levelsTitle = 'المستويات';
   static const String levelsHelp =
-      'اضغطوا على المستوى عشان تجرّبوه. وزرار "اختيار للطفل" بيحدد اللعبة والمستوى اللي الطفل هيلاقيهم جاهزين.';
-  static const String chooseForChild = 'اختيار للطفل';
-  static const String chosenForChild = 'مختار للطفل';
+      'اضغطوا على المستوى عشان تجرّبوه. ولو اللعبة مفتوحة للطفل الأسبوع ده، زرار "مستوى الطفل" بيحدد المستوى اللي هيلعبه.';
+  static const String chooseForChild = 'مستوى الطفل';
+  static const String chosenForChild = 'ده مستوى الطفل';
 
   // The names of the three levels, in order.
   static const List<String> levelNames = ['الأول', 'التاني', 'التالت'];
@@ -34,6 +34,27 @@ class GamesTexts {
   static String tryLevelLabel(int index) => 'جرّب المستوى ${levelNames[index]}';
   static String chooseLevelLabel(int index) =>
       'اختيار المستوى ${levelNames[index]} للطفل';
+
+  // The parent's plan panel on the games list page.
+  static const String planTitle = 'ألعاب الطفل';
+  static const String weeklyGameLabel = 'لعبة الأسبوع';
+  static const String weeklyGameNote =
+      'لعبة الأسبوع مش بتتغيّر لحد آخر الأسبوع (الجمعة). تقدروا تغيّروا المستوى بس.';
+  static const String extraGameLabel = 'لعبة زيادة';
+  static const String extraGameNote =
+      'لو حاسّين إن الطفل محتاج لعبة تانية، افتحوها وهتفضل مفتوحة لآخر الأسبوع.';
+  static const String noExtraGame = 'مفيش لعبة زيادة.';
+  static const String closeExtraGame = 'قفل اللعبة الزيادة';
+  static const String todayTimeLabel = 'وقت اللعب النهاردة';
+  static String todayTimeSummary(String left, String limit) =>
+      'فاضل $left من $limit';
+  static const String addFiveMinutes = '+ 5 دقايق';
+  static const String addTimeNote = 'الوقت الزيادة للنهاردة بس.';
+  static const String nextWeekGameLabel = 'لعبة الأسبوع الجاي';
+  static String nextWeekAutomatic(String game) =>
+      'لو مختارتوش، هتبقى $game تلقائي يوم السبت.';
+  static const String tryGamesTitle = 'جرّبوا الألعاب';
+  static String levelChipLabel(int index) => 'المستوى ${levelNames[index]}';
 
   // Memory game page.
   static const String gameGuide = 'نقلب كارتين ونشوف لو زي بعض. خدنا وقتنا.';
@@ -64,20 +85,17 @@ class GamesTexts {
   static const String won = 'خلصت! برافو';
   static const String timeUp = 'الوقت خلص. مفيش مشكلة!';
   static const String tryAgainQuestion = 'نجرّب تاني؟';
-  // Shown to the child instead of the question above, because the child
-  // plays only once a day.
-  static const String timeUpTomorrow = 'هنلعب تاني بكرة.';
   static const String playAgain = 'نلعب تاني';
   static const String tryAgain = 'نجرّب تاني';
   static const String exit = 'خروج';
 
-  // The child's page after the game of the day is finished.
-  static const String childDoneTitle = 'خلصت لعب النهاردة! برافو';
-  static const String childDoneSubtitle = 'هنلعب تاني بكرة.';
+  // The child's games page.
+  static const String childGuide = 'اختار لعبة ونلعب!';
+  static const String timeLeftLabel = 'وقت اللعب الباقي';
 
-  // The note for the parents on the levels page.
-  static const String finishedNotice =
-      'الطفل خلّص لعب النهاردة. أي اختيار جديد هيظهر له بكرة.';
+  // The child's page after today's play time is over.
+  static const String childDoneTitle = 'خلص وقت اللعب النهاردة! برافو';
+  static const String childDoneSubtitle = 'هنلعب تاني بكرة.';
 
   // Shared.
   static const String back = 'رجوع';

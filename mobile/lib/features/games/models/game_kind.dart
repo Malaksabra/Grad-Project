@@ -1,3 +1,4 @@
+import '../games_images.dart';
 import '../games_texts.dart';
 import 'game_level.dart';
 import 'odd_one_out_level.dart';
@@ -22,6 +23,12 @@ extension GameKindInfo on GameKind {
     GameKind.memory => GamesTexts.memoryCardsTitle,
     GameKind.puzzle => GamesTexts.puzzleTitle,
     GameKind.oddOneOut => GamesTexts.oddOneOutTitle,
+  };
+
+  String get image => switch (this) {
+    GameKind.memory => GamesImages.memoryCards,
+    GameKind.puzzle => GamesImages.puzzleCards,
+    GameKind.oddOneOut => GamesImages.oddOneOutCards,
   };
 
   int get levelCount => switch (this) {

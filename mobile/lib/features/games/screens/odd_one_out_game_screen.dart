@@ -26,7 +26,6 @@ class OddOneOutGameScreen extends StatefulWidget {
     this.fruits = GamesImages.fruits,
     this.vegetables = GamesImages.vegetables,
     this.random,
-    this.isForChild = false,
     this.onFinished,
   });
 
@@ -39,11 +38,9 @@ class OddOneOutGameScreen extends StatefulWidget {
   /// For tests only: makes the shuffle repeatable.
   final Random? random;
 
-  /// True on the child's page: the child cannot play again.
-  final bool isForChild;
-
-  /// Called once when the game ends, by winning or when the time is up.
-  final VoidCallback? onFinished;
+  /// Called once when a round ends: true if the child won, false if the
+  /// level time is up.
+  final ValueChanged<bool>? onFinished;
 
   @override
   State<OddOneOutGameScreen> createState() => _OddOneOutGameScreenState();
@@ -95,7 +92,7 @@ class _OddOneOutGameScreenState extends State<OddOneOutGameScreen> {
   void _reportEnd() {
     if (_hasReportedEnd || _game.status == OddOneOutStatus.playing) return;
     _hasReportedEnd = true;
-    widget.onFinished?.call();
+    widget.onFinished?.call(_game.status == OddOneOutStatus.won);
   }
 
   void _onPick(int index) {
@@ -180,7 +177,7 @@ class _OddOneOutGameScreenState extends State<OddOneOutGameScreen> {
           ? null
           : EndPanel(
               won: _game.status == OddOneOutStatus.won,
-              onPlayAgain: widget.isForChild ? null : _newRound,
+              onPlayAgain: _newRound,
               onExit: () => Navigator.of(context).maybePop(),
             ),
     );
