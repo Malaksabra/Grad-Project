@@ -44,4 +44,18 @@ class GamesColors {
   static const Color circuitPipe = Color(0xFFB9C2D3);
   static const Color circuitPower = Color(0xFF4FD1FF);
   static const Color circuitLamp = Color(0xFFFFD54F);
+
+  // The "guess the color code" game: six clear colors that are easy to tell
+  // apart, in the order of GamesTexts.colorNames.
+  static const List<Color> codeColors = [
+    Color(0xFFE53935), // red
+    Color(0xFFFDD835), // yellow
+    Color(0xFF1E88E5), // blue
+    Color(0xFF43A047), // green
+    Color(0xFFFB8C00), // orange
+    Color(0xFF8E24AA), // purple
+  ];
+
+  // The hint "this color is in another place".
+  static const Color hintElsewhere = Color(0xFFF59E0B);
 }

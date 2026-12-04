@@ -9,6 +9,7 @@ class GamesTexts {
   static const String puzzleTitle = 'Puzzle';
   static const String oddOneOutTitle = 'Odd one out';
   static const String circuitTitle = 'Connect circuit';
+  static const String colorCodeTitle = 'Guess color code';
 
   // Levels page.
   static const String levelsGuide =
@@ -30,6 +31,8 @@ class GamesTexts {
   static String piecesCount(int pieces) => '$pieces قطع';
   static String roundsCount(int rounds) => '$rounds جولات';
   static String tilesCount(int tiles) => '$tiles مربع';
+  static String codeSummary(int colors, int attempts) =>
+      '$colors ألوان، $attempts محاولات';
   static const String summarySeparator = '  ·  ';
 
   // Screen reader labels of the levels page.
@@ -86,6 +89,31 @@ class GamesTexts {
   static const String circuitMessageStart = 'اضغط على مربع عشان تلفّه.';
   static const String circuitMessageTurned = 'كمّل لفّ لحد ما اللمبة تنوّر.';
   static const String circuitTileLabel = 'لفّ المربع';
+
+  // "Guess the color code" game page.
+  static const String codeGuide = 'نحط ألوان ونضغط "جرّب"، والعلامات بتساعدنا.';
+  static const String codeGameTitle = 'الألوان المستخبية';
+  static const String codeMessageStart = 'اختار لون من تحت عشان تحطّه في الصف.';
+  static const String codeMessageKeepGoing = 'كمّل الصف.';
+  static const String codeMessageRowFull = 'الصف كمل. اضغط "جرّب".';
+  static const String codeMessageRemoved = 'تمام، اختار لون تاني.';
+  static String codeMessageChecked(int right) => right == 0
+      ? 'مفيش لون في مكانه. نجرّب ألوان تانية.'
+      : '$right في مكانهم الصح. كمّل!';
+  static const String codeConfirm = 'جرّب';
+  static const String codeOutOfGuesses = 'المحاولات خلصت. مفيش مشكلة!';
+  static const String codeWas = 'الألوان كانت:';
+  static const String hintRight = 'صح';
+  static const String hintElsewhere = 'في مكان تاني';
+  static const String hintMissing = 'مش موجود';
+  static const List<String> colorNames = [
+    'أحمر',
+    'أصفر',
+    'أزرق',
+    'أخضر',
+    'برتقالي',
+    'بنفسجي',
+  ];
 
   // "Pick the different one" game page.
   static const String oddGuide = 'ندوّر على الصورة المختلفة ونضغط عليها.';

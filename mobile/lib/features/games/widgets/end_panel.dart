@@ -19,6 +19,7 @@ class EndPanel extends StatelessWidget {
     required this.onExit,
     this.onPlayAgain,
     this.compact = false,
+    this.lostTitle,
   });
 
   final bool won;
@@ -26,12 +27,15 @@ class EndPanel extends StatelessWidget {
   final VoidCallback? onPlayAgain;
   final bool compact;
 
+  /// The title when the child did not win. Defaults to "the time is up".
+  final String? lostTitle;
+
   @override
   Widget build(BuildContext context) {
     return compact ? _buildCompact() : _buildFull();
   }
 
-  String get _title => won ? GamesTexts.won : GamesTexts.timeUp;
+  String get _title => won ? GamesTexts.won : (lostTitle ?? GamesTexts.timeUp);
 
   // The line under the time-up title, only when the round can be replayed.
   String? get _subtitle =>
