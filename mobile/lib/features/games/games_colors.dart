@@ -35,4 +35,13 @@ class GamesColors {
 
   // The star shown when the child wins.
   static const Color star = Color(0xFFF5C73B);
+
+  // The "connect the circuit" game: dark calm tiles, grey pipes that glow
+  // blue when the power reaches them, and a warm yellow lamp.
+  static const Color circuitTile = Color(0xFF34405C);
+  static const Color circuitEmpty = Color(0xFF465373);
+  static const Color circuitTileEdge = Color(0xFF232B3F);
+  static const Color circuitPipe = Color(0xFFB9C2D3);
+  static const Color circuitPower = Color(0xFF4FD1FF);
+  static const Color circuitLamp = Color(0xFFFFD54F);
 }

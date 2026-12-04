@@ -1,11 +1,12 @@
 import '../games_images.dart';
 import '../games_texts.dart';
+import 'circuit_level.dart';
 import 'game_level.dart';
 import 'odd_one_out_level.dart';
 import 'puzzle_level.dart';
 
 /// The games of the section. Add a new game here first.
-enum GameKind { memory, puzzle, oddOneOut }
+enum GameKind { memory, puzzle, oddOneOut, circuit }
 
 /// What the levels page shows about one level, for any game.
 class LevelSummary {
@@ -23,18 +24,21 @@ extension GameKindInfo on GameKind {
     GameKind.memory => GamesTexts.memoryCardsTitle,
     GameKind.puzzle => GamesTexts.puzzleTitle,
     GameKind.oddOneOut => GamesTexts.oddOneOutTitle,
+    GameKind.circuit => GamesTexts.circuitTitle,
   };
 
   String get image => switch (this) {
     GameKind.memory => GamesImages.memoryCards,
     GameKind.puzzle => GamesImages.puzzleCards,
     GameKind.oddOneOut => GamesImages.oddOneOutCards,
+    GameKind.circuit => GamesImages.circuitCards,
   };
 
   int get levelCount => switch (this) {
     GameKind.memory => GameLevel.all.length,
     GameKind.puzzle => PuzzleLevel.all.length,
     GameKind.oddOneOut => OddOneOutLevel.all.length,
+    GameKind.circuit => CircuitLevel.all.length,
   };
 
   LevelSummary levelSummary(int index) {
@@ -51,6 +55,10 @@ extension GameKindInfo on GameKind {
       GameKind.oddOneOut => LevelSummary(
         countText: GamesTexts.roundsCount(OddOneOutLevel.all[index].rounds),
         seconds: OddOneOutLevel.all[index].seconds,
+      ),
+      GameKind.circuit => LevelSummary(
+        countText: GamesTexts.tilesCount(CircuitLevel.all[index].tileCount),
+        seconds: CircuitLevel.all[index].seconds,
       ),
     };
   }

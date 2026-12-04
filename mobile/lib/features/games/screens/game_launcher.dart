@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../models/game_kind.dart';
+import 'circuit_game_screen.dart';
 import 'memory_game_screen.dart';
 import 'odd_one_out_game_screen.dart';
 import 'puzzle_game_screen.dart';
@@ -19,6 +20,12 @@ Widget buildGameScreen(
   ValueChanged<Map<String, Object?>?>? onProgress,
 }) {
   return switch (game) {
+    GameKind.circuit => CircuitGameScreen(
+      levelIndex: levelIndex,
+      onFinished: onFinished,
+      savedProgress: savedProgress,
+      onProgress: onProgress,
+    ),
     GameKind.memory => MemoryGameScreen(
       levelIndex: levelIndex,
       onFinished: onFinished,

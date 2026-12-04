@@ -152,8 +152,12 @@ void main() {
       await settings.load();
       expect(settings.weeklyGame, GameKind.oddOneOut);
 
-      // After the last game it goes back to the first one.
       now = DateTime(2026, 11, 28, 8);
+      await settings.load();
+      expect(settings.weeklyGame, GameKind.circuit);
+
+      // After the last game it goes back to the first one.
+      now = DateTime(2026, 12, 5, 8);
       await settings.load();
       expect(settings.weeklyGame, GameKind.memory);
     });

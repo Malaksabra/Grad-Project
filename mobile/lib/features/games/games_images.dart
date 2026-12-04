@@ -11,6 +11,7 @@ class GamesImages {
   // The pictures of the other two games on the games list page.
   static const String puzzleCards = '$_folder/Puzzle.jpeg';
   static const String oddOneOutCards = '$_folder/OddOneOut.jpeg';
+  static const String circuitCards = '$_folder/Circuit.gif';
 
   // Small pictures from Noto Emoji (Google), used instead of emoji characters.
   static const String controller = '$_folder/controller.png';

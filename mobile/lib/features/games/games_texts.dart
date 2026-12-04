@@ -8,6 +8,7 @@ class GamesTexts {
   static const String memoryCardsTitle = 'Memory cards';
   static const String puzzleTitle = 'Puzzle';
   static const String oddOneOutTitle = 'Odd one out';
+  static const String circuitTitle = 'Connect circuit';
 
   // Levels page.
   static const String levelsGuide =
@@ -28,6 +29,7 @@ class GamesTexts {
   static String cardsCount(int cards) => '$cards كروت';
   static String piecesCount(int pieces) => '$pieces قطع';
   static String roundsCount(int rounds) => '$rounds جولات';
+  static String tilesCount(int tiles) => '$tiles مربع';
   static const String summarySeparator = '  ·  ';
 
   // Screen reader labels of the levels page.
@@ -76,6 +78,14 @@ class GamesTexts {
   static const String puzzleMessageSecond = 'اختار قطعة تانية عشان تتبدّل.';
   static const String puzzleMessageSwapped = 'كمّل، إنت بتقرّب!';
   static const String puzzleMessageCancel = 'تمام، اختار قطعة تانية.';
+
+  // "Connect the circuit" game page.
+  static const String circuitGuide =
+      'نلف المربعات عشان الكهربا توصل من الدايرة الزرقا للّمبة.';
+  static const String circuitGameTitle = 'نوصّل الكهربا';
+  static const String circuitMessageStart = 'اضغط على مربع عشان تلفّه.';
+  static const String circuitMessageTurned = 'كمّل لفّ لحد ما اللمبة تنوّر.';
+  static const String circuitTileLabel = 'لفّ المربع';
 
   // "Pick the different one" game page.
   static const String oddGuide = 'ندوّر على الصورة المختلفة ونضغط عليها.';
