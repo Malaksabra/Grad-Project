@@ -7,15 +7,22 @@ import '../models/child_profile.dart';
 
 /// Asked once, on the first launch: the child's gender (required), then the
 /// name (optional). [onDone] runs after the answers are saved.
+///
+/// With [initialProfile] it edits saved answers instead, from the parents'
+/// settings: the answers start filled in and there is a back arrow.
 class ChildProfileSetupScreen extends StatefulWidget {
   const ChildProfileSetupScreen({
     super.key,
     required this.storage,
     required this.onDone,
+    this.initialProfile,
   });
 
   final ChildProfileStorage storage;
   final ValueChanged<ChildProfile> onDone;
+  final ChildProfile? initialProfile;
+
+  bool get isEditing => initialProfile != null;
 
   @override
   State<ChildProfileSetupScreen> createState() =>
@@ -31,6 +38,13 @@ class _ChildProfileSetupScreenState extends State<ChildProfileSetupScreen> {
   ChildGender? _gender;
   bool _isOnNameStep = false;
   bool _isSaving = false;
+
+  @override
+  void initState() {
+    super.initState();
+    _gender = widget.initialProfile?.gender;
+    _name.text = widget.initialProfile?.name ?? '';
+  }
 
   @override
   void dispose() {
@@ -65,6 +79,14 @@ class _ChildProfileSetupScreenState extends State<ChildProfileSetupScreen> {
 
     return Scaffold(
       backgroundColor: HomeStyle.screenBackground,
+      appBar: widget.isEditing
+          ? AppBar(
+              title: const Text(ChildProfileTexts.editTitle),
+              centerTitle: true,
+              backgroundColor: HomeStyle.screenBackground,
+              foregroundColor: HomeStyle.primaryText,
+            )
+          : null,
       body: SafeArea(
         child: ListView(
           padding: const EdgeInsets.fromLTRB(24, 16, 24, 32),
@@ -75,11 +97,12 @@ class _ChildProfileSetupScreenState extends State<ChildProfileSetupScreen> {
               child: Image.asset(HomeAssets.bear, width: 110, height: 110),
             ),
             const SizedBox(height: 8),
-            Text(
-              ChildProfileTexts.welcome,
-              textAlign: TextAlign.center,
-              style: _bodyStyle(context, color: HomeStyle.welcomeAccent),
-            ),
+            if (!widget.isEditing)
+              Text(
+                ChildProfileTexts.welcome,
+                textAlign: TextAlign.center,
+                style: _bodyStyle(context, color: HomeStyle.welcomeAccent),
+              ),
             const SizedBox(height: 20),
             AnimatedSwitcher(
               duration: _switchDuration,
@@ -226,9 +249,11 @@ class _ChildProfileSetupScreenState extends State<ChildProfileSetupScreen> {
                 borderRadius: BorderRadius.circular(20),
               ),
             ),
-            child: const Text(
-              ChildProfileTexts.start,
-              style: TextStyle(
+            child: Text(
+              widget.isEditing
+                  ? ChildProfileTexts.save
+                  : ChildProfileTexts.start,
+              style: const TextStyle(
                 fontFamily: HomeStyle.headingFont,
                 fontSize: 20,
                 fontWeight: FontWeight.w700,
@@ -247,10 +272,12 @@ class _ChildProfileSetupScreenState extends State<ChildProfileSetupScreen> {
               icon: const Icon(Icons.arrow_back_rounded),
               label: const Text(ChildProfileTexts.back),
             ),
-            TextButton(
-              onPressed: _isSaving ? null : () => _finish(withName: false),
-              child: const Text(ChildProfileTexts.skip),
-            ),
+            // When editing, clearing the box removes the name instead.
+            if (!widget.isEditing)
+              TextButton(
+                onPressed: _isSaving ? null : () => _finish(withName: false),
+                child: const Text(ChildProfileTexts.skip),
+              ),
           ],
         ),
       ],

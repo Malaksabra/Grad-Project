@@ -20,4 +20,11 @@ class ChildProfileTexts {
   static const String start = 'يلا نبدأ';
   static const String skip = 'تخطّي';
   static const String back = 'رجوع';
+
+  // Editing from the parents' settings.
+  static const String section = 'طفلي';
+  static const String editTitle = 'بيانات طفلي';
+  static const String save = 'احفظ';
+  static const String noName = 'من غير اسم';
+  static const String notAnswered = 'لسه ماتحددتش';
 }

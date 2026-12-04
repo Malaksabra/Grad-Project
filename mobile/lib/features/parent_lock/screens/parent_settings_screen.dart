@@ -1,5 +1,8 @@
 import 'package:flutter/material.dart';
 
+import '../../child_profile/child_profile_texts.dart';
+import '../../child_profile/widgets/child_profile_tile.dart';
+
 import '../logic/parent_lock_controller.dart';
 import '../models/linked_account.dart';
 import '../models/unlock_method.dart';
@@ -45,6 +48,9 @@ class _ParentSettingsScreenState extends State<ParentSettingsScreen> {
       body: ListView(
         padding: const EdgeInsets.symmetric(vertical: ParentLockStyle.gap),
         children: [
+          const _SectionTitle(ChildProfileTexts.section),
+          const ChildProfileTile(),
+          const Divider(),
           const _SectionTitle(ParentLockTexts.unlockSection),
           FutureBuilder<bool>(
             future: _hasBiometrics,
