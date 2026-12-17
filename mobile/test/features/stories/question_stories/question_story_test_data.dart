@@ -1,14 +1,8 @@
 import 'package:grad_project/features/stories/question_stories/models/question_story_models.dart';
-import 'package:grad_project/features/stories/question_stories/models/story_profile.dart';
 
 /// A tiny story for the tests: two story pages and one practice question.
 /// The English texts keep the tests easy to read.
-const StoryProfile sampleProfile = StoryProfile(
-  childName: 'Omar',
-  friendName: 'Youssef',
-);
-
-const String sampleMyStoryTitle = '{child} story';
+const String sampleMyStoryTitle = 'My story';
 
 const QuestionStory sampleStory = QuestionStory(
   id: 'sample',
@@ -17,12 +11,12 @@ const QuestionStory sampleStory = QuestionStory(
   pages: [
     QuestionPage(
       imagePath: 'a.png',
-      question: 'Where is {friend}?',
+      question: 'Where is my friend?',
       choices: [
         QuestionChoice(label: 'wrong one', isCorrect: false),
         QuestionChoice(label: 'right one', isCorrect: true),
       ],
-      storyLine: '{child} saw {friend}.',
+      storyLine: 'I saw my friend.',
     ),
     QuestionPage(
       imagePath: 'b.png',

@@ -3,10 +3,14 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:grad_project/features/stories/question_stories/question_stories_texts.dart';
 import 'package:grad_project/features/stories/question_stories/screens/question_story_screen.dart';
 import 'package:grad_project/features/stories/stories_texts.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 import 'question_story_test_data.dart';
 
 void main() {
+  // Finishing a story saves a star on the phone.
+  setUp(() => SharedPreferences.setMockInitialValues({}));
+
   // A tall screen, so every button is on screen without scrolling.
   void useTallScreen(WidgetTester tester) {
     tester.view.physicalSize = const Size(800, 1600);
@@ -20,7 +24,6 @@ void main() {
       const MaterialApp(
         home: QuestionStoryScreen(
           story: sampleStory,
-          profile: sampleProfile,
           myStoryTitle: sampleMyStoryTitle,
         ),
       ),
@@ -32,10 +35,10 @@ void main() {
     await tester.pumpAndSettle();
   }
 
-  testWidgets('shows the first question with the real names', (tester) async {
+  testWidgets('shows the first question', (tester) async {
     await openStory(tester);
 
-    expect(find.text('Where is Youssef?'), findsOneWidget);
+    expect(find.text('Where is my friend?'), findsOneWidget);
   });
 
   testWidgets('a wrong answer asks to try again and tells nothing', (
@@ -46,7 +49,7 @@ void main() {
     await tapText(tester, 'wrong one');
 
     expect(find.text(QuestionStoriesTexts.tryAgain), findsOneWidget);
-    expect(find.text('Omar saw Youssef.'), findsNothing);
+    expect(find.text('I saw my friend.'), findsNothing);
   });
 
   testWidgets('a correct answer shows the sentence the child tells', (
@@ -56,7 +59,7 @@ void main() {
 
     await tapText(tester, 'right one');
 
-    expect(find.text('Omar saw Youssef.'), findsOneWidget);
+    expect(find.text('I saw my friend.'), findsOneWidget);
   });
 
   testWidgets('the next button moves to the next question', (tester) async {
@@ -80,8 +83,8 @@ void main() {
     await tapText(tester, 'practice right');
     await tapText(tester, StoriesTexts.finish);
 
-    expect(find.text('Omar story'), findsOneWidget);
-    expect(find.text('Omar saw Youssef.'), findsOneWidget);
+    expect(find.text('My story'), findsOneWidget);
+    expect(find.text('I saw my friend.'), findsOneWidget);
     expect(find.text('Second line.'), findsOneWidget);
   });
 }

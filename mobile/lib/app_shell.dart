@@ -9,7 +9,6 @@ import 'features/games/data/games_plan_storage.dart';
 import 'features/games/logic/games_settings.dart';
 import 'features/games/screens/games_screen.dart';
 import 'features/social_situations/screens/social_situations_screen.dart';
-import 'features/home/child_dashboard_screen.dart';
 
 /// The main frame of the app: the current section page and the tab bar.
 class AppShell extends StatefulWidget {

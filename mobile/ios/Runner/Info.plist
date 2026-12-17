@@ -4,6 +4,8 @@
 <dict>
 	<key>CFBundleDevelopmentRegion</key>
 	<string>$(DEVELOPMENT_LANGUAGE)</string>
+	<key>NSFaceIDUsageDescription</key>
+	<string>بنستخدم Face ID عشان نتأكد إن الأهل بس هما اللي بيفتحوا جزء الأهل.</string>
 	<key>CFBundleDisplayName</key>
 	<string>Grad Project</string>
 	<key>CFBundleExecutable</key>

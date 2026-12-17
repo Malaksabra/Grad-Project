@@ -1,5 +1,4 @@
 import '../models/question_story_models.dart';
-import '../models/story_profile.dart';
 
 /// What happened when the child tapped an answer.
 enum AnswerResult { correct, wrong, ignored }
@@ -10,10 +9,9 @@ enum AnswerResult { correct, wrong, ignored }
 /// It holds no widgets, so the rules of the story can be tested alone.
 /// Practice questions come after the story pages and tell no sentence.
 class QuestionStorySession {
-  QuestionStorySession({required QuestionStory story, required this.profile})
+  QuestionStorySession({required QuestionStory story})
     : _steps = [...story.pages, ...story.practicePages];
 
-  final StoryProfile profile;
   final List<QuestionPage> _steps;
   final List<String> _toldLines = [];
   final Set<int> _wrongChoices = {};
@@ -32,11 +30,11 @@ class QuestionStorySession {
   /// The choice the child answered correctly, or null before that.
   int? get correctIndex => _correctIndex;
 
-  /// The sentences told so far, in order, with the real names filled in.
+  /// The sentences told so far, in order.
   List<String> get toldLines => List.unmodifiable(_toldLines);
 
   /// The sentence of the current page, or null on a practice question.
-  String? get currentLine => currentPage.storyLineFor(profile);
+  String? get currentLine => currentPage.storyLine;
 
   bool isWrong(int choiceIndex) => _wrongChoices.contains(choiceIndex);
 
