@@ -1,30 +1,54 @@
 import 'package:flutter/material.dart';
-import 'package:grad_project/core/stars/stars_manager.dart';
 
+import '../../../core/child/child_gender.dart';
 import '../../../shared/widgets/section_top_bar.dart';
-import '../social_activities.dart';
+import '../../stories/question_stories/data/question_story_repository.dart';
+import '../../stories/question_stories/logic/story_progress_tracker.dart';
+import '../../stories/question_stories/models/question_story_models.dart';
+import '../../stories/question_stories/question_stories_texts.dart';
+import '../../stories/question_stories/question_story_launcher.dart';
 import '../social_situations_colors.dart';
 import '../social_situations_images.dart';
 import '../social_situations_texts.dart';
 import '../widgets/activity_card.dart';
 import '../widgets/section_progress_card.dart';
-import '../../stories/question_stories/question_story_ids.dart';
-import '../../stories/question_stories/question_story_launcher.dart';
-import '../models/social_activity.dart';
 
 /// Home screen of the social situations section.
-class SocialSituationsScreen extends StatelessWidget {
-  const SocialSituationsScreen({super.key, required this.onBack, this.title});
+///
+/// The cards come from the stories file, so a new story there shows up here
+/// with no change to this screen (requirement 21.2).
+class SocialSituationsScreen extends StatefulWidget {
+  const SocialSituationsScreen({
+    super.key,
+    required this.onBack,
+    this.title,
+    this.repository,
+    this.tracker,
+    this.gender = ChildGender.boy,
+  });
 
   /// Goes back to the home tab.
   final VoidCallback onBack;
 
-  /// Replaces the default section title, for example when the child opens it as stories.
+  /// Replaces the default section title, for example when the child opens
+  /// it as stories.
   final String? title;
 
-  // Placeholder until the child's real progress is stored.
-  static const int _completedActivities = 0;
+  /// Where the stories come from. Leave empty to read the app's file.
+  final QuestionStoryRepository? repository;
 
+  /// Saves the child's progress. Leave empty to save on the phone.
+  final StoryProgressTracker? tracker;
+
+  /// Decides the wording of the stories (3.2). The parents' setting for it
+  /// does not exist yet, so it is a boy until then.
+  final ChildGender gender;
+
+  @override
+  State<SocialSituationsScreen> createState() => _SocialSituationsScreenState();
+}
+
+class _SocialSituationsScreenState extends State<SocialSituationsScreen> {
   static const double _screenPadding = 20;
   static const double _gap = 16;
   static const double _gridBottomPadding = 8;
@@ -32,20 +56,68 @@ class SocialSituationsScreen extends StatelessWidget {
   static const double _maxCardHeight = 280;
   static const int _columnCount = 2;
 
+  late final QuestionStoryRepository _repository =
+      widget.repository ?? AssetQuestionStoryRepository();
+  late final StoryProgressTracker _tracker =
+      widget.tracker ?? StoryProgressTracker();
+  late final QuestionStoryLauncher _launcher = QuestionStoryLauncher(
+    tracker: _tracker,
+  );
+
+  QuestionStoryLibrary? _library;
+  bool _hasLoadError = false;
+  int _completedStories = 0;
+
+  @override
+  void initState() {
+    super.initState();
+    _load();
+  }
+
+  Future<void> _load() async {
+    if (_hasLoadError) setState(() => _hasLoadError = false);
+    try {
+      final library = await _repository.load(gender: widget.gender);
+      if (!mounted) return;
+      setState(() => _library = library);
+      await _refreshProgress();
+    } on Object catch (error) {
+      debugPrint('Stories could not be loaded: $error');
+      if (mounted) setState(() => _hasLoadError = true);
+    }
+  }
+
+  Future<void> _refreshProgress() async {
+    final library = _library;
+    if (library == null) return;
+    final completed = await _tracker.completedCount(
+      library.readyStories.map((story) => story.id),
+    );
+    if (mounted) setState(() => _completedStories = completed);
+  }
+
+  Future<void> _open(QuestionStory story) async {
+    final library = _library;
+    if (library == null) return;
+    await _launcher.openStory(context, library: library, story: story);
+    await _refreshProgress();
+  }
+
   @override
   Widget build(BuildContext context) {
+    final library = _library;
     return Scaffold(
-      appBar: SectionAppBar(onBack: onBack),
+      appBar: SectionAppBar(onBack: widget.onBack),
       body: SafeArea(
         child: Padding(
           padding: const EdgeInsets.all(_screenPadding),
           child: Column(
             children: [
               SectionProgressCard(
-                title: title ?? SocialSituationsTexts.sectionTitle,
+                title: widget.title ?? SocialSituationsTexts.sectionTitle,
                 progressText: SocialSituationsTexts.progress(
-                  completed: _completedActivities,
-                  total: socialActivities.length,
+                  completed: _completedStories,
+                  total: library?.readyStories.length ?? 0,
                 ),
                 icon: Image.asset(SocialSituationsImages.section),
                 backgroundColor: SocialSituationsColors.background,
@@ -53,38 +125,7 @@ class SocialSituationsScreen extends StatelessWidget {
                 textColor: SocialSituationsColors.text,
               ),
               const SizedBox(height: _gap),
-              Expanded(
-                child: LayoutBuilder(
-                  builder: (context, constraints) {
-                    final cardHeight = _cardHeightFor(
-                      context,
-                      constraints.maxHeight,
-                    );
-                    return GridView(
-                      padding: const EdgeInsets.only(
-                        bottom: _gridBottomPadding,
-                      ),
-                      gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
-                        crossAxisCount: _columnCount,
-                        mainAxisSpacing: _gap,
-                        crossAxisSpacing: _gap,
-                        mainAxisExtent: cardHeight,
-                      ),
-                      children: [
-                        for (final activity in socialActivities)
-                          ActivityCard(
-                            title: activity.title,
-                            icon: Image.asset(activity.imagePath),
-                            backgroundColor: SocialSituationsColors.background,
-                            edgeColor: SocialSituationsColors.edge,
-                            textColor: SocialSituationsColors.text,
-                            onTap: () => _openActivity(context, activity),
-                          ),
-                      ],
-                    );
-                  },
-                ),
-              ),
+              Expanded(child: _buildBody(library)),
             ],
           ),
         ),
@@ -92,33 +133,101 @@ class SocialSituationsScreen extends StatelessWidget {
     );
   }
 
+  Widget _buildBody(QuestionStoryLibrary? library) {
+    if (_hasLoadError) return _LoadError(onRetry: _load);
+    // The file loads in a moment, so nothing moving shows meanwhile.
+    if (library == null) return const SizedBox.shrink();
+    final stories = library.stories;
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        final cardHeight = _cardHeightFor(
+          context,
+          constraints.maxHeight,
+          stories.length,
+        );
+        return GridView(
+          padding: const EdgeInsets.only(bottom: _gridBottomPadding),
+          gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
+            crossAxisCount: _columnCount,
+            mainAxisSpacing: _gap,
+            crossAxisSpacing: _gap,
+            mainAxisExtent: cardHeight,
+          ),
+          children: [
+            for (final story in stories)
+              ActivityCard(
+                title: story.title,
+                icon: _cardImage(story.cardImage),
+                backgroundColor: SocialSituationsColors.background,
+                edgeColor: SocialSituationsColors.edge,
+                textColor: SocialSituationsColors.text,
+                onTap: () => _open(story),
+              ),
+          ],
+        );
+      },
+    );
+  }
+
+  Widget _cardImage(String? path) {
+    const fallback = Icon(
+      Icons.auto_stories_rounded,
+      color: SocialSituationsColors.edge,
+    );
+    if (path == null) return fallback;
+    return Image.asset(
+      path,
+      errorBuilder: (context, error, stackTrace) => fallback,
+    );
+  }
+
   /// Fills the available height with the card rows, so a normal phone needs
   /// no scrolling. The cards never get smaller than their content needs,
   /// even with a big text size.
-  double _cardHeightFor(BuildContext context, double availableHeight) {
+  double _cardHeightFor(
+    BuildContext context,
+    double availableHeight,
+    int cardCount,
+  ) {
     final textScaler = MediaQuery.textScalerOf(context);
-    final rowCount = (socialActivities.length / _columnCount).ceil();
+    final rowCount = cardCount == 0 ? 1 : (cardCount / _columnCount).ceil();
     final heightForRows =
         (availableHeight - _gridBottomPadding - _gap * (rowCount - 1)) /
-            rowCount;
+        rowCount;
 
     return heightForRows
         .clamp(
-      textScaler.scale(_minCardHeight),
-      textScaler.scale(_maxCardHeight),
-    )
+          textScaler.scale(_minCardHeight),
+          textScaler.scale(_maxCardHeight),
+        )
         .toDouble();
   }
+}
 
-  /// Opens the story of a card. Cards without a story yet do nothing and award no stars.
-  void _openActivity(BuildContext context, SocialActivity activity) {
-    final String? storyId = switch (activity.title) {
-      SocialSituationsTexts.share => QuestionStoryIds.sharing,
-      SocialSituationsTexts.understandFeelings => QuestionStoryIds.feelings,
-      _ => null,
-    };
-    if (storyId == null) return;
+/// A short message when the stories file cannot be read (18.2).
+class _LoadError extends StatelessWidget {
+  const _LoadError({required this.onRetry});
 
-    QuestionStoryLauncher().open(context, storyId);
+  final VoidCallback onRetry;
+
+  @override
+  Widget build(BuildContext context) {
+    return Center(
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Text(
+            QuestionStoriesTexts.loadError,
+            textAlign: TextAlign.center,
+            style: Theme.of(context).textTheme.titleMedium,
+          ),
+          const SizedBox(height: 16),
+          FilledButton(
+            onPressed: onRetry,
+            child: const Icon(Icons.refresh_rounded),
+          ),
+        ],
+      ),
+    );
   }
 }

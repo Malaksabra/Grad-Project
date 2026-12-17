@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
-/// A card with the sentence of the current story page.
+/// A card with the sentence of the current story page, and an optional
+/// [trailing] widget beside it, like the read-aloud button.
 class StorySentenceCard extends StatelessWidget {
   const StorySentenceCard({
     super.key,
@@ -8,12 +9,14 @@ class StorySentenceCard extends StatelessWidget {
     required this.backgroundColor,
     required this.edgeColor,
     required this.textColor,
+    this.trailing,
   });
 
   final String text;
   final Color backgroundColor;
   final Color edgeColor;
   final Color textColor;
+  final Widget? trailing;
 
   static const double _radius = 28;
   static const double _edgeHeight = 6;
@@ -21,6 +24,14 @@ class StorySentenceCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final trailing = this.trailing;
+    final label = Text(
+      text,
+      textAlign: TextAlign.center,
+      style: Theme.of(
+        context,
+      ).textTheme.headlineSmall?.copyWith(color: textColor),
+    );
     return DecoratedBox(
       decoration: BoxDecoration(
         color: backgroundColor,
@@ -34,13 +45,14 @@ class StorySentenceCard extends StatelessWidget {
         padding: const EdgeInsets.all(_padding),
         child: SizedBox(
           width: double.infinity,
-          child: Text(
-            text,
-            textAlign: TextAlign.center,
-            style: Theme.of(
-              context,
-            ).textTheme.headlineSmall?.copyWith(color: textColor),
-          ),
+          child: trailing == null
+              ? label
+              : Row(
+                  children: [
+                    Expanded(child: label),
+                    trailing,
+                  ],
+                ),
         ),
       ),
     );

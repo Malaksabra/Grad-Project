@@ -15,7 +15,9 @@ class QuestionStoryTopBar extends StatelessWidget {
   final int pageCount;
   final int currentIndex;
 
-  static const double _buttonSize = 48;
+  /// Big enough for a child's finger (15.2).
+  static const double _buttonSize = 64;
+  static const double _iconSize = 32;
   static const double _inactiveDotAlpha = 0.35;
 
   @override
@@ -25,6 +27,11 @@ class QuestionStoryTopBar extends StatelessWidget {
         IconButton(
           tooltip: StoriesTexts.back,
           color: StoriesColors.text,
+          constraints: const BoxConstraints.tightFor(
+            width: _buttonSize,
+            height: _buttonSize,
+          ),
+          iconSize: _iconSize,
           onPressed: () => Navigator.of(context).pop(),
           icon: const Icon(Icons.close),
         ),

@@ -1,47 +1,48 @@
 import 'package:flutter/material.dart';
 
-import 'data/question_story_repository.dart';
+import 'logic/story_progress_tracker.dart';
 import 'models/question_story_models.dart';
-import 'question_stories_texts.dart';
+import 'screens/coming_soon_screen.dart';
 import 'screens/question_story_screen.dart';
 
-/// Opens a story from a card: loads it, then starts it. The cards only call
-/// [open].
+/// Opens a story from its card: the "coming soon" page when it has no
+/// content yet, or the story on the page where the child stopped today.
 class QuestionStoryLauncher {
-  QuestionStoryLauncher({QuestionStoryRepository? repository})
-    : _repository = repository ?? AssetQuestionStoryRepository();
+  QuestionStoryLauncher({StoryProgressTracker? tracker})
+    : tracker = tracker ?? StoryProgressTracker();
 
-  final QuestionStoryRepository _repository;
+  final StoryProgressTracker tracker;
 
-  Future<void> open(BuildContext context, String storyId) async {
-    final library = await _loadLibrary(context);
-    if (library == null || !context.mounted) return;
+  Future<void> openStory(
+    BuildContext context, {
+    required QuestionStoryLibrary library,
+    required QuestionStory story,
+  }) async {
+    if (!story.isReady) {
+      await Navigator.of(context).push(
+        MaterialPageRoute<void>(
+          builder: (_) =>
+              ComingSoonScreen(title: story.title, imagePath: story.cardImage),
+        ),
+      );
+      return;
+    }
 
-    final story = library.storyById(storyId);
-    if (story == null || !story.isReady) return;
+    final startStep = await tracker.startStep(
+      story.id,
+      stepCount: story.pages.length + story.practicePages.length,
+    );
+    if (!context.mounted) return;
 
     await Navigator.of(context).push(
       MaterialPageRoute<void>(
         builder: (_) => QuestionStoryScreen(
           story: story,
           myStoryTitle: library.myStoryTitle,
+          startStep: startStep,
+          tracker: tracker,
         ),
       ),
     );
-  }
-
-  /// Loads the stories, or shows a short message and returns null if the
-  /// file cannot be read.
-  Future<QuestionStoryLibrary?> _loadLibrary(BuildContext context) async {
-    try {
-      return await _repository.load();
-    } catch (_) {
-      if (context.mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(content: Text(QuestionStoriesTexts.loadError)),
-        );
-      }
-      return null;
-    }
   }
 }
