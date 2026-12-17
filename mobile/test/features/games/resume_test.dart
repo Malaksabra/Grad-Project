@@ -264,7 +264,6 @@ void main() {
     expect(find.byType(MemoryGameScreen), findsNothing);
 
     await openGame();
-    expect(find.text(GamesTexts.messageResume), findsOneWidget);
     // The level time did not move while the child was away.
     expect(find.text('1:57'), findsOneWidget);
     expect(

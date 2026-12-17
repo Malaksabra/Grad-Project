@@ -13,7 +13,7 @@ import 'day_key.dart';
 /// * The parent cannot change this week's game, but can change its level and
 ///   open one extra game until the end of the week.
 /// * The child has [defaultDailyMinutes] of play a day. The parent can add
-///   time for today only.
+///   up to [maxExtraMinutes] more for today only.
 /// * A level left in the middle continues where it stopped, the same day
 ///   only, and only until today's play time is over.
 ///
@@ -26,6 +26,10 @@ class GamesSettings extends ChangeNotifier {
 
   static const int defaultDailyMinutes = 15;
   static const int defaultDailySeconds = defaultDailyMinutes * 60;
+
+  /// The most the parent can add for one day, so a day has at most
+  /// 15 + 15 = 30 minutes of play.
+  static const int maxExtraMinutes = 15;
 
   final GamesPlanStorage _storage;
   final DateTime Function() _now;
@@ -123,10 +127,23 @@ class GamesSettings extends ChangeNotifier {
     );
   }
 
-  /// The parent adds play time for today only.
+  /// How many minutes the parent can still add today.
+  int get addableMinutes =>
+      (maxExtraMinutes - _plan.bonusSeconds ~/ 60).clamp(0, maxExtraMinutes);
+
+  /// The parent adds play time for today only, from 1 minute up to
+  /// [addableMinutes].
   Future<void> addTodayMinutes(int minutes) {
+    _catchUp();
     if (minutes < 1) {
       throw ArgumentError.value(minutes, 'minutes', 'must be at least 1');
+    }
+    if (minutes > addableMinutes) {
+      throw ArgumentError.value(
+        minutes,
+        'minutes',
+        'must be at most $addableMinutes today',
+      );
     }
     return _update(
       (plan) => plan.copyWith(bonusSeconds: plan.bonusSeconds + minutes * 60),

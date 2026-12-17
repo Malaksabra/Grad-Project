@@ -147,6 +147,31 @@ void main() {
     expect(storage.saved!.usedSeconds, GamesSettings.defaultDailySeconds);
   });
 
+  testWidgets('no play time is counted while the app is in the background', (
+    tester,
+  ) async {
+    final storage = InMemoryGamesPlanStorage(_plan());
+    await pumpChild(tester, storage);
+
+    await tester.tap(find.text(GamesTexts.memoryCardsTitle));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 500));
+    await tester.pump(const Duration(seconds: 3));
+    final before = storage.saved!.usedSeconds;
+
+    tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.inactive);
+    tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.hidden);
+    tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.paused);
+    await tester.pump(const Duration(seconds: 30));
+    expect(storage.saved!.usedSeconds, before);
+
+    tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.hidden);
+    tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.inactive);
+    tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.resumed);
+    await tester.pump(const Duration(seconds: 2));
+    expect(storage.saved!.usedSeconds, before + 2);
+  });
+
   testWidgets('the child can play again after the level time is up', (
     tester,
   ) async {

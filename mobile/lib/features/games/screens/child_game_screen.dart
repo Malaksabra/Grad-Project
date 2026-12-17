@@ -10,6 +10,7 @@ import '../games_texts.dart';
 import '../logic/games_settings.dart';
 import '../models/game_kind.dart';
 import '../widgets/child_done_view.dart';
+import '../widgets/clock_pauses_in_background.dart';
 import '../widgets/games_image.dart';
 import '../widgets/games_page.dart';
 import '../widgets/guide_row.dart';
@@ -121,9 +122,13 @@ class ChildPlaySession extends StatefulWidget {
   State<ChildPlaySession> createState() => _ChildPlaySessionState();
 }
 
-class _ChildPlaySessionState extends State<ChildPlaySession> {
+class _ChildPlaySessionState extends State<ChildPlaySession>
+    with ClockPausesInBackground<ChildPlaySession> {
   Timer? _clock;
   late final int _level;
+
+  @override
+  Timer? get clock => _clock;
 
   @override
   void initState() {
@@ -131,6 +136,13 @@ class _ChildPlaySessionState extends State<ChildPlaySession> {
     // The level stays the same for the whole visit, even if the parent
     // changes it meanwhile.
     _level = widget.settings.levelOf(widget.game);
+    startClock();
+  }
+
+  // Today's play time is not counted while the app is in the background.
+  @override
+  void startClock() {
+    if (widget.settings.isTimeUp) return;
     _clock = Timer.periodic(const Duration(seconds: 1), (_) {
       widget.settings.addPlayedSecond();
       if (widget.settings.isTimeUp) _clock?.cancel();

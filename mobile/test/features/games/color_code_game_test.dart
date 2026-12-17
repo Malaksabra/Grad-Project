@@ -202,17 +202,23 @@ void main() {
         ),
       );
       final mirror = _game(ColorCodeLevel.all[0], 9);
-      expect(find.text(GamesTexts.codeMessageStart), findsOneWidget);
 
       await tapColors(tester, _wrongRow(mirror));
-      expect(find.text(GamesTexts.codeMessageRowFull), findsOneWidget);
       await tester.tap(find.text(GamesTexts.codeConfirm));
       await tester.pump();
       final right = ColorCodeGame.hintsFor(
         mirror.code,
         _wrongRow(mirror),
       ).where((h) => h == Hint.right).length;
-      expect(find.text(GamesTexts.codeMessageChecked(right)), findsOneWidget);
+      await tester.pump(const Duration(milliseconds: 300));
+      // A color in its place: balloons. None: "try again".
+      expect(
+        right > 0
+            ? find.byKey(const ValueKey('feedback_balloons'))
+            : find.text(GamesTexts.feedbackTryAgain),
+        findsOneWidget,
+      );
+      await tester.pump(const Duration(seconds: 2));
 
       await tapColors(tester, mirror.code);
       await tester.tap(find.text(GamesTexts.codeConfirm));
@@ -233,7 +239,10 @@ void main() {
       await tester.tap(find.byKey(const ValueKey('slot_0')));
       await tester.pump();
 
-      expect(find.text(GamesTexts.codeMessageRemoved), findsOneWidget);
+      // Taking a color out is not a guess, so no reaction.
+      await tester.pump(const Duration(milliseconds: 300));
+      expect(find.byKey(const ValueKey('feedback_balloons')), findsNothing);
+      expect(find.text(GamesTexts.feedbackTryAgain), findsNothing);
     });
 
     testWidgets('when the guesses run out it shows the code and a loss', (

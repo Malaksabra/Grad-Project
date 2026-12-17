@@ -175,7 +175,6 @@ void main() {
           ),
         ),
       );
-      expect(find.text(GamesTexts.circuitMessageStart), findsOneWidget);
       expect(find.text('3:00'), findsOneWidget);
 
       // The same board as the screen's, to know the right taps.

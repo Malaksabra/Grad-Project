@@ -5,6 +5,8 @@ import 'core/navigation/app_tab_bar.dart';
 import 'features/daily_routines/daily_routines_screen.dart';
 import 'features/Home/home_progress.dart';
 import 'features/Home/home_screen.dart';
+import 'features/games/data/games_plan_storage.dart';
+import 'features/games/logic/games_settings.dart';
 import 'features/games/screens/games_screen.dart';
 import 'features/social_situations/screens/social_situations_screen.dart';
 import 'features/home/child_dashboard_screen.dart';
@@ -19,6 +21,24 @@ class AppShell extends StatefulWidget {
 
 class _AppShellState extends State<AppShell> {
   AppTab _selectedTab = AppTab.home;
+
+  // One games plan for the Home card and the games section, so a change in
+  // one shows in the other.
+  final GamesSettings _games = GamesSettings(
+    SharedPreferencesGamesPlanStorage(),
+  );
+
+  @override
+  void initState() {
+    super.initState();
+    _games.load();
+  }
+
+  @override
+  void dispose() {
+    _games.dispose();
+    super.dispose();
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -36,6 +56,8 @@ class _AppShellState extends State<AppShell> {
   }
 
   void _selectTab(AppTab tab) {
+    // The child may have played since the plan was read.
+    if (tab == AppTab.home || tab == AppTab.play) _games.load();
     setState(() => _selectedTab = tab);
   }
 
@@ -50,13 +72,15 @@ class _AppShellState extends State<AppShell> {
           HomeSection.dailyRoutine => AppTab.routines,
           HomeSection.socialSituations => AppTab.socialSituations,
         }),
+        gamesSettings: _games,
+        onGamesTap: () => _selectTab(AppTab.play),
       ),
       AppTab.communication => CommunicationScreen(onBack: _goHome),
       AppTab.routines => DailyRoutinesScreen(onBack: _goHome),
       AppTab.socialSituations => SocialSituationsScreen(onBack: _goHome),
 
-    // تمرير onBack: _goHome لشاشة الألعاب لحل المشكلة نهائياً
-      AppTab.play => GamesScreen(onBack: _goHome),
+      // تمرير onBack: _goHome لشاشة الألعاب لحل المشكلة نهائياً
+      AppTab.play => GamesScreen(onBack: _goHome, settings: _games),
     };
   }
 }
