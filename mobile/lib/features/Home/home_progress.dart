@@ -23,6 +23,14 @@ class HomeProgress extends ChangeNotifier {
 
   int totalOf(HomeSection section) => _totals[section]!;
 
+  /// Starts every section from zero, after all the app's data was deleted.
+  void clear() {
+    for (final section in HomeSection.values) {
+      _completed[section] = 0;
+    }
+    notifyListeners();
+  }
+
   void markStepCompleted(HomeSection section) {
     if (completedOf(section) >= totalOf(section)) return;
     _completed[section] = completedOf(section) + 1;

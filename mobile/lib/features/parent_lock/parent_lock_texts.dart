@@ -18,7 +18,14 @@ class ParentLockTexts {
 
   // Setup: what fingerprint or face means.
   static const String biometricsNote =
-      'التليفون فيه بصمة أو وش، فهتفتحوا بيهم جزء الأهل، والرقم السري هيبقى احتياطي. تقدروا تغيّروا ده من إعدادات الأهل.';
+      'التليفون فيه بصمة أو وش، فهتفتحوا بيهم جزء الأهل، والرقم السري هيبقى احتياطي. '
+      '$biometricsWarning تقدروا تغيّروا ده من إعدادات الأهل.';
+
+  // Turning on fingerprint or face.
+  static const String biometricsWarningTitle = 'الفتح بالبصمة أو الوش';
+  static const String biometricsWarning =
+      'أي بصمة أو وش متسجل على التليفون هيقدر يفتح جزء الأهل. لو بصمة الطفل أو وشه متسجل على التليفون، الأحسن تختاروا "بالرقم السري بس".';
+  static const String turnOn = 'تشغيل';
 
   // Optional account.
   static const String accountTitle = 'حساب Google (اختياري)';
@@ -52,8 +59,9 @@ class ParentLockTexts {
       ? 'رقم غلط. فاضل محاولة واحدة.'
       : 'رقم غلط. فاضل $attemptsLeft محاولات.';
 
+  // Rounded up, so a full minute shows as 60 and the last second as 1.
   static String lockedFor(Duration remaining) =>
-      'محاولات غلط كتير. استنوا ${remaining.inSeconds + 1} ثانية.';
+      'محاولات غلط كتير. استنوا ${(remaining.inMilliseconds / 1000).ceil()} ثانية.';
 
   // The phone's fingerprint and face dialog.
   static const String biometricDialogTitle = 'جزء الأهل';
@@ -64,6 +72,13 @@ class ParentLockTexts {
   static const String recoveryTitle = 'نسيتوا الرقم السري؟';
   static const String recoveryBody =
       'سجّلوا الدخول بنفس حساب Google المربوط، وبعدها تعملوا رقم سري جديد.';
+  static const String recoveryBodyBiometrics =
+      'أكّدوا بالبصمة أو الوش، وبعدها تعملوا رقم سري جديد.';
+  static const String recoveryBodyBoth =
+      'أكّدوا بالبصمة أو الوش، أو سجّلوا الدخول بنفس حساب Google المربوط، وبعدها تعملوا رقم سري جديد.';
+  static const String confirmWithBiometrics = 'التأكيد بالبصمة أو الوش';
+  static const String recoveryBiometricReason =
+      'أكّدوا عشان تعملوا رقم سري جديد';
   static const String differentAccount =
       'الحساب ده مش هو الحساب المربوط بالتطبيق.';
   static const String newPinTitle = 'اعملوا رقم سري جديد';
@@ -82,6 +97,15 @@ class ParentLockTexts {
   static const String unlinkConfirm =
       'لو لغيتوا الربط، مش هتقدروا تعملوا رقم سري جديد لو نسيتوه.';
   static const String noAccount = 'مفيش حساب مربوط';
+  static const String backupOff =
+      'الـ backup مقفول. لو التطبيق اتمسح من التليفون، داتا الطفل هتضيع. سجّلوا الدخول بـ Google عشان تتحفظ.';
+
+  // Changing the PIN.
+  static const String changePin = 'تغيير الرقم السري';
+  static const String changePinConfirmTitle = 'تأكيد تغيير الرقم السري';
+  static const String changePinReason = 'أكّدوا عشان تغيّروا الرقم السري';
+  static const String newPinHint = '٤ أرقام جديدة بتفتح جزء الأهل.';
+  static const String pinChanged = 'الرقم السري اتغيّر.';
   static const String dataSection = 'الداتا';
   static const String wipeData = 'مسح كل الداتا';
   static const String wipeDataHint =
