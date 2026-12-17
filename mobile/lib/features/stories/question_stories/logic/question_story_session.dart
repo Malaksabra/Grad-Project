@@ -3,8 +3,9 @@ import '../models/question_story_models.dart';
 /// What happened when the child tapped an answer.
 enum AnswerResult { correct, wrong, ignored }
 
-/// One sentence the child "told", with its recorded voice when there is one.
-typedef ToldLine = ({String text, String? audio});
+/// One sentence the child "told", with its recorded voice when there is one
+/// and the picture of its page.
+typedef ToldLine = ({String text, String? audio, String image});
 
 /// Follows one child through one story: the current page, the answers
 /// tried, and the sentences the child has "told" so far.
@@ -76,6 +77,7 @@ class QuestionStorySession {
 
   void _tell(QuestionPage page) {
     final line = page.storyLine;
-    if (line != null) _told.add((text: line, audio: page.storyLineAudio));
+    if (line == null) return;
+    _told.add((text: line, audio: page.storyLineAudio, image: page.imagePath));
   }
 }

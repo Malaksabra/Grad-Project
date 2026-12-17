@@ -9,6 +9,12 @@ class StoriesTexts {
   static const String finish = '\u062E\u0644\u0635\u0646\u0627';
   static const String startAgain =
       '\u0646\u0628\u062F\u0623 \u062A\u0627\u0646\u064A';
+  // The "my story" book that turns its pages by itself.
+  static const String pause = '\u0648\u0642\u0651\u0641';
+  static const String play = '\u0643\u0645\u0651\u0644';
+  static const String theEnd =
+      '\u0628\u0631\u0627\u0641\u0648! \u062E\u0644\u0651\u0635\u0646\u0627 \u0627\u0644\u062D\u0643\u0627\u064A\u0629';
+
   static const String readAloud = '\u0627\u0633\u0645\u0639';
   static const String noVoice =
       '\u0627\u0644\u0635\u0648\u062A \u0644\u0633\u0647 \u0645\u0634 \u0645\u062A\u0633\u062C\u0644';

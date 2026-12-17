@@ -97,6 +97,10 @@ class FakeAudioService implements AudioService {
     return canPlay;
   }
 
+  /// The voice "ends" as soon as it starts.
+  @override
+  Future<bool> playToEnd(String assetPath) => play(assetPath);
+
   @override
   Future<void> stop() async => stops++;
 

@@ -3,6 +3,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:grad_project/core/feedback/reaction_overlay.dart';
 import 'package:grad_project/features/stories/question_stories/logic/story_progress_tracker.dart';
 import 'package:grad_project/features/stories/question_stories/question_stories_texts.dart';
+import 'package:grad_project/features/stories/question_stories/screens/my_story_screen.dart';
 import 'package:grad_project/features/stories/question_stories/screens/question_story_screen.dart';
 import 'package:grad_project/features/stories/stories_texts.dart';
 import 'package:grad_project/features/stories/widgets/read_aloud_button.dart';
@@ -59,6 +60,12 @@ void main() {
     await tapText(tester, 'practice right');
     await tapText(tester, StoriesTexts.finish);
   }
+
+  List<String> toldInBook(WidgetTester tester) => [
+    for (final line
+        in tester.widget<MyStoryScreen>(find.byType(MyStoryScreen)).lines)
+      line.text,
+  ];
 
   testWidgets('shows the first question', (tester) async {
     await openStory(tester);
@@ -148,7 +155,7 @@ void main() {
     await tapText(tester, 'practice right');
     await tapText(tester, StoriesTexts.finish);
 
-    expect(find.text('I saw my friend.'), findsOneWidget);
+    expect(toldInBook(tester), ['I saw my friend.', 'Second line.']);
   });
 
   testWidgets('finishing shows the whole story in the child words', (
@@ -159,8 +166,9 @@ void main() {
     await finishStory(tester);
 
     expect(find.text('My story'), findsOneWidget);
-    expect(find.text('I saw my friend.'), findsOneWidget);
-    expect(find.text('Second line.'), findsOneWidget);
+    expect(toldInBook(tester), ['I saw my friend.', 'Second line.']);
+    // The book turned its pages by itself up to the end.
+    expect(find.text(StoriesTexts.theEnd), findsOneWidget);
     expect(storage.completed, {'sample'});
   });
 

@@ -9,6 +9,7 @@ import 'package:grad_project/features/stories/question_stories/models/question_s
 import 'package:grad_project/features/stories/question_stories/screens/coming_soon_screen.dart';
 import 'package:grad_project/features/stories/question_stories/screens/my_story_screen.dart';
 import 'package:grad_project/features/stories/question_stories/screens/question_story_screen.dart';
+import 'package:grad_project/features/stories/stories_texts.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import 'question_story_test_data.dart';
@@ -93,14 +94,20 @@ void main() {
       MyStoryScreen(
         title: sampleMyStoryTitle,
         lines: const [
-          (text: 'I saw my friend and we played together.', audio: null),
-          (text: 'Second line.', audio: null),
+          (
+            text: 'I saw my friend and we played together.',
+            audio: null,
+            image: 'assets/missing.png',
+          ),
+          (text: 'Second line.', audio: null, image: 'assets/missing.png'),
         ],
         onStartAgain: (_) {},
         audio: FakeAudioService(),
       ),
     );
-
+    // Waiting for it to settle let the book turn every page by itself, up
+    // to the last one with its star and two buttons: all of them fit.
+    expect(find.text(StoriesTexts.theEnd), findsOneWidget);
     expect(tester.takeException(), isNull);
   });
 
