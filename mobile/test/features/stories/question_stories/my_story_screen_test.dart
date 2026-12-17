@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:grad_project/core/feedback/reaction_overlay.dart';
 import 'package:grad_project/features/stories/question_stories/logic/question_story_session.dart';
 import 'package:grad_project/features/stories/question_stories/screens/my_story_screen.dart';
 import 'package:grad_project/features/stories/stories_texts.dart';
@@ -10,12 +9,8 @@ import 'question_story_test_data.dart';
 
 void main() {
   late FakeAudioService audio;
-  late int startAgainTaps;
 
-  setUp(() {
-    audio = FakeAudioService();
-    startAgainTaps = 0;
-  });
+  setUp(() => audio = FakeAudioService());
 
   const List<ToldLine> lines = [
     (text: 'First line.', audio: 'assets/audio/one.mp3', image: 'a.png'),
@@ -31,23 +26,40 @@ void main() {
     addTearDown(tester.view.reset);
     await tester.pumpWidget(
       MaterialApp(
-        home: MediaQuery(
-          data: MediaQueryData(
-            size: const Size(1280, 720),
-            disableAnimations: reduceMotion,
-          ),
-          child: MyStoryScreen(
-            title: 'My story',
-            lines: lines,
-            onStartAgain: (_) => startAgainTaps++,
-            audio: audio,
+        // Above the navigator, so the pushed book sees it too.
+        builder: (context, child) => MediaQuery(
+          data: MediaQuery.of(
+            context,
+          ).copyWith(disableAnimations: reduceMotion),
+          child: child!,
+        ),
+        home: Builder(
+          builder: (context) => Scaffold(
+            body: Center(
+              child: ElevatedButton(
+                onPressed: () => Navigator.of(context).push(
+                  MaterialPageRoute<void>(
+                    builder: (_) => MyStoryScreen(
+                      title: 'My story',
+                      lines: lines,
+                      audio: audio,
+                    ),
+                  ),
+                ),
+                child: const Text('open'),
+              ),
+            ),
           ),
         ),
       ),
     );
-    // Lets the first page start.
+    await tester.tap(find.text('open'));
+    // Lets the book open and its first page start.
     await tester.pump();
+    await tester.pump(const Duration(milliseconds: 400));
   }
+
+  bool bookIsOpen() => find.byType(MyStoryScreen).evaluate().isNotEmpty;
 
   // Moves time on in small steps, so page turns can run.
   Future<void> wait(WidgetTester tester, Duration time) async {
@@ -85,7 +97,8 @@ void main() {
     ]);
 
     calls.clear();
-    await tester.pumpWidget(const SizedBox());
+    await tester.tap(find.byTooltip(StoriesTexts.back));
+    await tester.pumpAndSettle();
     final back = calls.firstWhere(
       (call) => call.method == 'SystemChrome.setPreferredOrientations',
     );
@@ -116,8 +129,10 @@ void main() {
     await wait(tester, const Duration(seconds: 3));
     expect(find.text('Second line.'), findsOneWidget);
 
+    // After the last page the book closes by itself.
     await wait(tester, const Duration(seconds: 3));
-    expect(find.text(StoriesTexts.theEnd), findsOneWidget);
+    expect(bookIsOpen(), isFalse);
+    expect(find.text('open'), findsOneWidget);
   });
 
   testWidgets('a voice that cannot play waits like a page with no voice', (
@@ -160,25 +175,26 @@ void main() {
     expect(find.text('First line.'), findsOneWidget);
   });
 
-  testWidgets('the last page celebrates and offers to start again', (
-    tester,
-  ) async {
+  testWidgets('"next" on the last page closes the book', (tester) async {
     await openBook(tester);
     await tester.tap(find.byTooltip(StoriesTexts.pause));
-    for (var i = 0; i < lines.length; i++) {
-      await tester.tap(find.byTooltip(StoriesTexts.next));
-      await tester.pump();
-      await tester.pump(const Duration(milliseconds: 500));
-    }
 
-    expect(find.text(StoriesTexts.theEnd), findsOneWidget);
-    expect(find.byIcon(Icons.star_rounded), findsOneWidget);
-    expect(find.byKey(const ValueKey('reaction_balloons')), findsOneWidget);
-    expect(find.byTooltip(StoriesTexts.pause), findsNothing);
+    await tester.tap(find.byTooltip(StoriesTexts.next));
+    await tester.pumpAndSettle();
+    expect(find.text('Second line.'), findsOneWidget);
+
+    await tester.tap(find.byTooltip(StoriesTexts.next));
+    await tester.pumpAndSettle();
+    expect(bookIsOpen(), isFalse);
+  });
+
+  testWidgets('the close button closes the book', (tester) async {
+    await openBook(tester);
+
+    await tester.tap(find.byTooltip(StoriesTexts.back));
     await tester.pumpAndSettle();
 
-    await tester.tap(find.text(StoriesTexts.startAgain));
-    expect(startAgainTaps, 1);
+    expect(bookIsOpen(), isFalse);
   });
 
   testWidgets('with reduced motion the picture stays still (15.4)', (
@@ -215,14 +231,9 @@ void main() {
   testWidgets('the voice stops when the book closes', (tester) async {
     await openBook(tester);
 
-    await tester.pumpWidget(const SizedBox());
+    await tester.tap(find.byTooltip(StoriesTexts.back));
+    await tester.pumpAndSettle();
 
     expect(audio.disposes, 1);
-  });
-
-  testWidgets('reaction text is shared with the rest of the app', (
-    tester,
-  ) async {
-    expect(ReactionTexts.good, isNotEmpty);
   });
 }

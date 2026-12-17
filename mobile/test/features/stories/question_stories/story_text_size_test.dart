@@ -9,6 +9,7 @@ import 'package:grad_project/features/stories/question_stories/models/question_s
 import 'package:grad_project/features/stories/question_stories/screens/coming_soon_screen.dart';
 import 'package:grad_project/features/stories/question_stories/screens/my_story_screen.dart';
 import 'package:grad_project/features/stories/question_stories/screens/question_story_screen.dart';
+import 'package:grad_project/features/stories/question_stories/screens/story_done_screen.dart';
 import 'package:grad_project/features/stories/stories_texts.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -105,15 +106,27 @@ void main() {
           ),
           (text: 'Second line.', audio: null, image: 'assets/missing.png'),
         ],
-        onStartAgain: (_) {},
         audio: FakeAudioService(),
       ),
       // The book is watched sideways.
       size: const Size(640, 360),
     );
-    // Waiting for it to settle let the book turn every page by itself, up
-    // to the last one with its star and two buttons: all of them fit.
-    expect(find.text(StoriesTexts.theEnd), findsOneWidget);
+    // Waiting for it to settle let the book turn every page by itself:
+    // all of them fit.
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('"story done" fits', (tester) async {
+    await pumpAtLargeText(
+      tester,
+      StoryDoneScreen(
+        myStoryTitle: sampleMyStoryTitle,
+        lines: const [(text: 'Line.', audio: null, image: 'a.png')],
+        onStartAgain: (_) {},
+      ),
+    );
+
+    expect(find.text(StoriesTexts.watchMyStory), findsOneWidget);
     expect(tester.takeException(), isNull);
   });
 

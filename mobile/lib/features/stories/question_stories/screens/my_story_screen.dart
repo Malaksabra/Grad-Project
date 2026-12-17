@@ -4,11 +4,9 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
 import '../../../../core/audio/audio_service.dart';
-import '../../../../core/feedback/reaction_overlay.dart';
 import '../../stories_colors.dart';
 import '../../stories_texts.dart';
 import '../../widgets/read_aloud_button.dart';
-import '../../widgets/story_navigation_button.dart';
 import '../../widgets/story_page_image.dart';
 import '../../widgets/story_subtitle.dart';
 import '../logic/question_story_session.dart';
@@ -19,23 +17,19 @@ import '../logic/question_story_session.dart';
 /// The phone turns sideways and each picture fills the screen, with its
 /// sentence as a subtitle and its recorded voice. When the voice ends, or
 /// after [pageTime] when there is no voice yet, the next page comes. The
-/// child can pause or turn the pages by hand. The last page celebrates, and
-/// the child can finish or start the story again (4.4).
+/// child can pause or turn the pages by hand. After the last page the book
+/// closes by itself and the phone turns upright again.
 class MyStoryScreen extends StatefulWidget {
   const MyStoryScreen({
     super.key,
     required this.title,
     required this.lines,
-    required this.onStartAgain,
     this.audio,
     this.pageTime = defaultPageTime,
   });
 
   final String title;
   final List<ToldLine> lines;
-
-  /// Opens the story again from the beginning, in place of this page.
-  final void Function(BuildContext context) onStartAgain;
 
   /// Plays the recorded voices. Leave empty to use the phone's player.
   final AudioService? audio;
@@ -64,7 +58,6 @@ class _MyStoryScreenState extends State<MyStoryScreen> {
 
   late final AudioService _audio = widget.audio ?? AssetAudioService();
   final PageController _pages = PageController();
-  final ReactionFeedback _reaction = ReactionFeedback();
 
   Timer? _timer;
   // Goes up whenever a page starts or the book pauses, so a voice that ends
@@ -73,8 +66,8 @@ class _MyStoryScreenState extends State<MyStoryScreen> {
   int _index = 0;
   bool _isPlaying = true;
 
-  int get _endIndex => widget.lines.length;
-  bool get _isEnd => _index == _endIndex;
+  int get _lastIndex => widget.lines.length - 1;
+  bool _isLeaving = false;
 
   @override
   void initState() {
@@ -83,7 +76,12 @@ class _MyStoryScreenState extends State<MyStoryScreen> {
     SystemChrome.setPreferredOrientations(MyStoryScreen.orientations);
     SystemChrome.setEnabledSystemUIMode(SystemUiMode.immersiveSticky);
     WidgetsBinding.instance.addPostFrameCallback((_) {
-      if (mounted) _showPage(0);
+      if (!mounted) return;
+      if (widget.lines.isEmpty) {
+        _leave();
+      } else {
+        _showPage(0);
+      }
     });
   }
 
@@ -92,16 +90,31 @@ class _MyStoryScreenState extends State<MyStoryScreen> {
     _timer?.cancel();
     _turn++;
     _pages.dispose();
-    _reaction.dispose();
     // No voice goes on after the story is closed (18.3).
     _audio.dispose();
-    // The rest of the app turns freely again and shows its bars.
+    _turnUpright();
+    super.dispose();
+  }
+
+  // The rest of the app turns freely again and shows its bars.
+  static void _turnUpright() {
     SystemChrome.setPreferredOrientations(const []);
     SystemChrome.setEnabledSystemUIMode(
       SystemUiMode.manual,
       overlays: SystemUiOverlay.values,
     );
-    super.dispose();
+  }
+
+  // Closes the book: after its last page, or with the close button. The
+  // phone turns upright first, so the page under it shows upright.
+  void _leave() {
+    if (_isLeaving || !mounted) return;
+    _isLeaving = true;
+    _timer?.cancel();
+    _turn++;
+    _audio.stop();
+    _turnUpright();
+    Navigator.of(context).maybePop();
   }
 
   void _onPageChanged(int index) {
@@ -113,11 +126,6 @@ class _MyStoryScreenState extends State<MyStoryScreen> {
     _timer?.cancel();
     final turn = ++_turn;
     unawaited(_audio.stop());
-
-    if (index == _endIndex) {
-      _reaction.good();
-      return;
-    }
     if (!_isPlaying) return;
 
     var wait = widget.pageTime;
@@ -131,7 +139,11 @@ class _MyStoryScreenState extends State<MyStoryScreen> {
   }
 
   void _goTo(int index) {
-    if (!mounted || index < 0 || index > _endIndex) return;
+    if (!mounted || index < 0) return;
+    if (index > _lastIndex) {
+      _leave();
+      return;
+    }
     if (MediaQuery.disableAnimationsOf(context)) {
       _pages.jumpToPage(index);
     } else {
@@ -156,41 +168,40 @@ class _MyStoryScreenState extends State<MyStoryScreen> {
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      backgroundColor: Colors.black,
-      body: Stack(
-        children: [
-          Positioned.fill(
-            child: PageView.builder(
-              controller: _pages,
-              onPageChanged: _onPageChanged,
-              itemCount: widget.lines.length + 1,
-              itemBuilder: (context, index) => index == _endIndex
-                  ? _EndPage(
-                      onStartAgain: () => widget.onStartAgain(context),
-                      onFinish: () => Navigator.of(context).pop(),
-                    )
-                  : _LinePage(line: widget.lines[index], audio: _audio),
+    // The system back gesture also turns the phone upright first.
+    return PopScope(
+      onPopInvokedWithResult: (didPop, _) {
+        if (didPop) _turnUpright();
+      },
+      child: Scaffold(
+        backgroundColor: Colors.black,
+        body: Stack(
+          children: [
+            Positioned.fill(
+              child: PageView.builder(
+                controller: _pages,
+                onPageChanged: _onPageChanged,
+                itemCount: widget.lines.length,
+                itemBuilder: (context, index) =>
+                    _LinePage(line: widget.lines[index], audio: _audio),
+              ),
             ),
-          ),
-          // The buttons float over the picture.
-          SafeArea(
-            child: Padding(
-              padding: const EdgeInsets.all(_edge),
-              child: Column(
-                children: [
-                  _TopBar(
-                    title: widget.title,
-                    showButtons: !_isEnd,
-                    isPlaying: _isPlaying,
-                    onClose: () => Navigator.of(context).pop(),
-                    onTogglePlaying: _togglePlaying,
-                    dots: _PageDots(
-                      count: widget.lines.length + 1,
-                      current: _index,
+            // The buttons float over the picture.
+            SafeArea(
+              child: Padding(
+                padding: const EdgeInsets.all(_edge),
+                child: Column(
+                  children: [
+                    _TopBar(
+                      title: widget.title,
+                      isPlaying: _isPlaying,
+                      onClose: _leave,
+                      onTogglePlaying: _togglePlaying,
+                      dots: _PageDots(
+                        count: widget.lines.length,
+                        current: _index,
+                      ),
                     ),
-                  ),
-                  if (!_isEnd)
                     Expanded(
                       child: Row(
                         children: [
@@ -212,12 +223,12 @@ class _MyStoryScreenState extends State<MyStoryScreen> {
                         ],
                       ),
                     ),
-                ],
+                  ],
+                ),
               ),
             ),
-          ),
-          Positioned.fill(child: ReactionOverlay(feedback: _reaction)),
-        ],
+          ],
+        ),
       ),
     );
   }
@@ -333,99 +344,11 @@ class _SlowZoomState extends State<_SlowZoom>
   }
 }
 
-/// The last page: a star, a word of praise, and the way out.
-class _EndPage extends StatelessWidget {
-  const _EndPage({required this.onStartAgain, required this.onFinish});
-
-  final VoidCallback onStartAgain;
-  final VoidCallback onFinish;
-
-  static const double _starSize = 110;
-  static const double _gap = 16;
-  static const double _maxWidth = 640;
-
-  @override
-  Widget build(BuildContext context) {
-    return ColoredBox(
-      color: Colors.white,
-      child: SafeArea(
-        child: LayoutBuilder(
-          builder: (context, constraints) => SingleChildScrollView(
-            padding: const EdgeInsets.all(_gap),
-            child: ConstrainedBox(
-              constraints: BoxConstraints(
-                minHeight: constraints.maxHeight - _gap * 2,
-              ),
-              child: Center(
-                child: ConstrainedBox(
-                  constraints: const BoxConstraints(maxWidth: _maxWidth),
-                  child: Row(
-                    children: [
-                      const Icon(
-                        Icons.star_rounded,
-                        size: _starSize,
-                        color: ReactionOverlay.starColor,
-                      ),
-                      const SizedBox(width: _gap),
-                      Expanded(
-                        child: Column(
-                          mainAxisSize: MainAxisSize.min,
-                          crossAxisAlignment: CrossAxisAlignment.stretch,
-                          children: [
-                            Text(
-                              StoriesTexts.theEnd,
-                              textAlign: TextAlign.center,
-                              style: Theme.of(context).textTheme.headlineSmall
-                                  ?.copyWith(
-                                    color: StoriesColors.text,
-                                    fontWeight: FontWeight.w700,
-                                  ),
-                            ),
-                            const SizedBox(height: _gap * 1.5),
-                            Row(
-                              children: [
-                                Expanded(
-                                  child: StoryNavigationButton(
-                                    label: StoriesTexts.startAgain,
-                                    backgroundColor: StoriesColors.background,
-                                    edgeColor: StoriesColors.edge,
-                                    textColor: StoriesColors.text,
-                                    onPressed: onStartAgain,
-                                  ),
-                                ),
-                                const SizedBox(width: _gap),
-                                Expanded(
-                                  child: StoryNavigationButton(
-                                    label: StoriesTexts.finish,
-                                    backgroundColor: StoriesColors.background,
-                                    edgeColor: StoriesColors.edge,
-                                    textColor: StoriesColors.text,
-                                    onPressed: onFinish,
-                                  ),
-                                ),
-                              ],
-                            ),
-                          ],
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-              ),
-            ),
-          ),
-        ),
-      ),
-    );
-  }
-}
-
 /// Close and the title on one side, the page dots in the middle, and pause
 /// or go on on the other side.
 class _TopBar extends StatelessWidget {
   const _TopBar({
     required this.title,
-    required this.showButtons,
     required this.isPlaying,
     required this.onClose,
     required this.onTogglePlaying,
@@ -433,7 +356,6 @@ class _TopBar extends StatelessWidget {
   });
 
   final String title;
-  final bool showButtons;
   final bool isPlaying;
   final VoidCallback onClose;
   final VoidCallback onTogglePlaying;
@@ -443,7 +365,6 @@ class _TopBar extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    if (!showButtons) return dots;
     return Row(
       children: [
         _RoundButton(

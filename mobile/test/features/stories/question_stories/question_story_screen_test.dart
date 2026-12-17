@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:grad_project/core/feedback/reaction_overlay.dart';
 import 'package:grad_project/features/stories/question_stories/logic/story_progress_tracker.dart';
-import 'package:grad_project/features/stories/question_stories/screens/my_story_screen.dart';
+import 'package:grad_project/features/stories/question_stories/screens/story_done_screen.dart';
 import 'package:grad_project/features/stories/question_stories/screens/question_story_screen.dart';
 import 'package:grad_project/features/stories/stories_texts.dart';
 import 'package:grad_project/features/stories/widgets/read_aloud_button.dart';
@@ -63,7 +63,7 @@ void main() {
 
   List<String> toldInBook(WidgetTester tester) => [
     for (final line
-        in tester.widget<MyStoryScreen>(find.byType(MyStoryScreen)).lines)
+        in tester.widget<StoryDoneScreen>(find.byType(StoryDoneScreen)).lines)
       line.text,
   ];
 
@@ -193,12 +193,13 @@ void main() {
     await finishStory(tester);
 
     expect(
-      tester.widget<MyStoryScreen>(find.byType(MyStoryScreen)).title,
+      tester.widget<StoryDoneScreen>(find.byType(StoryDoneScreen)).myStoryTitle,
       'My story',
     );
     expect(toldInBook(tester), ['I saw my friend.', 'Second line.']);
-    // The book turned its pages by itself up to the end.
+    // The "story done" page, upright, lets the child choose what's next.
     expect(find.text(StoriesTexts.theEnd), findsOneWidget);
+    expect(find.text(StoriesTexts.watchMyStory), findsOneWidget);
     expect(storage.completed, {'sample'});
   });
 

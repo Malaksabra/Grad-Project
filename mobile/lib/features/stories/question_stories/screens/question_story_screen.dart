@@ -15,7 +15,7 @@ import '../logic/story_progress_tracker.dart';
 import '../models/question_story_models.dart';
 import '../widgets/question_story_top_bar.dart';
 import '../widgets/story_choices.dart';
-import 'my_story_screen.dart';
+import 'story_done_screen.dart';
 
 /// Shows a story picture by picture. Under each picture there is a question;
 /// a correct answer makes the child "tell" that part of the story.
@@ -94,7 +94,7 @@ class _QuestionStoryScreenState extends State<QuestionStoryScreen> {
 
   void _goToNext() {
     if (_session.isLastStep) {
-      _openMyStory();
+      _finishStory();
       return;
     }
     _audio.stop();
@@ -103,7 +103,7 @@ class _QuestionStoryScreenState extends State<QuestionStoryScreen> {
     _tracker.reachStep(widget.story.id, _session.stepIndex);
   }
 
-  Future<void> _openMyStory() async {
+  Future<void> _finishStory() async {
     await StarsManager.instance.awardStarForUnit(
       type: StarUnitType.story,
       unitId: widget.story.id,
@@ -113,8 +113,8 @@ class _QuestionStoryScreenState extends State<QuestionStoryScreen> {
 
     Navigator.of(context).pushReplacement(
       MaterialPageRoute<void>(
-        builder: (_) => MyStoryScreen(
-          title: widget.myStoryTitle,
+        builder: (_) => StoryDoneScreen(
+          myStoryTitle: widget.myStoryTitle,
           lines: _session.told,
           onStartAgain: (context) => _startAgain(context, widget),
           audio: widget.audio,
