@@ -9,11 +9,10 @@ import '../../widgets/read_aloud_button.dart';
 import '../../widgets/story_navigation_button.dart';
 import '../../widgets/story_page_image.dart';
 import '../../widgets/story_sentence_card.dart';
+import '../../widgets/story_subtitle.dart';
 import '../logic/question_story_session.dart';
 import '../logic/story_progress_tracker.dart';
 import '../models/question_story_models.dart';
-import '../question_stories_colors.dart';
-import '../question_stories_texts.dart';
 import '../widgets/question_story_top_bar.dart';
 import '../widgets/story_choices.dart';
 import 'my_story_screen.dart';
@@ -165,12 +164,29 @@ class _QuestionStoryScreenState extends State<QuestionStoryScreen> {
                   const SizedBox(height: _gap),
                   ClipRRect(
                     borderRadius: BorderRadius.circular(_imageRadius),
-                    child: AspectRatio(
-                      aspectRatio: _imageAspectRatio,
-                      child: StoryPageImage(
-                        imagePath: page.imagePath,
-                        fallbackColor: StoriesColors.background,
-                      ),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: [
+                        AspectRatio(
+                          aspectRatio: _imageAspectRatio,
+                          child: StoryPageImage(
+                            imagePath: page.imagePath,
+                            fallbackColor: StoriesColors.background,
+                          ),
+                        ),
+                        // After a correct answer the story goes on: the told
+                        // sentence shows under the picture like a subtitle,
+                        // the same way the "my story" book shows it.
+                        if (_session.isAnswered && _session.currentLine != null)
+                          StorySubtitle(
+                            text: _session.currentLine!,
+                            trailing: ReadAloudButton(
+                              audioPath: page.storyLineAudio,
+                              audio: _audio,
+                              color: StorySubtitle.textColor,
+                            ),
+                          ),
+                      ],
                     ),
                   ),
                   const SizedBox(height: _gap),
@@ -184,7 +200,6 @@ class _QuestionStoryScreenState extends State<QuestionStoryScreen> {
                   const SizedBox(height: _gap),
                   StoryChoices(session: _session, onChoose: _choose),
                   const SizedBox(height: _gap),
-                  _buildFeedback(),
                   StoryNavigationButton(
                     label: _session.isLastStep
                         ? StoriesTexts.finish
@@ -202,43 +217,5 @@ class _QuestionStoryScreenState extends State<QuestionStoryScreen> {
         ],
       ),
     );
-  }
-
-  /// After a correct answer: the sentence the child "told", or a short
-  /// praise on practice questions. After a wrong answer: a gentle retry.
-  Widget _buildFeedback() {
-    if (_session.isAnswered) {
-      final line = _session.currentLine;
-      return Padding(
-        padding: const EdgeInsets.only(bottom: _gap),
-        child: StorySentenceCard(
-          text: line ?? _praise(),
-          backgroundColor: QuestionStoriesColors.correctBackground,
-          edgeColor: QuestionStoriesColors.correctEdge,
-          textColor: StoriesColors.text,
-          trailing: line == null
-              ? null
-              : _readAloud(_session.currentPage.storyLineAudio),
-        ),
-      );
-    }
-    if (_session.hasWrongAnswer) {
-      return Padding(
-        padding: const EdgeInsets.only(bottom: _gap),
-        child: Text(
-          QuestionStoriesTexts.tryAgain,
-          textAlign: TextAlign.center,
-          style: Theme.of(
-            context,
-          ).textTheme.titleLarge?.copyWith(color: StoriesColors.text),
-        ),
-      );
-    }
-    return const SizedBox.shrink();
-  }
-
-  String _praise() {
-    const praises = QuestionStoriesTexts.praises;
-    return praises[_session.stepIndex % praises.length];
   }
 }

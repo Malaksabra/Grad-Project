@@ -2,11 +2,11 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:grad_project/core/feedback/reaction_overlay.dart';
 import 'package:grad_project/features/stories/question_stories/logic/story_progress_tracker.dart';
-import 'package:grad_project/features/stories/question_stories/question_stories_texts.dart';
 import 'package:grad_project/features/stories/question_stories/screens/my_story_screen.dart';
 import 'package:grad_project/features/stories/question_stories/screens/question_story_screen.dart';
 import 'package:grad_project/features/stories/stories_texts.dart';
 import 'package:grad_project/features/stories/widgets/read_aloud_button.dart';
+import 'package:grad_project/features/stories/widgets/story_subtitle.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import 'question_story_test_data.dart';
@@ -73,15 +73,41 @@ void main() {
     expect(find.text('Where is my friend?'), findsOneWidget);
   });
 
-  testWidgets('a wrong answer asks to try again and tells nothing', (
+  testWidgets('a wrong answer asks to try again once, in the middle', (
     tester,
   ) async {
     await openStory(tester);
 
-    await tapText(tester, 'wrong one');
+    await tester.tap(find.text('wrong one'));
+    await tester.pump(const Duration(milliseconds: 300));
 
-    expect(find.text(QuestionStoriesTexts.tryAgain), findsOneWidget);
+    // Only the bubble says it: no second "try again" under the choices.
+    expect(find.text(ReactionTexts.tryAgain), findsOneWidget);
+    expect(
+      find.textContaining('\u0646\u062C\u0631\u0651\u0628'),
+      findsOneWidget,
+    );
+    await tester.pumpAndSettle();
     expect(find.text('I saw my friend.'), findsNothing);
+  });
+
+  testWidgets('after the correct answer the story goes on as a subtitle', (
+    tester,
+  ) async {
+    await openStory(tester);
+
+    await tapText(tester, 'right one');
+
+    expect(
+      find.descendant(
+        of: find.byType(StorySubtitle),
+        matching: find.text('I saw my friend.'),
+      ),
+      findsOneWidget,
+    );
+    // Only the correct choice stays.
+    expect(find.text('right one'), findsOneWidget);
+    expect(find.text('wrong one'), findsNothing);
   });
 
   testWidgets('answers get the same balloons and bubble as the games', (
@@ -165,7 +191,10 @@ void main() {
 
     await finishStory(tester);
 
-    expect(find.text('My story'), findsOneWidget);
+    expect(
+      tester.widget<MyStoryScreen>(find.byType(MyStoryScreen)).title,
+      'My story',
+    );
     expect(toldInBook(tester), ['I saw my friend.', 'Second line.']);
     // The book turned its pages by itself up to the end.
     expect(find.text(StoriesTexts.theEnd), findsOneWidget);

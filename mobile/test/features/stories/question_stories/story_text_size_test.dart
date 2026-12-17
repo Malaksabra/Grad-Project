@@ -20,8 +20,12 @@ void main() {
   setUp(() => SharedPreferences.setMockInitialValues({}));
 
   // A small phone, where space runs out first.
-  Future<void> pumpAtLargeText(WidgetTester tester, Widget screen) async {
-    tester.view.physicalSize = const Size(360, 640);
+  Future<void> pumpAtLargeText(
+    WidgetTester tester,
+    Widget screen, {
+    Size size = const Size(360, 640),
+  }) async {
+    tester.view.physicalSize = size;
     tester.view.devicePixelRatio = 1;
     tester.platformDispatcher.textScaleFactorTestValue = 1.3;
     addTearDown(tester.view.reset);
@@ -104,6 +108,8 @@ void main() {
         onStartAgain: (_) {},
         audio: FakeAudioService(),
       ),
+      // The book is watched sideways.
+      size: const Size(640, 360),
     );
     // Waiting for it to settle let the book turn every page by itself, up
     // to the last one with its star and two buttons: all of them fit.

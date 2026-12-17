@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:grad_project/core/feedback/reaction_overlay.dart';
 import 'package:grad_project/features/stories/question_stories/logic/question_story_session.dart';
@@ -25,14 +26,14 @@ void main() {
     WidgetTester tester, {
     bool reduceMotion = false,
   }) async {
-    tester.view.physicalSize = const Size(800, 1600);
+    tester.view.physicalSize = const Size(1280, 720);
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.reset);
     await tester.pumpWidget(
       MaterialApp(
         home: MediaQuery(
           data: MediaQueryData(
-            size: const Size(800, 1600),
+            size: const Size(1280, 720),
             disableAnimations: reduceMotion,
           ),
           child: MyStoryScreen(
@@ -55,6 +56,41 @@ void main() {
       await tester.pump(step);
     }
   }
+
+  testWidgets('turns the phone sideways, and back when it closes', (
+    tester,
+  ) async {
+    final calls = <MethodCall>[];
+    tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(
+      SystemChannels.platform,
+      (call) async {
+        calls.add(call);
+        return null;
+      },
+    );
+    addTearDown(
+      () => tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(
+        SystemChannels.platform,
+        null,
+      ),
+    );
+
+    await openBook(tester);
+    final turned = calls.firstWhere(
+      (call) => call.method == 'SystemChrome.setPreferredOrientations',
+    );
+    expect(turned.arguments, [
+      'DeviceOrientation.landscapeLeft',
+      'DeviceOrientation.landscapeRight',
+    ]);
+
+    calls.clear();
+    await tester.pumpWidget(const SizedBox());
+    final back = calls.firstWhere(
+      (call) => call.method == 'SystemChrome.setPreferredOrientations',
+    );
+    expect(back.arguments, isEmpty);
+  });
 
   testWidgets('opens on the first page and reads it aloud', (tester) async {
     await openBook(tester);
