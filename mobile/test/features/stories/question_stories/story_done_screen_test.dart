@@ -90,6 +90,27 @@ void main() {
     expect(find.text(StoriesTexts.watchMyStory), findsOneWidget);
   });
 
+  testWidgets('coming back from the book, even halfway, is calm', (
+    tester,
+  ) async {
+    await openDone(tester);
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.text(StoriesTexts.watchMyStory));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 400));
+    // Closed in the middle of the book.
+    await tester.tap(find.byTooltip(StoriesTexts.back));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 600));
+
+    expect(find.byType(MyStoryScreen), findsNothing);
+    expect(find.text(StoriesTexts.watchMyStory), findsOneWidget);
+    // The balloons were for finishing the questions, once.
+    expect(find.byKey(const ValueKey('reaction_balloons')), findsNothing);
+    await tester.pumpAndSettle();
+  });
+
   testWidgets('"start again" and "finish" do what they say', (tester) async {
     await openDone(tester);
     await tester.pumpAndSettle();

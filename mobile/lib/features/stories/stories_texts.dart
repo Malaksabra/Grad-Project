@@ -15,7 +15,7 @@ class StoriesTexts {
   static const String theEnd =
       '\u0628\u0631\u0627\u0641\u0648! \u062E\u0644\u0651\u0635\u0646\u0627 \u0627\u0644\u0642\u0635\u0629';
   static const String watchMyStory =
-      '\u0646\u062A\u0641\u0631\u062C \u0639\u0644\u0649 \u062D\u0643\u0627\u064A\u062A\u064A';
+      '\u064A\u0644\u0627 \u0646\u062A\u0641\u0631\u062C \u0639\u0644\u0649 \u0627\u0644\u0642\u0635\u0629 \u0643\u0644\u0647\u0627';
 
   static const String readAloud = '\u0627\u0633\u0645\u0639';
   static const String noVoice =
