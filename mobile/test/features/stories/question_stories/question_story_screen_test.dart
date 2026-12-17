@@ -1,15 +1,24 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:grad_project/features/stories/question_stories/logic/story_progress_tracker.dart';
 import 'package:grad_project/features/stories/question_stories/question_stories_texts.dart';
 import 'package:grad_project/features/stories/question_stories/screens/question_story_screen.dart';
 import 'package:grad_project/features/stories/stories_texts.dart';
+import 'package:grad_project/features/stories/widgets/read_aloud_button.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import 'question_story_test_data.dart';
 
 void main() {
+  late InMemoryStoryProgressStorage storage;
+  late FakeAudioService audio;
+
   // Finishing a story saves a star on the phone.
-  setUp(() => SharedPreferences.setMockInitialValues({}));
+  setUp(() {
+    SharedPreferences.setMockInitialValues({});
+    storage = InMemoryStoryProgressStorage();
+    audio = FakeAudioService();
+  });
 
   // A tall screen, so every button is on screen without scrolling.
   void useTallScreen(WidgetTester tester) {
@@ -18,13 +27,19 @@ void main() {
     addTearDown(tester.view.reset);
   }
 
-  Future<void> openStory(WidgetTester tester) async {
+  Future<void> openStory(WidgetTester tester, {int startStep = 0}) async {
     useTallScreen(tester);
     await tester.pumpWidget(
-      const MaterialApp(
+      MaterialApp(
         home: QuestionStoryScreen(
           story: sampleStory,
           myStoryTitle: sampleMyStoryTitle,
+          startStep: startStep,
+          tracker: StoryProgressTracker(
+            storage: storage,
+            isParentPreview: () => false,
+          ),
+          audio: audio,
         ),
       ),
     );
@@ -33,6 +48,15 @@ void main() {
   Future<void> tapText(WidgetTester tester, String text) async {
     await tester.tap(find.text(text));
     await tester.pumpAndSettle();
+  }
+
+  Future<void> finishStory(WidgetTester tester) async {
+    await tapText(tester, 'right one');
+    await tapText(tester, StoriesTexts.next);
+    await tapText(tester, 'second right');
+    await tapText(tester, StoriesTexts.next);
+    await tapText(tester, 'practice right');
+    await tapText(tester, StoriesTexts.finish);
   }
 
   testWidgets('shows the first question', (tester) async {
@@ -52,7 +76,7 @@ void main() {
     expect(find.text('I saw my friend.'), findsNothing);
   });
 
-  testWidgets('a correct answer shows the sentence the child tells', (
+  testWidgets('a correct answer shows the sentence and a check mark', (
     tester,
   ) async {
     await openStory(tester);
@@ -60,6 +84,8 @@ void main() {
     await tapText(tester, 'right one');
 
     expect(find.text('I saw my friend.'), findsOneWidget);
+    // The color is not the only sign of a correct answer (15.3).
+    expect(find.byIcon(Icons.check_circle_rounded), findsOneWidget);
   });
 
   testWidgets('the next button moves to the next question', (tester) async {
@@ -71,20 +97,121 @@ void main() {
     expect(find.text('Second?'), findsOneWidget);
   });
 
-  testWidgets('finishing shows the whole story in the child words', (
+  testWidgets('saves each answer: first try or after trying again', (
     tester,
   ) async {
     await openStory(tester);
 
     await tapText(tester, 'right one');
     await tapText(tester, StoriesTexts.next);
+    await tapText(tester, 'second wrong');
+    await tapText(tester, 'second right');
+
+    expect(storage.answers.map((a) => a.isFirstTry), [true, false]);
+    expect(storage.answers.map((a) => a.step), [0, 1]);
+  });
+
+  testWidgets('saves the page reached, to go on from it today', (tester) async {
+    await openStory(tester);
+
+    await tapText(tester, 'right one');
+    await tapText(tester, StoriesTexts.next);
+
+    expect(storage.progress['sample']?.step, 1);
+  });
+
+  testWidgets('opens on a saved page with the earlier sentences', (
+    tester,
+  ) async {
+    await openStory(tester, startStep: 1);
+
+    expect(find.text('Second?'), findsOneWidget);
     await tapText(tester, 'second right');
     await tapText(tester, StoriesTexts.next);
     await tapText(tester, 'practice right');
     await tapText(tester, StoriesTexts.finish);
 
+    expect(find.text('I saw my friend.'), findsOneWidget);
+  });
+
+  testWidgets('finishing shows the whole story in the child words', (
+    tester,
+  ) async {
+    await openStory(tester);
+
+    await finishStory(tester);
+
     expect(find.text('My story'), findsOneWidget);
     expect(find.text('I saw my friend.'), findsOneWidget);
     expect(find.text('Second line.'), findsOneWidget);
+    expect(storage.completed, {'sample'});
+  });
+
+  testWidgets('"start again" opens the story from the first page', (
+    tester,
+  ) async {
+    await openStory(tester);
+    await finishStory(tester);
+
+    await tapText(tester, StoriesTexts.startAgain);
+
+    expect(find.text('Where is my friend?'), findsOneWidget);
+    expect(find.text('I saw my friend.'), findsNothing);
+  });
+
+  group('reading aloud', () {
+    testWidgets('plays the recorded voice of the question', (tester) async {
+      await openStory(tester);
+
+      await tester.tap(find.byIcon(Icons.volume_up_rounded));
+      await tester.pump();
+
+      expect(audio.played, ['assets/audio/where.mp3']);
+    });
+
+    testWidgets('with no voice yet, shows the text and a muted icon', (
+      tester,
+    ) async {
+      await openStory(tester, startStep: 1);
+
+      expect(find.text('Second?'), findsOneWidget);
+      expect(find.byIcon(Icons.volume_off_rounded), findsOneWidget);
+    });
+
+    testWidgets('a voice that cannot play turns into the muted icon', (
+      tester,
+    ) async {
+      audio.canPlay = false;
+      await openStory(tester);
+
+      await tester.tap(find.byIcon(Icons.volume_up_rounded));
+      await tester.pump();
+
+      expect(find.byIcon(Icons.volume_off_rounded), findsOneWidget);
+    });
+
+    testWidgets('the voice stops when the story closes', (tester) async {
+      await openStory(tester);
+
+      await tester.pumpWidget(const SizedBox());
+
+      expect(audio.disposes, 1);
+    });
+  });
+
+  testWidgets('buttons are big enough for a child (15.2)', (tester) async {
+    await openStory(tester);
+
+    final readAloud = tester.getSize(find.byType(ReadAloudButton));
+    expect(readAloud.width, greaterThanOrEqualTo(64));
+    expect(readAloud.height, greaterThanOrEqualTo(64));
+    final close = tester.getSize(
+      find.ancestor(
+        of: find.byIcon(Icons.close),
+        matching: find.byType(IconButton),
+      ),
+    );
+    expect(close.width, greaterThanOrEqualTo(64));
+    expect(close.height, greaterThanOrEqualTo(64));
   });
 }

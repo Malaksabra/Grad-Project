@@ -1,12 +1,15 @@
 import 'package:flutter/material.dart';
 import 'package:grad_project/core/stars/stars_manager.dart';
 
+import '../../../../core/audio/audio_service.dart';
 import '../../stories_colors.dart';
 import '../../stories_texts.dart';
+import '../../widgets/read_aloud_button.dart';
 import '../../widgets/story_navigation_button.dart';
 import '../../widgets/story_page_image.dart';
 import '../../widgets/story_sentence_card.dart';
 import '../logic/question_story_session.dart';
+import '../logic/story_progress_tracker.dart';
 import '../models/question_story_models.dart';
 import '../question_stories_colors.dart';
 import '../question_stories_texts.dart';
@@ -21,12 +24,25 @@ class QuestionStoryScreen extends StatefulWidget {
     super.key,
     required this.story,
     required this.myStoryTitle,
+    this.startStep = 0,
+    this.tracker,
+    this.audio,
   });
 
   final QuestionStory story;
 
   /// Title of the final "my story" page.
   final String myStoryTitle;
+
+  /// The page to start on, for a story left in the middle today.
+  final int startStep;
+
+  /// Saves the page reached and the answers. Leave empty to save on the
+  /// phone. Tests pass a fake here.
+  final StoryProgressTracker? tracker;
+
+  /// Plays the recorded voices. Leave empty to use the phone's player.
+  final AudioService? audio;
 
   @override
   State<QuestionStoryScreen> createState() => _QuestionStoryScreenState();
@@ -41,18 +57,40 @@ class _QuestionStoryScreenState extends State<QuestionStoryScreen> {
 
   late final QuestionStorySession _session = QuestionStorySession(
     story: widget.story,
+    startStep: widget.startStep,
   );
+  late final StoryProgressTracker _tracker =
+      widget.tracker ?? StoryProgressTracker();
+  late final AudioService _audio = widget.audio ?? AssetAudioService();
+
+  @override
+  void dispose() {
+    // No voice goes on after the story is closed (18.3).
+    _audio.dispose();
+    super.dispose();
+  }
 
   void _choose(int choiceIndex) {
-    setState(() => _session.choose(choiceIndex));
+    final hadWrongAnswer = _session.hasWrongAnswer;
+    final result = _session.choose(choiceIndex);
+    setState(() {});
+    if (result == AnswerResult.correct) {
+      _tracker.recordAnswer(
+        widget.story.id,
+        _session.stepIndex,
+        isFirstTry: !hadWrongAnswer,
+      );
+    }
   }
 
   void _goToNext() {
     if (_session.isLastStep) {
       _openMyStory();
-    } else {
-      setState(_session.next);
+      return;
     }
+    _audio.stop();
+    setState(_session.next);
+    _tracker.reachStep(widget.story.id, _session.stepIndex);
   }
 
   Future<void> _openMyStory() async {
@@ -60,17 +98,42 @@ class _QuestionStoryScreenState extends State<QuestionStoryScreen> {
       type: StarUnitType.story,
       unitId: widget.story.id,
     );
+    await _tracker.completeStory(widget.story.id);
     if (!mounted) return;
 
     Navigator.of(context).pushReplacement(
       MaterialPageRoute<void>(
         builder: (_) => MyStoryScreen(
           title: widget.myStoryTitle,
-          lines: _session.toldLines,
+          lines: _session.told,
+          onStartAgain: (context) => _startAgain(context, widget),
+          audio: widget.audio,
         ),
       ),
     );
   }
+
+  // Opens the same story again from its first page. It runs from the "my
+  // story" page, after this page is gone, so it gets what it needs from
+  // [screen] and not from this state.
+  static void _startAgain(BuildContext context, QuestionStoryScreen screen) {
+    Navigator.of(context).pushReplacement(
+      MaterialPageRoute<void>(
+        builder: (_) => QuestionStoryScreen(
+          story: screen.story,
+          myStoryTitle: screen.myStoryTitle,
+          tracker: screen.tracker,
+          audio: screen.audio,
+        ),
+      ),
+    );
+  }
+
+  Widget _readAloud(String? audioPath) => ReadAloudButton(
+    audioPath: audioPath,
+    audio: _audio,
+    color: StoriesColors.text,
+  );
 
   @override
   Widget build(BuildContext context) {
@@ -104,6 +167,7 @@ class _QuestionStoryScreenState extends State<QuestionStoryScreen> {
                 backgroundColor: StoriesColors.background,
                 edgeColor: StoriesColors.edge,
                 textColor: StoriesColors.text,
+                trailing: _readAloud(page.questionAudio),
               ),
               const SizedBox(height: _gap),
               StoryChoices(session: _session, onChoose: _choose),
@@ -129,13 +193,17 @@ class _QuestionStoryScreenState extends State<QuestionStoryScreen> {
   /// praise on practice questions. After a wrong answer: a gentle retry.
   Widget _buildFeedback() {
     if (_session.isAnswered) {
+      final line = _session.currentLine;
       return Padding(
         padding: const EdgeInsets.only(bottom: _gap),
         child: StorySentenceCard(
-          text: _session.currentLine ?? _praise(),
+          text: line ?? _praise(),
           backgroundColor: QuestionStoriesColors.correctBackground,
           edgeColor: QuestionStoriesColors.correctEdge,
           textColor: StoriesColors.text,
+          trailing: line == null
+              ? null
+              : _readAloud(_session.currentPage.storyLineAudio),
         ),
       );
     }

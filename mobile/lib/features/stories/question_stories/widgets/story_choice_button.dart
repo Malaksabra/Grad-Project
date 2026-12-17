@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../../stories_colors.dart';
+import '../../stories_texts.dart';
 import '../question_stories_colors.dart';
 
 /// How a choice looks, depending on what the child did.
@@ -30,6 +31,7 @@ class StoryChoiceButton extends StatelessWidget {
   static const double _imageAspectRatio = 1.2;
   static const double _fontSize = 20;
   static const double _unavailableOpacity = 0.45;
+  static const double _checkSize = 28;
 
   bool get _isCorrect => state == StoryChoiceState.correct;
   bool get _isUnavailable => state == StoryChoiceState.unavailable;
@@ -84,13 +86,32 @@ class StoryChoiceButton extends StatelessWidget {
                     ),
                   Padding(
                     padding: const EdgeInsets.all(_padding),
-                    child: Text(
-                      label,
-                      textAlign: TextAlign.center,
-                      style: Theme.of(context).textTheme.titleLarge?.copyWith(
-                        color: StoriesColors.text,
-                        fontSize: _fontSize,
-                      ),
+                    child: Row(
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      children: [
+                        // The color is not the only sign of a correct
+                        // answer: a check mark comes with it (15.3).
+                        if (_isCorrect) ...[
+                          const Icon(
+                            Icons.check_circle_rounded,
+                            color: QuestionStoriesColors.correctEdge,
+                            size: _checkSize,
+                            semanticLabel: StoriesTexts.correctAnswer,
+                          ),
+                          const SizedBox(width: _padding / 2),
+                        ],
+                        Flexible(
+                          child: Text(
+                            label,
+                            textAlign: TextAlign.center,
+                            style: Theme.of(context).textTheme.titleLarge
+                                ?.copyWith(
+                                  color: StoriesColors.text,
+                                  fontSize: _fontSize,
+                                ),
+                          ),
+                        ),
+                      ],
                     ),
                   ),
                 ],

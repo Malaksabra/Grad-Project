@@ -1,13 +1,7 @@
 import 'package:flutter/foundation.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
-enum StarUnitType {
-  routine,
-  selfReliance,
-  signSituation,
-  story,
-  game,
-}
+enum StarUnitType { routine, selfReliance, signSituation, story, game }
 
 class StarsManager extends ChangeNotifier {
   StarsManager._();

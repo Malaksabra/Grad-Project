@@ -2,6 +2,7 @@ import 'dart:convert';
 
 import 'package:flutter/services.dart';
 
+import '../../../../core/child/child_gender.dart';
 import '../models/question_story_models.dart';
 
 /// Where the stories come from.
@@ -9,7 +10,8 @@ import '../models/question_story_models.dart';
 /// The screens only know this interface, so the source can change later
 /// (a server, for example) without touching them.
 abstract class QuestionStoryRepository {
-  Future<QuestionStoryLibrary> load();
+  /// Loads the stories with the wording for [gender].
+  Future<QuestionStoryLibrary> load({ChildGender gender = ChildGender.boy});
 }
 
 /// Reads the stories from the JSON file that ships inside the app.
@@ -25,10 +27,13 @@ class AssetQuestionStoryRepository implements QuestionStoryRepository {
   final AssetBundle _bundle;
 
   @override
-  Future<QuestionStoryLibrary> load() async {
+  Future<QuestionStoryLibrary> load({
+    ChildGender gender = ChildGender.boy,
+  }) async {
     final rawJson = await _bundle.loadString(assetPath);
     return QuestionStoryLibrary.fromJson(
       jsonDecode(rawJson) as Map<String, dynamic>,
+      gender: gender,
     );
   }
 }
