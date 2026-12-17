@@ -289,7 +289,8 @@ class _SlowZoom extends StatefulWidget {
   final Widget child;
 
   static const Duration duration = Duration(seconds: 6);
-  static const double _closer = 0.12;
+  // Only a little closer, so the picture stays almost whole.
+  static const double _closer = 0.04;
 
   @override
   State<_SlowZoom> createState() => _SlowZoomState();

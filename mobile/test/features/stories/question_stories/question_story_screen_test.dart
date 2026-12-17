@@ -105,9 +105,10 @@ void main() {
       ),
       findsOneWidget,
     );
-    // Only the correct choice stays.
+    // All the choices stay; only the correct one has the check mark.
     expect(find.text('right one'), findsOneWidget);
-    expect(find.text('wrong one'), findsNothing);
+    expect(find.text('wrong one'), findsOneWidget);
+    expect(find.byIcon(Icons.check_circle_rounded), findsOneWidget);
   });
 
   testWidgets('answers get the same balloons and bubble as the games', (

@@ -52,6 +52,7 @@ class _QuestionStoryScreenState extends State<QuestionStoryScreen> {
   static const double _screenPadding = 20;
   static const double _gap = 20;
   static const double _imageRadius = 24;
+  static const double _frameWidth = 3;
   // The pictures are made at this shape, so the whole picture is visible.
   static const double _imageAspectRatio = 1024 / 559;
 
@@ -162,31 +163,48 @@ class _QuestionStoryScreenState extends State<QuestionStoryScreen> {
                     currentIndex: _session.stepIndex,
                   ),
                   const SizedBox(height: _gap),
-                  ClipRRect(
-                    borderRadius: BorderRadius.circular(_imageRadius),
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.stretch,
-                      children: [
-                        AspectRatio(
-                          aspectRatio: _imageAspectRatio,
-                          child: StoryPageImage(
-                            imagePath: page.imagePath,
-                            fallbackColor: StoriesColors.background,
-                          ),
+                  // A thin frame holds the picture and, after a correct
+                  // answer, its subtitle together as one story picture.
+                  DecoratedBox(
+                    decoration: BoxDecoration(
+                      borderRadius: BorderRadius.circular(_imageRadius),
+                      border: Border.all(
+                        color: StoriesColors.edge,
+                        width: _frameWidth,
+                      ),
+                    ),
+                    child: Padding(
+                      padding: const EdgeInsets.all(_frameWidth),
+                      child: ClipRRect(
+                        borderRadius: BorderRadius.circular(
+                          _imageRadius - _frameWidth,
                         ),
-                        // After a correct answer the story goes on: the told
-                        // sentence shows under the picture like a subtitle,
-                        // the same way the "my story" book shows it.
-                        if (_session.isAnswered && _session.currentLine != null)
-                          StorySubtitle(
-                            text: _session.currentLine!,
-                            trailing: ReadAloudButton(
-                              audioPath: page.storyLineAudio,
-                              audio: _audio,
-                              color: StorySubtitle.textColor,
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.stretch,
+                          children: [
+                            AspectRatio(
+                              aspectRatio: _imageAspectRatio,
+                              child: StoryPageImage(
+                                imagePath: page.imagePath,
+                                fallbackColor: StoriesColors.background,
+                              ),
                             ),
-                          ),
-                      ],
+                            // After a correct answer the story goes on: the
+                            // told sentence shows under the picture like a
+                            // subtitle, as the "my story" book shows it.
+                            if (_session.isAnswered &&
+                                _session.currentLine != null)
+                              StorySubtitle(
+                                text: _session.currentLine!,
+                                trailing: ReadAloudButton(
+                                  audioPath: page.storyLineAudio,
+                                  audio: _audio,
+                                  color: StorySubtitle.textColor,
+                                ),
+                              ),
+                          ],
+                        ),
+                      ),
                     ),
                   ),
                   const SizedBox(height: _gap),

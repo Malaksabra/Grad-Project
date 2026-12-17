@@ -53,20 +53,11 @@ class StoryChoices extends StatelessWidget {
   }
 
   Widget _buttonFor(int index, QuestionChoice choice) {
-    // Once answered, only the correct choice stays, with its check mark.
-    // Pictures keep their place, so nothing jumps on the screen.
-    final isLeaving = session.isAnswered && session.correctIndex != index;
-    return Visibility(
-      visible: !isLeaving,
-      maintainSize: _hasPictures,
-      maintainAnimation: _hasPictures,
-      maintainState: _hasPictures,
-      child: StoryChoiceButton(
-        label: choice.label,
-        imagePath: choice.imagePath,
-        state: _stateOf(index),
-        onPressed: () => onChoose(index),
-      ),
+    return StoryChoiceButton(
+      label: choice.label,
+      imagePath: choice.imagePath,
+      state: _stateOf(index),
+      onPressed: () => onChoose(index),
     );
   }
 
