@@ -109,4 +109,26 @@ void main() {
 
     expect(session.stepIndex, 2);
   });
+
+  group('going on from a saved page', () {
+    test('starts on the saved page with the earlier sentences told', () {
+      final session = QuestionStorySession(story: sampleStory, startStep: 1);
+
+      expect(session.stepIndex, 1);
+      expect(session.isAnswered, isFalse);
+      expect(session.toldLines, ['I saw my friend.']);
+    });
+
+    test('practice questions add no sentence', () {
+      final session = QuestionStorySession(story: sampleStory, startStep: 2);
+
+      expect(session.toldLines, ['I saw my friend.', 'Second line.']);
+    });
+
+    test('a page past the end opens the last page', () {
+      final session = QuestionStorySession(story: sampleStory, startStep: 9);
+
+      expect(session.isLastStep, isTrue);
+    });
+  });
 }

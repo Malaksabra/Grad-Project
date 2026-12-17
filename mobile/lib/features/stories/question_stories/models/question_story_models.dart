@@ -1,20 +1,31 @@
+import '../../../../core/child/child_gender.dart';
+
 /// One answer the child can pick under a story picture.
 class QuestionChoice {
   const QuestionChoice({
     required this.label,
     required this.isCorrect,
     this.imagePath,
+    this.labelAudio,
   });
 
-  factory QuestionChoice.fromJson(Map<String, dynamic> json) {
+  factory QuestionChoice.fromJson(
+    Map<String, dynamic> json, {
+    ChildGender gender = ChildGender.boy,
+  }) {
+    final label = StoryText.fromJson(json['label'], gender);
     return QuestionChoice(
-      label: json['label'] as String,
+      label: label.text,
+      labelAudio: label.audio,
       imagePath: json['image'] as String?,
       isCorrect: json['correct'] as bool,
     );
   }
 
   final String label;
+
+  /// The recorded voice of [label], or null until it is recorded.
+  final String? labelAudio;
 
   /// Null when the choice is shown as text only.
   final String? imagePath;
@@ -28,18 +39,32 @@ class QuestionPage {
     required this.imagePath,
     required this.question,
     required this.choices,
+    this.questionAudio,
     this.storyLine,
+    this.storyLineAudio,
   });
 
-  factory QuestionPage.fromJson(Map<String, dynamic> json) {
+  factory QuestionPage.fromJson(
+    Map<String, dynamic> json, {
+    ChildGender gender = ChildGender.boy,
+  }) {
+    final question = StoryText.fromJson(json['question'], gender);
+    final storyLine = json['storyLine'] == null
+        ? null
+        : StoryText.fromJson(json['storyLine'], gender);
     return QuestionPage(
       imagePath: json['image'] as String,
-      question: json['question'] as String,
+      question: question.text,
+      questionAudio: question.audio,
       choices: [
         for (final choice in json['choices'] as List<dynamic>)
-          QuestionChoice.fromJson(choice as Map<String, dynamic>),
+          QuestionChoice.fromJson(
+            choice as Map<String, dynamic>,
+            gender: gender,
+          ),
       ],
-      storyLine: json['storyLine'] as String?,
+      storyLine: storyLine?.text,
+      storyLineAudio: storyLine?.audio,
     );
   }
 
@@ -47,11 +72,17 @@ class QuestionPage {
 
   final String question;
 
+  /// The recorded voice of [question], or null until it is recorded.
+  final String? questionAudio;
+
   final List<QuestionChoice> choices;
 
   /// The sentence the child "tells" after a correct answer. Practice
   /// questions have none, because they are not part of the story.
   final String? storyLine;
+
+  /// The recorded voice of [storyLine], or null until it is recorded.
+  final String? storyLineAudio;
 }
 
 /// Whether a story is finished, or only holds a place for a later one.
@@ -73,37 +104,49 @@ class QuestionStory {
     required this.title,
     required this.status,
     required this.pages,
+    this.cardImage,
     this.practicePages = const [],
   });
 
-  factory QuestionStory.fromJson(Map<String, dynamic> json) {
+  factory QuestionStory.fromJson(
+    Map<String, dynamic> json, {
+    ChildGender gender = ChildGender.boy,
+  }) {
+    final status = QuestionStoryStatus.fromJson(json['status'] as String);
+    final pages = _pagesFrom(json['pages'], gender);
     return QuestionStory(
       id: json['id'] as String,
       title: json['title'] as String,
-      status: QuestionStoryStatus.fromJson(json['status'] as String),
-      pages: _pagesFrom(json['pages']),
-      practicePages: _pagesFrom(json['practice']),
+      cardImage: json['cardImage'] as String?,
+      // A story with no pages cannot be played, so it is "coming soon".
+      status: pages.isEmpty ? QuestionStoryStatus.placeholder : status,
+      pages: pages,
+      practicePages: _pagesFrom(json['practice'], gender),
     );
   }
 
   final String id;
   final String title;
+
+  /// The picture on the story's card in the list.
+  final String? cardImage;
+
   final QuestionStoryStatus status;
   final List<QuestionPage> pages;
   final List<QuestionPage> practicePages;
 
   bool get isReady => status == QuestionStoryStatus.ready;
 
-  static List<QuestionPage> _pagesFrom(Object? json) {
+  static List<QuestionPage> _pagesFrom(Object? json, ChildGender gender) {
     if (json == null) return const [];
     return [
       for (final page in json as List<dynamic>)
-        QuestionPage.fromJson(page as Map<String, dynamic>),
+        QuestionPage.fromJson(page as Map<String, dynamic>, gender: gender),
     ];
   }
 }
 
-/// Everything in `stories.json`.
+/// Everything in `question_stories.json`.
 class QuestionStoryLibrary {
   const QuestionStoryLibrary({
     required this.myStoryTitle,
@@ -111,14 +154,18 @@ class QuestionStoryLibrary {
     required this.stories,
   });
 
-  factory QuestionStoryLibrary.fromJson(Map<String, dynamic> json) {
+  /// Reads the stories with the wording for [gender].
+  factory QuestionStoryLibrary.fromJson(
+    Map<String, dynamic> json, {
+    ChildGender gender = ChildGender.boy,
+  }) {
     final myStory = json['myStory'] as Map<String, dynamic>;
     return QuestionStoryLibrary(
-      myStoryTitle: myStory['title'] as String,
-      myStoryButton: myStory['button'] as String,
+      myStoryTitle: StoryText.fromJson(myStory['title'], gender).text,
+      myStoryButton: StoryText.fromJson(myStory['button'], gender).text,
       stories: [
         for (final story in json['stories'] as List<dynamic>)
-          QuestionStory.fromJson(story as Map<String, dynamic>),
+          QuestionStory.fromJson(story as Map<String, dynamic>, gender: gender),
       ],
     );
   }
@@ -127,7 +174,13 @@ class QuestionStoryLibrary {
 
   final String myStoryButton;
 
+  /// Every story, in the order of the cards: the ready ones and the ones
+  /// that are coming soon.
   final List<QuestionStory> stories;
+
+  /// The stories the child can play.
+  Iterable<QuestionStory> get readyStories =>
+      stories.where((story) => story.isReady);
 
   /// Looks a story up by its id, or returns null if there is none.
   QuestionStory? storyById(String id) {
@@ -136,4 +189,33 @@ class QuestionStoryLibrary {
     }
     return null;
   }
+}
+
+/// A text of the stories file, with its recorded voice, for one gender.
+///
+/// In the file a text is one of:
+/// - a plain string, the same for a boy and a girl, with no voice yet;
+/// - `{"text": "...", "audio": "..."}`, the same for both, with a voice;
+/// - `{"boy": "...", "girl": "...", "audioBoy": "...", "audioGirl": "..."}`
+///   when the wording or the voice differs. Any missing part falls back to
+///   `text` and `audio`.
+///
+/// Audio paths start with `assets/`, like the pictures. Their folder must be
+/// listed under `assets:` in pubspec.yaml.
+class StoryText {
+  const StoryText(this.text, [this.audio]);
+
+  factory StoryText.fromJson(Object? json, ChildGender gender) {
+    if (json is String) return StoryText(json);
+    final map = json as Map<String, dynamic>;
+    final isBoy = gender == ChildGender.boy;
+    final text = (isBoy ? map['boy'] : map['girl']) ?? map['text'];
+    final audio = (isBoy ? map['audioBoy'] : map['audioGirl']) ?? map['audio'];
+    return StoryText(text as String, audio as String?);
+  }
+
+  final String text;
+
+  /// The recorded voice, or null until it is recorded.
+  final String? audio;
 }
