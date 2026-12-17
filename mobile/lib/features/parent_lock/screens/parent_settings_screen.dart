@@ -10,9 +10,10 @@ import '../require_parent_unlock.dart';
 import '../widgets/account_offer_view.dart';
 import '../widgets/confirm_dialog.dart';
 import '../widgets/lock_header.dart';
+import 'change_pin_screen.dart';
 
-/// The lock part of the parents' settings: how to unlock, the optional
-/// account, and deleting all data.
+/// The lock part of the parents' settings: how to unlock, changing the PIN,
+/// the optional account and its backup, and deleting all data.
 ///
 /// It belongs inside the parents' area, so open it only after
 /// requireParentUnlock returned true.
@@ -53,6 +54,7 @@ class _ParentSettingsScreenState extends State<ParentSettingsScreen> {
               hasBiometrics: snapshot.data ?? false,
             ),
           ),
+          const _ChangePinTile(),
           const Divider(),
           const _SectionTitle(ParentLockTexts.accountSection),
           _AccountTile(controller: controller),
@@ -101,6 +103,15 @@ class _UnlockMethodTile extends StatelessWidget {
 
   Future<void> _onChanged(BuildContext context, bool useBiometrics) async {
     if (useBiometrics) {
+      // Any fingerprint or face on the phone opens the parents' area, the
+      // child's too, so the parents decide knowing that.
+      final isConfirmed = await showConfirmDialog(
+        context,
+        title: ParentLockTexts.biometricsWarningTitle,
+        body: ParentLockTexts.biometricsWarning,
+        confirm: ParentLockTexts.turnOn,
+      );
+      if (!isConfirmed) return;
       await controller.setUnlockMethod(UnlockMethod.biometricsThenPin);
       return;
     }
@@ -136,6 +147,43 @@ class _UnlockMethodTile extends StatelessWidget {
       ),
       value: isOn,
       onChanged: (value) => _onChanged(context, value),
+    );
+  }
+}
+
+class _ChangePinTile extends StatelessWidget {
+  const _ChangePinTile();
+
+  Future<void> _change(BuildContext context) async {
+    final controller = ParentLockScope.servicesOf(context).controller;
+    final messenger = ScaffoldMessenger.of(context);
+    final navigator = Navigator.of(context);
+    // Asked again even though the parents' area is open, so a child who
+    // finds it open cannot change the PIN.
+    final isAllowed = await controller.allowPinChange(
+      confirmIdentity: () => requireParentUnlock(
+        context,
+        title: ParentLockTexts.changePinConfirmTitle,
+        biometricReason: ParentLockTexts.changePinReason,
+      ),
+    );
+    if (!isAllowed) return;
+    final isChanged = await navigator.push<bool>(
+      MaterialPageRoute(builder: (_) => const ChangePinScreen()),
+    );
+    if (isChanged ?? false) {
+      messenger.showSnackBar(
+        const SnackBar(content: Text(ParentLockTexts.pinChanged)),
+      );
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return ListTile(
+      leading: const Icon(Icons.password_rounded),
+      title: const Text(ParentLockTexts.changePin),
+      onTap: () => _change(context),
     );
   }
 }
@@ -189,8 +237,9 @@ class _AccountTile extends StatelessWidget {
     if (account == null) {
       return _TileWithButton(
         tile: const ListTile(
-          leading: Icon(Icons.account_circle_outlined),
+          leading: Icon(Icons.cloud_off_rounded),
           title: Text(ParentLockTexts.noAccount),
+          subtitle: Text(ParentLockTexts.backupOff),
         ),
         button: FilledButton.tonal(
           onPressed: () => _link(context),
