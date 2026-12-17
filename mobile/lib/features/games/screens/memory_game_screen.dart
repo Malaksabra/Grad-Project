@@ -10,10 +10,12 @@ import '../games_texts.dart';
 import '../logic/board_layout.dart';
 import '../logic/memory_game.dart';
 import '../models/game_level.dart';
+import '../widgets/clock_pauses_in_background.dart';
 import '../widgets/end_panel.dart';
 import '../widgets/filled_grid.dart';
 import '../widgets/game_icon.dart';
 import '../widgets/game_play_layout.dart';
+import '../widgets/move_feedback.dart';
 import '../widgets/games_image.dart';
 import '../widgets/thick_box.dart';
 import '../widgets/time_label.dart';
@@ -56,7 +58,8 @@ class MemoryGameScreen extends StatefulWidget {
   State<MemoryGameScreen> createState() => _MemoryGameScreenState();
 }
 
-class _MemoryGameScreenState extends State<MemoryGameScreen> {
+class _MemoryGameScreenState extends State<MemoryGameScreen>
+    with ClockPausesInBackground<MemoryGameScreen> {
   static const Duration _mismatchPause = Duration(seconds: 1);
   static const double _gap = 10;
 
@@ -64,8 +67,15 @@ class _MemoryGameScreenState extends State<MemoryGameScreen> {
   late final MemoryGame _game;
 
   Timer? _clock;
+
+  @override
+  Timer? get clock => _clock;
+
+  @override
+  void startClock() => _startClock();
+
   Timer? _mismatchTimer;
-  String _message = GamesTexts.messageStart;
+  final MoveFeedback _feedback = MoveFeedback();
   bool _hasReportedEnd = false;
 
   @override
@@ -79,14 +89,13 @@ class _MemoryGameScreenState extends State<MemoryGameScreen> {
       random: widget.random,
     );
     final saved = widget.savedProgress;
-    if (saved != null && _game.restore(saved)) {
-      _message = GamesTexts.messageResume;
-    }
+    if (saved != null) _game.restore(saved);
   }
 
   @override
   void dispose() {
     _clock?.cancel();
+    _feedback.dispose();
     _mismatchTimer?.cancel();
     super.dispose();
   }
@@ -117,14 +126,10 @@ class _MemoryGameScreenState extends State<MemoryGameScreen> {
     // The clock starts with the first card of the round.
     if (_clock == null) _startClock();
 
-    setState(() {
-      _message = switch (outcome) {
-        FlipOutcome.firstCard => GamesTexts.messageFlipSecond,
-        FlipOutcome.match => GamesTexts.messageMatch,
-        FlipOutcome.mismatch => GamesTexts.messageNoMatch,
-        FlipOutcome.ignored => _message,
-      };
-    });
+    setState(() {});
+    // A pair found: balloons. Two different cards: "try again".
+    if (outcome == FlipOutcome.match) _feedback.good();
+    if (outcome == FlipOutcome.mismatch) _feedback.tryAgain();
 
     if (_game.status == MemoryStatus.won) {
       _clock?.cancel();
@@ -148,7 +153,7 @@ class _MemoryGameScreenState extends State<MemoryGameScreen> {
     _hasReportedEnd = false;
     setState(() {
       _game.restart();
-      _message = GamesTexts.messageStart;
+      _feedback.clear();
     });
     _reportProgress();
   }
@@ -165,7 +170,7 @@ class _MemoryGameScreenState extends State<MemoryGameScreen> {
         iconSize: 26,
       ),
       timeFraction: _game.remainingFraction,
-      message: _message,
+      feedback: _feedback,
       board: _buildBoard(),
       result: _game.status == MemoryStatus.playing
           ? null

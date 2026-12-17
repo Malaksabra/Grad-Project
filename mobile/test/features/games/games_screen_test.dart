@@ -107,10 +107,15 @@ void main() {
       expect(storage.saved!.levelOf(GameKind.memory), 2);
     });
 
-    testWidgets('adds 5 minutes for today', (tester) async {
+    testWidgets('adds the minutes the parent types, for today', (tester) async {
       final storage = await pumpPlan(tester);
 
-      await tester.tap(find.text(GamesTexts.addFiveMinutes));
+      final field = find.byKey(const ValueKey('add_minutes_field'));
+      // In the middle of the page, away from the top bar.
+      await Scrollable.ensureVisible(tester.element(field), alignment: 0.5);
+      await tester.pumpAndSettle();
+      await tester.enterText(field, '5');
+      await tester.tap(find.text(GamesTexts.addMinutes));
       await tester.pumpAndSettle();
 
       expect(storage.saved!.bonusSeconds, 300);
@@ -118,6 +123,28 @@ void main() {
         find.text(GamesTexts.todayTimeSummary('20:00', '20:00')),
         findsOneWidget,
       );
+    });
+
+    testWidgets('refuses more than 15 minutes in a day', (tester) async {
+      final storage = await pumpPlan(tester);
+
+      final field = find.byKey(const ValueKey('add_minutes_field'));
+      // In the middle of the page, away from the top bar.
+      await Scrollable.ensureVisible(tester.element(field), alignment: 0.5);
+      await tester.pumpAndSettle();
+      await tester.enterText(field, '16');
+      await tester.tap(find.text(GamesTexts.addMinutes));
+      await tester.pumpAndSettle();
+
+      expect(find.text(GamesTexts.addMinutesError(15)), findsOneWidget);
+      expect(storage.saved!.bonusSeconds, 0);
+
+      await tester.enterText(field, '15');
+      await tester.tap(find.text(GamesTexts.addMinutes));
+      await tester.pumpAndSettle();
+
+      expect(storage.saved!.bonusSeconds, 15 * 60);
+      expect(find.text(GamesTexts.addMinutesNote(0)), findsOneWidget);
     });
 
     testWidgets('opens and closes an extra game', (tester) async {

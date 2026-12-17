@@ -5,6 +5,7 @@ import '../games_styles.dart';
 import 'games_page.dart';
 import 'games_panel.dart';
 import 'guide_row.dart';
+import 'move_feedback.dart';
 import 'time_bar.dart';
 
 /// The page every game uses while it is played: the top bar, the teddy guide,
@@ -17,7 +18,7 @@ class GamePlayLayout extends StatelessWidget {
     required this.guide,
     required this.heading,
     required this.board,
-    required this.message,
+    this.feedback,
     this.trailing,
     this.timeFraction,
     this.result,
@@ -36,8 +37,9 @@ class GamePlayLayout extends StatelessWidget {
   /// The game itself. It gets all the free space of the panel.
   final Widget board;
 
-  /// The short line under the board. Hidden when the [result] is shown.
-  final String message;
+  /// The reactions to the child's moves (balloons, "try again"), played
+  /// over the board. None if null.
+  final MoveFeedback? feedback;
 
   /// At the end of the heading row: the time, or the round number.
   final Widget? trailing;
@@ -48,9 +50,9 @@ class GamePlayLayout extends StatelessWidget {
   /// The end panel, shown when the round is over.
   final Widget? result;
 
-  /// If true the [result] covers the board. If false it takes the place of
-  /// the [message] under the board, so the board stays fully visible (for
-  /// example to show the finished puzzle).
+  /// If true the [result] covers the board. If false it shows under the
+  /// board, so the board stays fully visible (for example to show the
+  /// finished puzzle).
   final bool resultCoversBoard;
 
   @override
@@ -92,6 +94,8 @@ class GamePlayLayout extends StatelessWidget {
                         fit: StackFit.expand,
                         children: [
                           board,
+                          if (feedback != null)
+                            MoveFeedbackOverlay(feedback: feedback!),
                           if (end != null && resultCoversBoard)
                             ColoredBox(
                               color: GamesColors.overlay,
@@ -102,17 +106,10 @@ class GamePlayLayout extends StatelessWidget {
                         ],
                       ),
                     ),
-                    const SizedBox(height: 12),
-                    if (end != null && !resultCoversBoard)
-                      end
-                    else
-                      ConstrainedBox(
-                        constraints: const BoxConstraints(minHeight: 27),
-                        child: Text(
-                          end == null ? message : '',
-                          style: GamesStyles.body(color: GamesColors.inkSoft),
-                        ),
-                      ),
+                    if (end != null && !resultCoversBoard) ...[
+                      const SizedBox(height: 12),
+                      end,
+                    ],
                   ],
                 ),
               ),

@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 
 import '../games_colors.dart';
 import '../games_styles.dart';
@@ -78,28 +79,19 @@ class ParentPlanPanel extends StatelessWidget {
 
               // Today's play time.
               const _Label(GamesTexts.todayTimeLabel),
-              Row(
-                children: [
-                  Expanded(
-                    child: Text(
-                      GamesTexts.todayTimeSummary(
-                        formatTime(settings.remainingSeconds),
-                        formatTime(settings.dailyLimitSeconds),
-                      ),
-                      style: GamesStyles.body(
-                        size: 16,
-                        weight: FontWeight.w500,
-                        color: GamesColors.ink,
-                      ),
-                    ),
-                  ),
-                  GameButton(
-                    GamesTexts.addFiveMinutes,
-                    primary: true,
-                    onTap: () => settings.addTodayMinutes(5),
-                  ),
-                ],
+              Text(
+                GamesTexts.todayTimeSummary(
+                  formatTime(settings.remainingSeconds),
+                  formatTime(settings.dailyLimitSeconds),
+                ),
+                style: GamesStyles.body(
+                  size: 16,
+                  weight: FontWeight.w500,
+                  color: GamesColors.ink,
+                ),
               ),
+              const SizedBox(height: 8),
+              _AddMinutes(settings: settings),
               const _Note(GamesTexts.addTimeNote),
               const _Divider(),
 
@@ -125,6 +117,118 @@ class ParentPlanPanel extends StatelessWidget {
           ),
         );
       },
+    );
+  }
+}
+
+/// A box where the parent types how many minutes to add for today, up to
+/// [GamesSettings.addableMinutes], and a "زوّد" button.
+class _AddMinutes extends StatefulWidget {
+  const _AddMinutes({required this.settings});
+
+  final GamesSettings settings;
+
+  @override
+  State<_AddMinutes> createState() => _AddMinutesState();
+}
+
+class _AddMinutesState extends State<_AddMinutes> {
+  final TextEditingController _text = TextEditingController();
+  String? _error;
+
+  @override
+  void dispose() {
+    _text.dispose();
+    super.dispose();
+  }
+
+  void _add() {
+    final left = widget.settings.addableMinutes;
+    final minutes = int.tryParse(_text.text.trim());
+    if (minutes == null || minutes < 1 || minutes > left) {
+      setState(() => _error = GamesTexts.addMinutesError(left));
+      return;
+    }
+    widget.settings.addTodayMinutes(minutes);
+    _text.clear();
+    FocusScope.of(context).unfocus();
+    setState(() => _error = null);
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final left = widget.settings.addableMinutes;
+    final canAdd = left > 0;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Row(
+          children: [
+            Expanded(
+              child: TextField(
+                key: const ValueKey('add_minutes_field'),
+                controller: _text,
+                enabled: canAdd,
+                keyboardType: TextInputType.number,
+                inputFormatters: [
+                  FilteringTextInputFormatter.digitsOnly,
+                  LengthLimitingTextInputFormatter(2),
+                ],
+                textAlign: TextAlign.center,
+                style: GamesStyles.display(size: 20, color: GamesColors.text),
+                onSubmitted: (_) => _add(),
+                decoration: InputDecoration(
+                  hintText: GamesTexts.addMinutesHint,
+                  hintStyle: GamesStyles.body(
+                    size: 15,
+                    color: GamesColors.inkSoft,
+                  ),
+                  isDense: true,
+                  filled: true,
+                  fillColor: Colors.white,
+                  contentPadding: const EdgeInsets.symmetric(
+                    horizontal: 14,
+                    vertical: 14,
+                  ),
+                  border: OutlineInputBorder(
+                    borderRadius: BorderRadius.circular(999),
+                    borderSide: const BorderSide(
+                      color: GamesColors.edge,
+                      width: 2,
+                    ),
+                  ),
+                  enabledBorder: OutlineInputBorder(
+                    borderRadius: BorderRadius.circular(999),
+                    borderSide: const BorderSide(
+                      color: GamesColors.edge,
+                      width: 2,
+                    ),
+                  ),
+                ),
+              ),
+            ),
+            const SizedBox(width: 10),
+            GameButton(
+              GamesTexts.addMinutes,
+              primary: true,
+              onTap: canAdd ? _add : null,
+            ),
+          ],
+        ),
+        if (_error != null)
+          Padding(
+            padding: const EdgeInsets.only(top: 6),
+            child: Text(
+              _error!,
+              style: GamesStyles.body(
+                size: 13.6,
+                weight: FontWeight.w600,
+                color: const Color(0xFFC0392B),
+              ),
+            ),
+          ),
+        _Note(GamesTexts.addMinutesNote(left)),
+      ],
     );
   }
 }

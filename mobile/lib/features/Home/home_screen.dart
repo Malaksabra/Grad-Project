@@ -7,13 +7,27 @@ import 'widgets/section_card.dart';
 import 'widgets/welcome_card.dart';
 import '../child_follow_up/follow_up_texts.dart';
 import '../child_follow_up/widgets/follow_up_home_card.dart';
+import '../games/logic/games_settings.dart';
+import '../games/widgets/games_home_card.dart';
 import '../parent_lock/parent_lock.dart';
 import '../parent_lock/parent_lock_texts.dart';
 
 class HomeScreen extends StatefulWidget {
-  const HomeScreen({super.key, this.onSectionTap});
+  const HomeScreen({
+    super.key,
+    this.onSectionTap,
+    this.gamesSettings,
+    this.onGamesTap,
+  });
 
   final ValueChanged<HomeSection>? onSectionTap;
+
+  /// The child's games plan, shown in the "ألعاب الأسبوع" card. No card
+  /// without it.
+  final GamesSettings? gamesSettings;
+
+  /// Opens the games section.
+  final VoidCallback? onGamesTap;
 
   @override
   State<HomeScreen> createState() => _HomeScreenState();
@@ -243,6 +257,13 @@ class _HomeScreenState extends State<HomeScreen> {
               iconAsset: HomeAssets.socialSituations,
               colors: HomeStyle.socialSituations,
             ),
+            if (widget.gamesSettings != null) ...[
+              GamesHomeCard(
+                settings: widget.gamesSettings!,
+                onTap: widget.onGamesTap,
+              ),
+              const SizedBox(height: HomeStyle.cardSpacing),
+            ],
             const SizedBox(height: HomeStyle.cardSpacing),
             Text(
               FollowUpTexts.homeHeading,

@@ -114,6 +114,27 @@ void main() {
       expect(again.dailyLimitSeconds, 25 * 60);
     });
 
+    test('the parent can add up to 15 minutes a day in all', () async {
+      final settings = await loaded();
+      expect(settings.addableMinutes, 15);
+
+      await settings.addTodayMinutes(10);
+      expect(settings.dailyLimitSeconds, 25 * 60);
+      expect(settings.addableMinutes, 5);
+
+      expect(() => settings.addTodayMinutes(6), throwsArgumentError);
+      await settings.addTodayMinutes(5);
+      expect(settings.dailyLimitSeconds, 30 * 60);
+      expect(settings.addableMinutes, 0);
+      expect(() => settings.addTodayMinutes(1), throwsArgumentError);
+
+      // The next day the parent can add 15 minutes again.
+      now = now.add(const Duration(days: 1));
+      final reopened = await loaded();
+      expect(reopened.addableMinutes, 15);
+      expect(reopened.dailyLimitSeconds, 15 * 60);
+    });
+
     test('adding less than a minute is refused', () async {
       final settings = await loaded();
       expect(() => settings.addTodayMinutes(0), throwsArgumentError);

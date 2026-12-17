@@ -62,7 +62,6 @@ void main() {
     _useTallScreen(tester);
     await tester.pumpWidget(_screen());
 
-    expect(find.text(GamesTexts.messageStart), findsOneWidget);
     expect(find.text('2:00'), findsOneWidget);
     expect(
       find.byKey(const ValueKey('card_back')),
@@ -84,16 +83,16 @@ void main() {
     await tester.pumpWidget(_screen());
 
     await _tapCard(tester, 0);
-    expect(find.text(GamesTexts.messageFlipSecond), findsOneWidget);
+    // One card alone gets no reaction yet.
+    expect(find.byKey(const ValueKey('feedback_balloons')), findsNothing);
+    expect(find.text(GamesTexts.feedbackTryAgain), findsNothing);
 
     await tester.pump(const Duration(seconds: 5));
 
     expect(find.text('1:55'), findsOneWidget);
   });
 
-  testWidgets('a matching pair stays open and shows the match message', (
-    tester,
-  ) async {
+  testWidgets('a matching pair stays open and balloons fly', (tester) async {
     _useTallScreen(tester);
     await tester.pumpWidget(_screen());
     final pair = _pair(_expectedCards());
@@ -101,7 +100,8 @@ void main() {
     await _tapCard(tester, pair[0]);
     await _tapCard(tester, pair[1]);
 
-    expect(find.text(GamesTexts.messageMatch), findsOneWidget);
+    await tester.pump(const Duration(milliseconds: 300));
+    expect(find.byKey(const ValueKey('feedback_balloons')), findsOneWidget);
     // Two cards are open, so four are still closed.
     expect(find.byKey(const ValueKey('card_back')), findsNWidgets(4));
 
@@ -117,11 +117,16 @@ void main() {
     await _tapCard(tester, wrong[0]);
     await _tapCard(tester, wrong[1]);
 
-    expect(find.text(GamesTexts.messageNoMatch), findsOneWidget);
+    await tester.pump(const Duration(milliseconds: 300));
+    expect(find.text(GamesTexts.feedbackTryAgain), findsOneWidget);
     expect(find.byKey(const ValueKey('card_back')), findsNWidgets(4));
 
-    await tester.pump(const Duration(seconds: 1));
+    await tester.pump(const Duration(milliseconds: 700));
     expect(find.byKey(const ValueKey('card_back')), findsNWidgets(6));
+
+    // The "try again" bubble goes away by itself.
+    await tester.pump(const Duration(seconds: 1));
+    expect(find.text(GamesTexts.feedbackTryAgain), findsNothing);
   });
 
   testWidgets('cards are locked while a wrong pair is open', (tester) async {
@@ -167,7 +172,6 @@ void main() {
     await tester.pump();
 
     expect(find.text(GamesTexts.won), findsNothing);
-    expect(find.text(GamesTexts.messageStart), findsOneWidget);
     expect(find.text('2:00'), findsOneWidget);
   });
 

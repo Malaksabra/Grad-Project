@@ -8,9 +8,11 @@ import '../games_styles.dart';
 import '../games_texts.dart';
 import '../logic/color_code_game.dart';
 import '../models/color_code_level.dart';
+import '../widgets/clock_pauses_in_background.dart';
 import '../widgets/end_panel.dart';
 import '../widgets/game_button.dart';
 import '../widgets/game_play_layout.dart';
+import '../widgets/move_feedback.dart';
 import '../widgets/time_label.dart';
 
 /// The "guess the color code" page. The rules live in [ColorCodeGame]. This
@@ -47,13 +49,21 @@ class ColorCodeGameScreen extends StatefulWidget {
   State<ColorCodeGameScreen> createState() => _ColorCodeGameScreenState();
 }
 
-class _ColorCodeGameScreenState extends State<ColorCodeGameScreen> {
+class _ColorCodeGameScreenState extends State<ColorCodeGameScreen>
+    with ClockPausesInBackground<ColorCodeGameScreen> {
   late final ColorCodeLevel _level;
   late final ColorCodeGame _game;
 
   Timer? _clock;
+
+  @override
+  Timer? get clock => _clock;
+
+  @override
+  void startClock() => _startClock();
+
   final ScrollController _rowsScroll = ScrollController();
-  String _message = GamesTexts.codeMessageStart;
+  final MoveFeedback _feedback = MoveFeedback();
   bool _hasReportedEnd = false;
 
   @override
@@ -69,14 +79,13 @@ class _ColorCodeGameScreenState extends State<ColorCodeGameScreen> {
       random: widget.random,
     );
     final saved = widget.savedProgress;
-    if (saved != null && _game.restore(saved)) {
-      _message = GamesTexts.messageResume;
-    }
+    if (saved != null) _game.restore(saved);
   }
 
   @override
   void dispose() {
     _clock?.cancel();
+    _feedback.dispose();
     _rowsScroll.dispose();
     super.dispose();
   }
@@ -101,7 +110,7 @@ class _ColorCodeGameScreenState extends State<ColorCodeGameScreen> {
 
   void _reportProgress() => widget.onProgress?.call(_game.snapshot());
 
-  void _act(CodeAction Function() action, {String? changedMessage}) {
+  void _act(CodeAction Function() action) {
     final outcome = action();
     if (outcome == CodeAction.ignored) return;
     _reportProgress();
@@ -109,19 +118,17 @@ class _ColorCodeGameScreenState extends State<ColorCodeGameScreen> {
     // The clock starts with the first color of the round.
     if (_clock == null) _startClock();
 
-    setState(() {
-      _message = switch (outcome) {
-        CodeAction.changed =>
-          changedMessage ??
-              (_game.isRowFull
-                  ? GamesTexts.codeMessageRowFull
-                  : GamesTexts.codeMessageKeepGoing),
-        CodeAction.checked => GamesTexts.codeMessageChecked(
-          _game.guesses.last.rightCount,
-        ),
-        _ => _message,
-      };
-    });
+    setState(() {});
+    // After "جرّب": balloons if a color is in its place, "try again" if none.
+    if (outcome == CodeAction.solved) {
+      _feedback.good();
+    } else if (outcome == CodeAction.checked) {
+      if (_game.guesses.last.rightCount > 0) {
+        _feedback.good();
+      } else {
+        _feedback.tryAgain();
+      }
+    }
 
     if (_game.status != ColorCodeStatus.playing) {
       _clock?.cancel();
@@ -135,7 +142,7 @@ class _ColorCodeGameScreenState extends State<ColorCodeGameScreen> {
     _hasReportedEnd = false;
     setState(() {
       _game.restart();
-      _message = GamesTexts.codeMessageStart;
+      _feedback.clear();
     });
     _reportProgress();
   }
@@ -154,7 +161,7 @@ class _ColorCodeGameScreenState extends State<ColorCodeGameScreen> {
         iconSize: 26,
       ),
       timeFraction: _game.remainingFraction,
-      message: _message,
+      feedback: _feedback,
       board: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
@@ -245,10 +252,7 @@ class _ColorCodeGameScreenState extends State<ColorCodeGameScreen> {
                           length: _game.codeLength,
                           isCurrent: i == current && playing,
                           onRemove: i == current && playing
-                              ? (place) => _act(
-                                  () => _game.removeAt(place),
-                                  changedMessage: GamesTexts.codeMessageRemoved,
-                                )
+                              ? (place) => _act(() => _game.removeAt(place))
                               : null,
                         ),
                 ),
