@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:grad_project/core/stars/stars_manager.dart';
 
 import '../../../../core/audio/audio_service.dart';
+import '../../../../core/feedback/reaction_overlay.dart';
 import '../../stories_colors.dart';
 import '../../stories_texts.dart';
 import '../../widgets/read_aloud_button.dart';
@@ -62,9 +63,11 @@ class _QuestionStoryScreenState extends State<QuestionStoryScreen> {
   late final StoryProgressTracker _tracker =
       widget.tracker ?? StoryProgressTracker();
   late final AudioService _audio = widget.audio ?? AssetAudioService();
+  final ReactionFeedback _reaction = ReactionFeedback();
 
   @override
   void dispose() {
+    _reaction.dispose();
     // No voice goes on after the story is closed (18.3).
     _audio.dispose();
     super.dispose();
@@ -74,6 +77,12 @@ class _QuestionStoryScreenState extends State<QuestionStoryScreen> {
     final hadWrongAnswer = _session.hasWrongAnswer;
     final result = _session.choose(choiceIndex);
     setState(() {});
+    // The same balloons and "try again" bubble as everywhere in the app.
+    if (result == AnswerResult.correct) {
+      _reaction.good();
+    } else if (result == AnswerResult.wrong) {
+      _reaction.tryAgain();
+    }
     if (result == AnswerResult.correct) {
       _tracker.recordAnswer(
         widget.story.id,
@@ -89,6 +98,7 @@ class _QuestionStoryScreenState extends State<QuestionStoryScreen> {
       return;
     }
     _audio.stop();
+    _reaction.clear();
     setState(_session.next);
     _tracker.reachStep(widget.story.id, _session.stepIndex);
   }
@@ -140,51 +150,56 @@ class _QuestionStoryScreenState extends State<QuestionStoryScreen> {
     final page = _session.currentPage;
 
     return Scaffold(
-      body: SafeArea(
-        child: SingleChildScrollView(
-          padding: const EdgeInsets.all(_screenPadding),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              QuestionStoryTopBar(
-                pageCount: _session.stepCount,
-                currentIndex: _session.stepIndex,
-              ),
-              const SizedBox(height: _gap),
-              ClipRRect(
-                borderRadius: BorderRadius.circular(_imageRadius),
-                child: AspectRatio(
-                  aspectRatio: _imageAspectRatio,
-                  child: StoryPageImage(
-                    imagePath: page.imagePath,
-                    fallbackColor: StoriesColors.background,
+      body: Stack(
+        children: [
+          SafeArea(
+            child: SingleChildScrollView(
+              padding: const EdgeInsets.all(_screenPadding),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  QuestionStoryTopBar(
+                    pageCount: _session.stepCount,
+                    currentIndex: _session.stepIndex,
                   ),
-                ),
+                  const SizedBox(height: _gap),
+                  ClipRRect(
+                    borderRadius: BorderRadius.circular(_imageRadius),
+                    child: AspectRatio(
+                      aspectRatio: _imageAspectRatio,
+                      child: StoryPageImage(
+                        imagePath: page.imagePath,
+                        fallbackColor: StoriesColors.background,
+                      ),
+                    ),
+                  ),
+                  const SizedBox(height: _gap),
+                  StorySentenceCard(
+                    text: page.question,
+                    backgroundColor: StoriesColors.background,
+                    edgeColor: StoriesColors.edge,
+                    textColor: StoriesColors.text,
+                    trailing: _readAloud(page.questionAudio),
+                  ),
+                  const SizedBox(height: _gap),
+                  StoryChoices(session: _session, onChoose: _choose),
+                  const SizedBox(height: _gap),
+                  _buildFeedback(),
+                  StoryNavigationButton(
+                    label: _session.isLastStep
+                        ? StoriesTexts.finish
+                        : StoriesTexts.next,
+                    backgroundColor: StoriesColors.background,
+                    edgeColor: StoriesColors.edge,
+                    textColor: StoriesColors.text,
+                    onPressed: _session.isAnswered ? _goToNext : null,
+                  ),
+                ],
               ),
-              const SizedBox(height: _gap),
-              StorySentenceCard(
-                text: page.question,
-                backgroundColor: StoriesColors.background,
-                edgeColor: StoriesColors.edge,
-                textColor: StoriesColors.text,
-                trailing: _readAloud(page.questionAudio),
-              ),
-              const SizedBox(height: _gap),
-              StoryChoices(session: _session, onChoose: _choose),
-              const SizedBox(height: _gap),
-              _buildFeedback(),
-              StoryNavigationButton(
-                label: _session.isLastStep
-                    ? StoriesTexts.finish
-                    : StoriesTexts.next,
-                backgroundColor: StoriesColors.background,
-                edgeColor: StoriesColors.edge,
-                textColor: StoriesColors.text,
-                onPressed: _session.isAnswered ? _goToNext : null,
-              ),
-            ],
+            ),
           ),
-        ),
+          Positioned.fill(child: ReactionOverlay(feedback: _reaction)),
+        ],
       ),
     );
   }

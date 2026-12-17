@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:grad_project/core/feedback/reaction_overlay.dart';
 import 'package:grad_project/features/stories/question_stories/logic/story_progress_tracker.dart';
 import 'package:grad_project/features/stories/question_stories/question_stories_texts.dart';
 import 'package:grad_project/features/stories/question_stories/screens/question_story_screen.dart';
@@ -74,6 +75,22 @@ void main() {
 
     expect(find.text(QuestionStoriesTexts.tryAgain), findsOneWidget);
     expect(find.text('I saw my friend.'), findsNothing);
+  });
+
+  testWidgets('answers get the same balloons and bubble as the games', (
+    tester,
+  ) async {
+    await openStory(tester);
+
+    await tester.tap(find.text('wrong one'));
+    await tester.pump(const Duration(milliseconds: 300));
+    expect(find.text(ReactionTexts.tryAgain), findsOneWidget);
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.text('right one'));
+    await tester.pump(const Duration(milliseconds: 300));
+    expect(find.byKey(const ValueKey('reaction_balloons')), findsOneWidget);
+    await tester.pumpAndSettle();
   });
 
   testWidgets('a correct answer shows the sentence and a check mark', (

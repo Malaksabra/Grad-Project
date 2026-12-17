@@ -76,49 +76,97 @@ class StoryChoiceButton extends StatelessWidget {
                       ),
                       child: AspectRatio(
                         aspectRatio: _imageAspectRatio,
-                        child: Image.asset(
-                          path,
-                          fit: BoxFit.cover,
-                          errorBuilder: (context, error, stackTrace) =>
-                              const Icon(Icons.image_not_supported_outlined),
+                        child: Stack(
+                          fit: StackFit.expand,
+                          children: [
+                            Image.asset(
+                              path,
+                              fit: BoxFit.cover,
+                              errorBuilder: (context, error, stackTrace) =>
+                                  const Icon(
+                                    Icons.image_not_supported_outlined,
+                                  ),
+                            ),
+                            // On a picture the check mark sits on its corner,
+                            // so it takes no room from the word.
+                            if (_isCorrect)
+                              const PositionedDirectional(
+                                top: _padding / 2,
+                                start: _padding / 2,
+                                child: _CheckMark(),
+                              ),
+                          ],
                         ),
                       ),
                     ),
                   Padding(
                     padding: const EdgeInsets.all(_padding),
-                    child: Row(
-                      mainAxisAlignment: MainAxisAlignment.center,
-                      children: [
-                        // The color is not the only sign of a correct
-                        // answer: a check mark comes with it (15.3).
-                        if (_isCorrect) ...[
-                          const Icon(
-                            Icons.check_circle_rounded,
-                            color: QuestionStoriesColors.correctEdge,
-                            size: _checkSize,
-                            semanticLabel: StoriesTexts.correctAnswer,
-                          ),
-                          const SizedBox(width: _padding / 2),
-                        ],
-                        Flexible(
-                          child: Text(
-                            label,
-                            textAlign: TextAlign.center,
-                            style: Theme.of(context).textTheme.titleLarge
-                                ?.copyWith(
-                                  color: StoriesColors.text,
-                                  fontSize: _fontSize,
-                                ),
-                          ),
-                        ),
-                      ],
-                    ),
+                    child: path == null
+                        ? _textRow(context)
+                        : _shortWord(context),
                   ),
                 ],
               ),
             ),
           ),
         ),
+      ),
+    );
+  }
+
+  TextStyle? _labelStyle(BuildContext context) => Theme.of(context)
+      .textTheme
+      .titleLarge
+      ?.copyWith(color: StoriesColors.text, fontSize: _fontSize);
+
+  // Under a picture the choice is narrow. With a big text size a word would
+  // break letter by letter, so it stays on one line and shrinks to fit.
+  Widget _shortWord(BuildContext context) {
+    return FittedBox(
+      fit: BoxFit.scaleDown,
+      child: Text(
+        label,
+        maxLines: 1,
+        textAlign: TextAlign.center,
+        style: _labelStyle(context),
+      ),
+    );
+  }
+
+  // A text-only choice is as wide as the screen, so it wraps normally.
+  Widget _textRow(BuildContext context) {
+    return Row(
+      mainAxisAlignment: MainAxisAlignment.center,
+      children: [
+        if (_isCorrect) ...[
+          const _CheckMark(),
+          const SizedBox(width: _padding / 2),
+        ],
+        Flexible(
+          child: Text(
+            label,
+            textAlign: TextAlign.center,
+            style: _labelStyle(context),
+          ),
+        ),
+      ],
+    );
+  }
+}
+
+/// The sign of a correct answer that comes with the green color (15.3).
+class _CheckMark extends StatelessWidget {
+  const _CheckMark();
+
+  @override
+  Widget build(BuildContext context) {
+    return const DecoratedBox(
+      decoration: BoxDecoration(color: Colors.white, shape: BoxShape.circle),
+      child: Icon(
+        Icons.check_circle_rounded,
+        color: QuestionStoriesColors.correctEdge,
+        size: StoryChoiceButton._checkSize,
+        semanticLabel: StoriesTexts.correctAnswer,
       ),
     );
   }
