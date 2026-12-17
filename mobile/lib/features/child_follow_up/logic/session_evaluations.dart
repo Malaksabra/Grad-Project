@@ -48,6 +48,13 @@ class SessionEvaluations extends ChangeNotifier {
     await _write();
   }
 
+  /// Forgets the list in memory after all the app's data was deleted, so
+  /// old evaluations are not shown or saved again.
+  void clear() {
+    _evaluations = [];
+    notifyListeners();
+  }
+
   Future<void> delete(String id) async {
     _evaluations = [
       for (final saved in _evaluations)
