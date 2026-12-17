@@ -19,10 +19,19 @@ const QuestionStory sampleStory = QuestionStory(
       question: 'Where is my friend?',
       questionAudio: 'assets/audio/where.mp3',
       choices: [
-        QuestionChoice(label: 'wrong one', isCorrect: false),
-        QuestionChoice(label: 'right one', isCorrect: true),
+        QuestionChoice(
+          label: 'wrong one',
+          isCorrect: false,
+          labelAudio: 'assets/audio/wrong.mp3',
+        ),
+        QuestionChoice(
+          label: 'right one',
+          isCorrect: true,
+          labelAudio: 'assets/audio/right.mp3',
+        ),
       ],
       storyLine: 'I saw my friend.',
+      storyLineAudio: 'assets/audio/line.mp3',
     ),
     QuestionPage(
       imagePath: 'b.png',

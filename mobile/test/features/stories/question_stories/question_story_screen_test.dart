@@ -216,13 +216,59 @@ void main() {
   });
 
   group('reading aloud', () {
-    testWidgets('plays the recorded voice of the question', (tester) async {
+    testWidgets('reads the question by itself when the page opens', (
+      tester,
+    ) async {
       await openStory(tester);
+      await tester.pump();
+
+      expect(audio.played, ['assets/audio/where.mp3']);
+    });
+
+    testWidgets('the button says the question again', (tester) async {
+      await openStory(tester);
+      await tester.pump();
 
       await tester.tap(find.byIcon(Icons.volume_up_rounded));
       await tester.pump();
 
-      expect(audio.played, ['assets/audio/where.mp3']);
+      expect(audio.played, [
+        'assets/audio/where.mp3',
+        'assets/audio/where.mp3',
+      ]);
+    });
+
+    testWidgets('a tapped choice says its name', (tester) async {
+      await openStory(tester);
+      await tester.pump();
+      audio.played.clear();
+
+      await tester.tap(find.text('wrong one'));
+      await tester.pump();
+
+      expect(audio.played, ['assets/audio/wrong.mp3']);
+      await tester.pumpAndSettle();
+    });
+
+    testWidgets('a correct choice says its name, then the story goes on', (
+      tester,
+    ) async {
+      await openStory(tester);
+      await tester.pump();
+      audio.played.clear();
+
+      await tester.tap(find.text('right one'));
+      await tester.pump();
+
+      expect(audio.played, ['assets/audio/right.mp3', 'assets/audio/line.mp3']);
+      await tester.pumpAndSettle();
+    });
+
+    testWidgets('a page with no question voice stays quiet', (tester) async {
+      await openStory(tester, startStep: 1);
+      await tester.pump();
+
+      expect(audio.played, isEmpty);
     });
 
     testWidgets('with no voice yet, shows the text and a muted icon', (

@@ -65,8 +65,21 @@ class _QuestionStoryScreenState extends State<QuestionStoryScreen> {
   late final AudioService _audio = widget.audio ?? AssetAudioService();
   final ReactionFeedback _reaction = ReactionFeedback();
 
+  // Goes up whenever a new voice starts, so a voice that ends late does not
+  // start the next one after the child moved on.
+  int _voiceTurn = 0;
+
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted) _speakQuestion();
+    });
+  }
+
   @override
   void dispose() {
+    _voiceTurn++;
     _reaction.dispose();
     // No voice goes on after the story is closed (18.3).
     _audio.dispose();
@@ -75,8 +88,16 @@ class _QuestionStoryScreenState extends State<QuestionStoryScreen> {
 
   void _choose(int choiceIndex) {
     final hadWrongAnswer = _session.hasWrongAnswer;
+    final page = _session.currentPage;
     final result = _session.choose(choiceIndex);
+    if (result == AnswerResult.ignored) return;
     setState(() {});
+    // The choice says its name, and a correct answer then tells its part of
+    // the story (SD8).
+    _speakAnswer(
+      page.choices[choiceIndex].labelAudio,
+      result == AnswerResult.correct ? page.storyLineAudio : null,
+    );
     // The same balloons and "try again" bubble as everywhere in the app.
     if (result == AnswerResult.correct) {
       _reaction.good();
@@ -97,10 +118,36 @@ class _QuestionStoryScreenState extends State<QuestionStoryScreen> {
       _finishStory();
       return;
     }
-    _audio.stop();
     _reaction.clear();
     setState(_session.next);
     _tracker.reachStep(widget.story.id, _session.stepIndex);
+    _speakQuestion();
+  }
+
+  /// Reads the question of the page aloud as soon as it shows (SD8, 14.1).
+  /// The read-aloud button next to it says it again.
+  void _speakQuestion() {
+    _voiceTurn++;
+    final voice = _session.currentPage.questionAudio;
+    if (voice == null) {
+      _audio.stop();
+    } else {
+      _audio.play(voice);
+    }
+  }
+
+  Future<void> _speakAnswer(String? choiceVoice, String? lineVoice) async {
+    final turn = ++_voiceTurn;
+    if (choiceVoice != null) {
+      await _audio.playToEnd(choiceVoice);
+      if (!mounted || turn != _voiceTurn) return;
+    }
+    if (lineVoice != null) {
+      _audio.play(lineVoice);
+    } else if (choiceVoice == null) {
+      // Nothing to say: the question stops, as the child has answered.
+      _audio.stop();
+    }
   }
 
   Future<void> _finishStory() async {
