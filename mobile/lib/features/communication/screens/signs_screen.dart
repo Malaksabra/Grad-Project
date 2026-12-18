@@ -5,6 +5,8 @@ import 'package:grad_project/core/stars/stars_manager.dart';
 
 import '../communication_colors.dart';
 import '../communication_texts.dart';
+import '../logic/sign_progress_tracker.dart';
+import '../models/sign_progress.dart';
 import '../services/flutter_tts_speech_service.dart';
 import '../services/speech_service.dart';
 import '../signs_data.dart';
@@ -20,27 +22,49 @@ const double _borderWidth = 2;
 
 /// Understand a sign and answer it, in one flow: watch the clip, say what
 /// the sign means, pick the sign to answer with, then see what happens.
+/// The child's place and answers are saved by [SignProgressTracker].
 class SignsScreen extends StatefulWidget {
-  const SignsScreen({super.key});
+  const SignsScreen({super.key, this.speechService, this.tracker});
+
+  // Null means the phone's own speech and storage; tests pass fakes.
+  final SpeechService? speechService;
+  final SignProgressTracker? tracker;
 
   @override
   State<SignsScreen> createState() => _SignsScreenState();
 }
 
-enum _Step { watch, meaning, reply, result }
-
 class _SignsScreenState extends State<SignsScreen> {
   static const double _stageRadius = 30;
   static const double _stageBorderAlpha = 0.45;
 
-  final SpeechService _speech = FlutterTtsSpeechService();
+  late final SpeechService _speech =
+      widget.speechService ?? FlutterTtsSpeechService();
+  late final SignProgressTracker _tracker =
+      widget.tracker ?? SignProgressTracker();
+
+  // False while the saved place is being read.
+  bool _isReady = false;
 
   int _index = 0;
-  _Step _step = _Step.watch;
+  SignStep _step = SignStep.watch;
   bool _isFinished = false;
+
+  // The current question: its faded options, and whether it was answered.
+  Set<int> _wrongOptions = {};
+  bool _isRight = false;
+
+  // The reply that did not fit, while its outcome is shown.
+  SignOption? _wrongReply;
 
   SignSituation get _situation => signSituations[_index];
   bool get _isLastSituation => _index == signSituations.length - 1;
+
+  @override
+  void initState() {
+    super.initState();
+    _resume();
+  }
 
   @override
   void dispose() {
@@ -48,53 +72,103 @@ class _SignsScreenState extends State<SignsScreen> {
     super.dispose();
   }
 
-  void _goTo(_Step step) {
-    setState(() => _step = step);
-    if (step == _Step.result) {
-      StarsManager.instance.awardStarForUnit(
-        type: StarUnitType.signSituation,
-        unitId: 'sign_$_index',
-      );
-    }
+  /// Goes back to where the child stopped today, if they did.
+  Future<void> _resume() async {
+    final saved = await _tracker.readToday();
+    if (!mounted) return;
+    final savedIndex = saved == null
+        ? -1
+        : signSituations.indexWhere((item) => item.id == saved.situationId);
+    setState(() {
+      _isReady = true;
+      if (saved == null || savedIndex < 0) return;
+      _index = savedIndex;
+      _step = saved.step;
+      _wrongOptions = {...saved.wrongOptions};
+    });
+    if (_step == SignStep.result) _awardStar();
+  }
+
+  void _awardStar() {
+    StarsManager.instance.awardStarForUnit(
+      type: StarUnitType.signSituation,
+      unitId: 'sign_$_index',
+    );
+  }
+
+  void _goTo(SignStep step) {
+    setState(() {
+      _step = step;
+      _wrongOptions = {};
+      _isRight = false;
+    });
+    _tracker.reach(_situation.id, step);
+    if (step == SignStep.result) _awardStar();
   }
 
   void _onClipFinished() {
     // Replaying the clip later must not send the child back a step.
-    if (_step == _Step.watch) _goTo(_Step.meaning);
+    if (_step == SignStep.watch) _goTo(SignStep.meaning);
+  }
+
+  /// The answering rule (4.3): a wrong option fades and the child tries
+  /// again. A wrong reply shows what it leads to first (7.3).
+  void _pick(int option, {required int correct, required SignStep next}) {
+    if (_isRight || _wrongOptions.contains(option)) return;
+
+    if (option == correct) {
+      _tracker.recordAnswer(
+        _situation.id,
+        _step,
+        isFirstTry: _wrongOptions.isEmpty,
+      );
+      // Saved now, so leaving before "next" does not ask the same question
+      // again.
+      _tracker.reach(_situation.id, next);
+      setState(() => _isRight = true);
+      return;
+    }
+
+    setState(() {
+      _wrongOptions = {..._wrongOptions, option};
+      if (_step == SignStep.reply) {
+        _wrongReply = _situation.replyOptions[option];
+      }
+    });
+    _tracker.reach(_situation.id, _step, wrongOptions: _wrongOptions);
   }
 
   void _nextSituation() {
-    setState(() {
-      if (_isLastSituation) {
-        _isFinished = true;
-      } else {
-        _index++;
-        _step = _Step.watch;
-      }
-    });
+    if (_isLastSituation) {
+      _tracker.completeAll(_situation.id);
+      setState(() => _isFinished = true);
+      return;
+    }
+    _index++;
+    _goTo(SignStep.watch);
   }
 
   void _restart() {
-    setState(() {
-      _index = 0;
-      _step = _Step.watch;
-      _isFinished = false;
-    });
+    _index = 0;
+    _isFinished = false;
+    _goTo(SignStep.watch);
   }
 
   String get _teddyMessage {
     if (_isFinished) return CommunicationTexts.teddyFinished;
+    if (_wrongReply != null) return CommunicationTexts.teddyResult.current;
     return switch (_step) {
-      _Step.watch => CommunicationTexts.teddyWatch,
-      _Step.meaning => CommunicationTexts.teddyMeaning,
-      _Step.reply => CommunicationTexts.teddyReply,
-      _Step.result => CommunicationTexts.teddyResult,
+      SignStep.watch => CommunicationTexts.teddyWatch.current,
+      SignStep.meaning => CommunicationTexts.teddyMeaning,
+      SignStep.reply => CommunicationTexts.teddyReply.current,
+      SignStep.result => CommunicationTexts.teddyResult.current,
     };
   }
 
   @override
   Widget build(BuildContext context) {
     final message = _teddyMessage;
+    if (!_isReady) return const Scaffold(backgroundColor: Colors.white);
 
     return Scaffold(
       appBar: AppBar(
@@ -160,31 +234,52 @@ class _SignsScreenState extends State<SignsScreen> {
 
   Widget _buildStepBody() {
     final situation = _situation;
+    final wrongReply = _wrongReply;
+    if (wrongReply != null) {
+      return _WrongReplyOutcome(
+        situation: situation,
+        text: wrongReply.currentOutcome ?? CommunicationTexts.tryAgain.current,
+        onListen: _speech.speak,
+        onTryAgain: () => setState(() => _wrongReply = null),
+      );
+    }
 
     return switch (_step) {
-      _Step.watch => const SizedBox.shrink(),
-      _Step.meaning => _ChoiceGrid(
-        key: ValueKey('meaning-$_index'),
+      SignStep.watch => const SizedBox.shrink(),
+      SignStep.meaning => _ChoiceGrid(
         header: _SignHeader(situation: situation),
         question: CommunicationTexts.meaningQuestion(situation.sign),
         options: situation.meaningOptions,
         correctIndex: situation.correctMeaning,
+        wrongOptions: _wrongOptions,
+        isRight: _isRight,
+        onPick: (option) => _pick(
+          option,
+          correct: situation.correctMeaning,
+          next: SignStep.reply,
+        ),
         nextLabel: CommunicationTexts.goReply,
-        onNext: () => _goTo(_Step.reply),
+        onNext: () => _goTo(SignStep.reply),
       ),
-      _Step.reply => _ChoiceGrid(
-        key: ValueKey('reply-$_index'),
+      SignStep.reply => _ChoiceGrid(
         header: _SignHeader(
           situation: situation,
-          meaning: situation.meaning.label,
+          meaning: situation.meaning.currentLabel,
         ),
-        question: CommunicationTexts.replyQuestion,
+        question: CommunicationTexts.replyQuestion.current,
         options: situation.replyOptions,
         correctIndex: situation.correctReply,
+        wrongOptions: _wrongOptions,
+        isRight: _isRight,
+        onPick: (option) => _pick(
+          option,
+          correct: situation.correctReply,
+          next: SignStep.result,
+        ),
         nextLabel: CommunicationTexts.seeResult,
-        onNext: () => _goTo(_Step.result),
+        onNext: () => _goTo(SignStep.result),
       ),
-      _Step.result => _buildResult(situation),
+      SignStep.result => _buildResult(situation),
     };
   }
 
@@ -234,6 +329,54 @@ class _SignsScreenState extends State<SignsScreen> {
   }
 }
 
+/// What a reply that does not fit leads to, shown gently before the child
+/// tries again (requirement 7.3).
+class _WrongReplyOutcome extends StatelessWidget {
+  const _WrongReplyOutcome({
+    required this.situation,
+    required this.text,
+    required this.onListen,
+    required this.onTryAgain,
+  });
+
+  final SignSituation situation;
+  final String text;
+  final ValueChanged<String> onListen;
+  final VoidCallback onTryAgain;
+
+  @override
+  Widget build(BuildContext context) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        _Panel(
+          caption: text,
+          child: _Stage(
+            sender: situation.sender,
+            senderPose: situation.wrongReplyPose,
+            myPose: SignPose.idle,
+          ),
+        ),
+        const SizedBox(height: _gap),
+        Row(
+          children: [
+            Expanded(
+              flex: 2,
+              child: PrimaryActionButton(
+                label: CommunicationTexts.tryAgainTogether,
+                onPressed: onTryAgain,
+                hue: _hue,
+              ),
+            ),
+            const SizedBox(width: 8),
+            Expanded(child: SoundButton(onPressed: () => onListen(text))),
+          ],
+        ),
+      ],
+    );
+  }
+}
+
 /// The three small steps above the clip: watch, understand, reply.
 class _StepChips extends StatelessWidget {
   const _StepChips({required this.current});
@@ -266,7 +409,9 @@ class _StepChips extends StatelessWidget {
 
     return DecoratedBox(
       decoration: BoxDecoration(
-        color: isDone ? _hue.text : (isCurrent ? _hue.background : Colors.white),
+        color: isDone
+            ? _hue.text
+            : (isCurrent ? _hue.background : Colors.white),
         borderRadius: BorderRadius.circular(999),
         border: Border.all(
           color: isDone ? _hue.text : (isCurrent ? _hue.edge : _idleEdge),
@@ -448,7 +593,7 @@ class _ClipState extends State<_Clip> {
 
   String get _caption => switch (_frame) {
     _signFrame => widget.situation.signCaption,
-    _thinkFrame => CommunicationTexts.watchHint,
+    _thinkFrame => CommunicationTexts.watchHint.current,
     _ => widget.situation.lookCaption,
   };
 
@@ -459,7 +604,7 @@ class _ClipState extends State<_Clip> {
         ? (Icons.pause_rounded, CommunicationTexts.pause)
         : _isFinished
         ? (Icons.replay_rounded, CommunicationTexts.replay)
-        : (Icons.play_arrow_rounded, CommunicationTexts.play);
+        : (Icons.play_arrow_rounded, CommunicationTexts.play.current);
 
     return _Panel(
       caption: _caption,
@@ -551,13 +696,15 @@ class _SignHeader extends StatelessWidget {
 
 /// A question with picture cards. A wrong card fades and the child tries
 /// again; the right card is marked and a button appears to go on.
-class _ChoiceGrid extends StatefulWidget {
+class _ChoiceGrid extends StatelessWidget {
   const _ChoiceGrid({
-    super.key,
     required this.header,
     required this.question,
     required this.options,
     required this.correctIndex,
+    required this.wrongOptions,
+    required this.isRight,
+    required this.onPick,
     required this.nextLabel,
     required this.onNext,
   });
@@ -566,45 +713,31 @@ class _ChoiceGrid extends StatefulWidget {
   final String question;
   final List<SignOption> options;
   final int correctIndex;
+
+  // The faded options.
+  final Set<int> wrongOptions;
+  final bool isRight;
+  final ValueChanged<int> onPick;
   final String nextLabel;
   final VoidCallback onNext;
 
-  @override
-  State<_ChoiceGrid> createState() => _ChoiceGridState();
-}
-
-class _ChoiceGridState extends State<_ChoiceGrid> {
   static const double _baseCardHeight = 112;
   static const int _columnCount = 3;
-
-  final Set<int> _wrong = {};
-  bool _isRight = false;
-
-  void _pick(int index) {
-    if (_isRight) return;
-    setState(() {
-      if (index == widget.correctIndex) {
-        _isRight = true;
-      } else {
-        _wrong.add(index);
-      }
-    });
-  }
 
   @override
   Widget build(BuildContext context) {
     final cardHeight = MediaQuery.textScalerOf(context).scale(_baseCardHeight);
-    final note = _isRight
+    final note = isRight
         ? CommunicationTexts.correct
-        : (_wrong.isEmpty ? '' : CommunicationTexts.tryAgain);
+        : (wrongOptions.isEmpty ? '' : CommunicationTexts.tryAgain.current);
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        widget.header,
+        header,
         const SizedBox(height: 12),
         Text(
-          widget.question,
+          question,
           style: Theme.of(
             context,
           ).textTheme.titleLarge?.copyWith(color: _hue.text),
@@ -620,12 +753,12 @@ class _ChoiceGridState extends State<_ChoiceGrid> {
             mainAxisExtent: cardHeight,
           ),
           children: [
-            for (var i = 0; i < widget.options.length; i++)
+            for (var i = 0; i < options.length; i++)
               _SignCard(
-                option: widget.options[i],
-                isRight: _isRight && i == widget.correctIndex,
-                isWrong: _wrong.contains(i),
-                onTap: () => _pick(i),
+                option: options[i],
+                isRight: isRight && i == correctIndex,
+                isWrong: wrongOptions.contains(i),
+                onTap: wrongOptions.contains(i) ? null : () => onPick(i),
               ),
           ],
         ),
@@ -635,13 +768,9 @@ class _ChoiceGridState extends State<_ChoiceGrid> {
           liveRegion: true,
           child: Text(note, style: TextStyle(color: _hue.text)),
         ),
-        if (_isRight) ...[
+        if (isRight) ...[
           const SizedBox(height: 8),
-          PrimaryActionButton(
-            label: widget.nextLabel,
-            onPressed: widget.onNext,
-            hue: _hue,
-          ),
+          PrimaryActionButton(label: nextLabel, onPressed: onNext, hue: _hue),
         ],
       ],
     );
@@ -660,7 +789,9 @@ class _SignCard extends StatelessWidget {
   final SignOption option;
   final bool isRight;
   final bool isWrong;
-  final VoidCallback onTap;
+
+  // Null once the card is faded.
+  final VoidCallback? onTap;
 
   static const double _radius = 24;
   static const double _edgeHeight = 5;
@@ -697,7 +828,7 @@ class _SignCard extends StatelessWidget {
                 Padding(
                   padding: const EdgeInsets.symmetric(horizontal: 4),
                   child: Text(
-                    option.label,
+                    option.currentLabel,
                     textAlign: TextAlign.center,
                     maxLines: 2,
                     overflow: TextOverflow.ellipsis,

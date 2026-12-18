@@ -4,12 +4,14 @@ import '../communication_colors.dart';
 import '../communication_texts.dart';
 import '../services/speech_service.dart';
 import '../widgets/action_buttons.dart';
+import 'pain_call_screen.dart';
 
-// The "my pain" flow, all in one file:
+// The "my pain" flow:
 // 1. PainBodyMap: a body figure, shown inside the "what I want" page.
 //    A tap on the head, belly, an arm or a leg opens that area.
 // 2. PainAreaScreen: the parts of one area and how much it hurts.
-// 3. PainResultScreen: mama answers.
+// 3. PainCallScreen, in its own file: mama is called while the child calms
+//    down.
 
 /// One picture card, for example "my eye" or "a lot".
 class PainOption {
@@ -17,6 +19,18 @@ class PainOption {
 
   final String emoji;
   final String label;
+}
+
+/// A body part that can hurt. It knows its verb, because "my back" and "my
+/// hand" do not take the same one in Arabic.
+class PainPart extends PainOption {
+  const PainPart(
+    super.emoji,
+    super.label, {
+    this.verb = CommunicationTexts.painTail,
+  });
+
+  final String verb;
 }
 
 /// The places on the body figure that can be tapped.
@@ -35,7 +49,7 @@ class PainArea {
   final BodyZone zone;
   final String emoji;
   final String label;
-  final List<PainOption> parts;
+  final List<PainPart> parts;
 }
 
 /// The body areas in display order. A new area or part is one new item here.
@@ -45,11 +59,11 @@ const List<PainArea> painAreas = [
     emoji: '🙂',
     label: 'وشي',
     parts: [
-      PainOption('🤕', 'راسي'),
-      PainOption('👁️', 'عيني'),
-      PainOption('👂', 'ودني'),
-      PainOption('👃', 'مناخيري'),
-      PainOption('🦷', 'سناني'),
+      PainPart('🤕', 'راسي'),
+      PainPart('👁️', 'عيني'),
+      PainPart('👂', 'ودني'),
+      PainPart('👃', 'مناخيري'),
+      PainPart('🦷', 'سناني'),
     ],
   ),
   PainArea(
@@ -57,8 +71,8 @@ const List<PainArea> painAreas = [
     emoji: '',
     label: 'بطني',
     parts: [
-      PainOption('🤢', 'بطني'),
-      PainOption('🧍', 'ضهري'),
+      PainPart('🤢', 'بطني'),
+      PainPart('🧍', 'ضهري', verb: CommunicationTexts.painTailMasculine),
     ],
   ),
   PainArea(
@@ -66,19 +80,16 @@ const List<PainArea> painAreas = [
     emoji: '',
     label: 'إيدي',
     parts: [
-      PainOption('💪', 'دراعي'),
-      PainOption('✋', 'إيدي'),
-      PainOption('👆', 'صوابعي'),
+      PainPart('💪', 'دراعي', verb: CommunicationTexts.painTailMasculine),
+      PainPart('✋', 'إيدي'),
+      PainPart('👆', 'صوابعي'),
     ],
   ),
   PainArea(
     zone: BodyZone.legs,
     emoji: '',
     label: 'رجلي',
-    parts: [
-      PainOption('🦵', 'رجلي'),
-      PainOption('🦶', 'قدمي'),
-    ],
+    parts: [PainPart('🦵', 'رجلي'), PainPart('🦶', 'قدمي')],
   ),
 ];
 
@@ -89,21 +100,12 @@ const List<PainOption> painLevels = [
   PainOption('😣', 'كتير'),
 ];
 
-const String _pickArea = 'دوس على المكان اللي بيوجعك';
 const String _wherePart = '1. فين بيوجعني؟';
 const String _howMuch = '2. قد إيه بيوجعني؟';
-const String _pickBoth = 'اختار المكان وقد إيه';
-const String _again = 'نعيد';
-const String _calmDown = 'نقعد في مكان هادي ونتنفس براحة.';
 
 /// What the child says, for example "راسي بتوجعني كتير".
-String _painSentence(PainOption part, PainOption level) {
-  return '${part.label} بتوجعني ${level.label}';
-}
-
-/// What mama answers, for example "ماما: أنا سامعاك. راسي بتوجعك كتير. ...".
-String _mamaReply(PainOption part, PainOption level) {
-  return 'ماما: أنا سامعاك. ${part.label} بتوجعك ${level.label}. هنريّحك.';
+String _painSentence(PainPart part, PainOption level) {
+  return '${part.label} ${part.verb} ${level.label}';
 }
 
 /// A body figure. A tap on the head, belly, an arm or a leg opens the page
@@ -125,7 +127,8 @@ class PainBodyMap extends StatelessWidget {
     final area = painAreas.firstWhere((area) => area.zone == zone);
     Navigator.of(context).push(
       MaterialPageRoute<void>(
-        builder: (_) => PainAreaScreen(area: area, speechService: speechService),
+        builder: (_) =>
+            PainAreaScreen(area: area, speechService: speechService),
       ),
     );
   }
@@ -163,7 +166,7 @@ class PainBodyMap extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         Text(
-          _pickArea,
+          CommunicationTexts.pickPainArea.current,
           style: Theme.of(
             context,
           ).textTheme.titleMedium?.copyWith(color: CommunicationColors.text),
@@ -348,22 +351,46 @@ class _PainAreaScreenState extends State<PainAreaScreen> {
   static const double _gap = 16;
   static const double _buttonGap = 8;
 
-  PainOption? _part;
+  PainPart? _part;
   PainOption? _level;
 
-  /// Opens the result page. "Again" there brings the child back to the
-  /// body areas; going back with the arrow stays here.
-  Future<void> _tellMama(PainOption part, PainOption level) async {
-    final startAgain = await Navigator.of(context).push<bool>(
-      MaterialPageRoute<bool>(
-        builder: (_) => PainResultScreen(
-          part: part,
-          level: level,
+  @override
+  void dispose() {
+    widget.speechService.stop();
+    super.dispose();
+  }
+
+  void _pickPart(PainPart part) {
+    setState(() => _part = part);
+    _readWhenReady();
+  }
+
+  void _pickLevel(PainOption level) {
+    setState(() => _level = level);
+    _readWhenReady();
+  }
+
+  /// Reads the sentence by itself once the part and the level are picked.
+  void _readWhenReady() {
+    final part = _part;
+    final level = _level;
+    if (part == null || level == null) return;
+    widget.speechService.speak(_painSentence(part, level));
+  }
+
+  /// Calls mama. Once she came and closed that page, the child is back at
+  /// the body figure.
+  Future<void> _tellMama(PainPart part, PainOption level) async {
+    await Navigator.of(context).push(
+      MaterialPageRoute<void>(
+        builder: (_) => PainCallScreen(
+          emoji: '${part.emoji} ${level.emoji}',
+          sentence: _painSentence(part, level),
           speechService: widget.speechService,
         ),
       ),
     );
-    if (startAgain == true && mounted) Navigator.of(context).pop();
+    if (mounted) Navigator.of(context).pop();
   }
 
   @override
@@ -391,7 +418,7 @@ class _PainAreaScreenState extends State<PainAreaScreen> {
             _PickGrid(
               options: widget.area.parts,
               selected: part,
-              onSelected: (option) => setState(() => _part = option),
+              onSelected: _pickPart,
             ),
             const SizedBox(height: _gap),
             Text(_howMuch, style: headingStyle),
@@ -399,12 +426,12 @@ class _PainAreaScreenState extends State<PainAreaScreen> {
             _PickGrid(
               options: painLevels,
               selected: level,
-              onSelected: (option) => setState(() => _level = option),
+              onSelected: _pickLevel,
             ),
             const SizedBox(height: _gap),
             _Strip(
               text: choice == null
-                  ? _pickBoth
+                  ? CommunicationTexts.pickPainPartAndLevel.current
                   : _painSentence(choice.$1, choice.$2),
             ),
             const SizedBox(height: _gap),
@@ -438,118 +465,17 @@ class _PainAreaScreenState extends State<PainAreaScreen> {
   }
 }
 
-/// The last page, after everything is chosen: mama answers.
-class PainResultScreen extends StatelessWidget {
-  const PainResultScreen({
-    super.key,
-    required this.part,
-    required this.level,
-    required this.speechService,
-  });
-
-  final PainOption part;
-  final PainOption level;
-  final SpeechService speechService;
-
-  static const double _screenPadding = 20;
-  static const double _gap = 24;
-  static const double _buttonGap = 8;
-  static const double _emojiSize = 96;
-  static const double _bubbleRadius = 24;
-  static const double _bubbleBorderWidth = 2;
-  static const double _bubblePadding = 16;
-
-  @override
-  Widget build(BuildContext context) {
-    final textTheme = Theme.of(context).textTheme;
-
-    return Scaffold(
-      appBar: AppBar(
-        title: const Text(CommunicationTexts.tellPain),
-        backgroundColor: CommunicationColors.background,
-        foregroundColor: CommunicationColors.text,
-      ),
-      body: SafeArea(
-        child: Center(
-          child: SingleChildScrollView(
-            padding: const EdgeInsets.all(_screenPadding),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                Text(
-                  '${part.emoji} ${level.emoji}',
-                  textAlign: TextAlign.center,
-                  style: const TextStyle(fontSize: _emojiSize),
-                ),
-                const SizedBox(height: _gap),
-                DecoratedBox(
-                  decoration: BoxDecoration(
-                    color: CommunicationColors.background,
-                    borderRadius: BorderRadius.circular(_bubbleRadius),
-                    border: Border.all(
-                      color: CommunicationColors.edge,
-                      width: _bubbleBorderWidth,
-                    ),
-                  ),
-                  child: Padding(
-                    padding: const EdgeInsets.all(_bubblePadding),
-                    child: Text(
-                      _mamaReply(part, level),
-                      textAlign: TextAlign.center,
-                      style: textTheme.titleLarge?.copyWith(
-                        color: CommunicationColors.text,
-                      ),
-                    ),
-                  ),
-                ),
-                const SizedBox(height: _gap),
-                Text(
-                  _calmDown,
-                  textAlign: TextAlign.center,
-                  style: textTheme.bodyLarge?.copyWith(
-                    color: CommunicationColors.text,
-                  ),
-                ),
-                const SizedBox(height: _gap),
-                Row(
-                  children: [
-                    Expanded(
-                      flex: 2,
-                      child: PrimaryActionButton(
-                        label: _again,
-                        onPressed: () => Navigator.of(context).pop(true),
-                      ),
-                    ),
-                    const SizedBox(width: _buttonGap),
-                    Expanded(
-                      child: SoundButton(
-                        onPressed: () => speechService.speak(
-                          _painSentence(part, level),
-                        ),
-                      ),
-                    ),
-                  ],
-                ),
-              ],
-            ),
-          ),
-        ),
-      ),
-    );
-  }
-}
-
 /// Picture cards, three in a row. The page scrolls, not the grid.
-class _PickGrid extends StatelessWidget {
+class _PickGrid<T extends PainOption> extends StatelessWidget {
   const _PickGrid({
     required this.options,
     required this.selected,
     required this.onSelected,
   });
 
-  final List<PainOption> options;
-  final PainOption? selected;
-  final ValueChanged<PainOption> onSelected;
+  final List<T> options;
+  final T? selected;
+  final ValueChanged<T> onSelected;
 
   static const double _gap = 12;
   static const double _baseCardHeight = 112;
@@ -661,7 +587,10 @@ class _Strip extends StatelessWidget {
       decoration: BoxDecoration(
         color: Colors.white,
         borderRadius: BorderRadius.circular(_radius),
-        border: Border.all(color: CommunicationColors.edge, width: _borderWidth),
+        border: Border.all(
+          color: CommunicationColors.edge,
+          width: _borderWidth,
+        ),
       ),
       child: Padding(
         padding: const EdgeInsets.all(_padding),

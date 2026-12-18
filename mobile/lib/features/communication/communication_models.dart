@@ -1,5 +1,6 @@
 import 'communication_colors.dart';
 import 'communication_texts.dart';
+import 'gendered_text.dart';
 
 /// One card inside the communication section.
 class CommunicationActivity {
@@ -35,16 +36,14 @@ class NeedItem {
 }
 
 /// One button above the cards, such as "food and drink" or "my pain".
-/// It also knows how its sentence is built and what the teddy and mama say.
+/// It also knows how its sentence is built and what the teddy says.
 class NeedCategory {
   const NeedCategory({
     required this.title,
     required this.emoji,
     required this.items,
-    required this.actionLabel,
     required this.teddyHint,
-    required this.mamaIntro,
-    this.lead = '',
+    this.lead,
     this.tail = '',
     this.canSayPlease = true,
   });
@@ -53,17 +52,11 @@ class NeedCategory {
   final String emoji;
   final List<NeedItem> items;
 
-  // Text of the main button, for example "give me".
-  final String actionLabel;
-
   // What the teddy says until a card is picked.
-  final String teddyHint;
+  final GenderedText teddyHint;
 
-  // First words of mama's answer.
-  final String mamaIntro;
-
-  // Words before the card, such as "I want".
-  final String lead;
+  // Words before the card, such as "I want", or null if there are none.
+  final GenderedText? lead;
 
   // Words after the card, such as "hurts".
   final String tail;
@@ -74,7 +67,7 @@ class NeedCategory {
   /// Builds what the child says, for example "أنا عايز تفاح لو سمحت".
   String sentenceFor(NeedItem item, {required bool isPolite}) {
     final words = [
-      lead,
+      lead?.current ?? '',
       item.sentence,
       tail,
       if (isPolite && canSayPlease) CommunicationTexts.please,

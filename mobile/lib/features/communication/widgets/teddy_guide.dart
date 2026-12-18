@@ -25,7 +25,7 @@ class TeddyGuide extends StatelessWidget {
     return Row(
       crossAxisAlignment: CrossAxisAlignment.center,
       children: [
-        const SizedBox.square(dimension: _teddySize, child: _Teddy()),
+        const SizedBox.square(dimension: _teddySize, child: TeddyFace()),
         const SizedBox(width: _gap),
         Expanded(
           child: _SpeechBubble(message: message, onListen: onListen, hue: hue),
@@ -82,7 +82,7 @@ class _SpeechBubble extends StatelessWidget {
             ),
             IconButton(
               onPressed: onListen,
-              tooltip: CommunicationTexts.listen,
+              tooltip: CommunicationTexts.listen.current,
               color: hue.text,
               icon: const Icon(Icons.volume_up_rounded),
             ),
@@ -94,8 +94,8 @@ class _SpeechBubble extends StatelessWidget {
 }
 
 /// The teddy's face, drawn in code so no image file is needed.
-class _Teddy extends StatelessWidget {
-  const _Teddy();
+class TeddyFace extends StatelessWidget {
+  const TeddyFace({super.key});
 
   @override
   Widget build(BuildContext context) {
