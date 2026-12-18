@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import 'current_child.dart';
 import 'data/child_profile_storage.dart';
 import 'screens/child_profile_setup_screen.dart';
 
@@ -28,6 +29,7 @@ class _ChildProfileGateState extends State<ChildProfileGate> {
   void initState() {
     super.initState();
     widget.storage.read().then((profile) {
+      CurrentChild.instance.value = profile;
       if (mounted) setState(() => _hasProfile = profile != null);
     });
   }
@@ -38,7 +40,10 @@ class _ChildProfileGateState extends State<ChildProfileGate> {
       null => const Scaffold(body: Center(child: CircularProgressIndicator())),
       false => ChildProfileSetupScreen(
         storage: widget.storage,
-        onDone: (_) => setState(() => _hasProfile = true),
+        onDone: (profile) {
+          CurrentChild.instance.value = profile;
+          setState(() => _hasProfile = true);
+        },
       ),
       true => widget.child,
     };

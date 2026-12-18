@@ -2,6 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:grad_project/core/stars/stars_manager.dart';
 // استيراد الشاشات الفعلية
 import '../../app_shell.dart';
+import '../child_profile/child_profile_texts.dart';
+import '../child_profile/current_child.dart';
 import '../parent_lock/parent_lock.dart';
 import '../../features/daily_routines/routine_details_screen.dart';
 import '../../features/daily_routines/self_reliance_categories_screen.dart';
@@ -249,21 +251,24 @@ class _ChildDashboardScreenState extends State<ChildDashboardScreen> {
                                   ),
                                 ),
                                 const SizedBox(width: 16),
-                                const Expanded(
+                                Expanded(
                                   child: Column(
                                     crossAxisAlignment:
                                         CrossAxisAlignment.start,
                                     children: [
-                                      Text(
-                                        'أهلاً بك يا بطل المجد! 🌟',
-                                        style: TextStyle(
-                                          fontSize: 18,
-                                          fontWeight: FontWeight.w900,
-                                          color: Color(0xFF0369A1),
+                                      ValueListenableBuilder(
+                                        valueListenable: CurrentChild.instance,
+                                        builder: (context, child, _) => Text(
+                                          '${ChildProfileTexts.greeting(child)} 🌟',
+                                          style: const TextStyle(
+                                            fontSize: 18,
+                                            fontWeight: FontWeight.w900,
+                                            color: Color(0xFF0369A1),
+                                          ),
                                         ),
                                       ),
-                                      SizedBox(height: 4),
-                                      Text(
+                                      const SizedBox(height: 4),
+                                      const Text(
                                         'اختر دائرتك المفضلة لنبدأ اللعب والنشاط سوا!',
                                         style: TextStyle(
                                           fontSize: 13,

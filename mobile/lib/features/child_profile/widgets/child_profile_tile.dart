@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../child_profile_texts.dart';
+import '../current_child.dart';
 import '../data/child_profile_storage.dart';
 import '../data/shared_preferences_child_profile_storage.dart';
 import '../models/child_profile.dart';
@@ -46,7 +47,9 @@ class _ChildProfileTileState extends State<ChildProfileTile> {
         ),
       ),
     );
-    if (edited != null && mounted) setState(() => _profile = edited);
+    if (edited == null) return;
+    CurrentChild.instance.value = edited;
+    if (mounted) setState(() => _profile = edited);
   }
 
   String get _summary {

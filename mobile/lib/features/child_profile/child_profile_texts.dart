@@ -1,6 +1,14 @@
+import 'models/child_profile.dart';
+
 // Arabic texts of the first-launch questions, kept in one place.
 class ChildProfileTexts {
   const ChildProfileTexts._();
+
+  /// Greets the child by name, or as a hero when the parents skipped it.
+  static String greeting(ChildProfile? profile) {
+    final hero = profile?.gender == ChildGender.girl ? 'بطلة' : 'بطل';
+    return 'أهلاً يا ${profile?.name ?? hero}!';
+  }
 
   static String step({required int number, required int total}) {
     return 'سؤال $number من $total';
