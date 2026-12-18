@@ -97,7 +97,7 @@ const String _again = 'نعيد';
 const String _calmDown = 'نقعد في مكان هادي ونتنفس براحة.';
 
 /// What the child says, for example "راسي بتوجعني كتير".
-String _painSentence(PainOption part, PainOption level) {
+String painSentence(PainOption part, PainOption level) {
   return '${part.label} بتوجعني ${level.label}';
 }
 
@@ -405,7 +405,7 @@ class _PainAreaScreenState extends State<PainAreaScreen> {
             _Strip(
               text: choice == null
                   ? _pickBoth
-                  : _painSentence(choice.$1, choice.$2),
+                  : painSentence(choice.$1, choice.$2),
             ),
             const SizedBox(height: _gap),
             Row(
@@ -425,7 +425,7 @@ class _PainAreaScreenState extends State<PainAreaScreen> {
                     onPressed: choice == null
                         ? null
                         : () => widget.speechService.speak(
-                            _painSentence(choice.$1, choice.$2),
+                            painSentence(choice.$1, choice.$2),
                           ),
                   ),
                 ),
@@ -524,7 +524,7 @@ class PainResultScreen extends StatelessWidget {
                     Expanded(
                       child: SoundButton(
                         onPressed: () => speechService.speak(
-                          _painSentence(part, level),
+                          painSentence(part, level),
                         ),
                       ),
                     ),

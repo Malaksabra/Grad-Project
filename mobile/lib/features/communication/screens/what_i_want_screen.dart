@@ -4,8 +4,7 @@ import '../communication_colors.dart';
 import '../communication_data.dart';
 import '../communication_models.dart';
 import '../communication_texts.dart';
-import '../services/flutter_tts_speech_service.dart';
-import '../services/speech_service.dart';
+import '../services/recorded_speech_service.dart';
 import '../widgets/action_buttons.dart';
 import '../widgets/need_card_grid.dart';
 import '../widgets/selection_strip.dart';
@@ -26,7 +25,7 @@ class _WhatIWantScreenState extends State<WhatIWantScreen> {
   static const double _gap = 16;
   static const double _chipGap = 8;
 
-  final SpeechService _speech = FlutterTtsSpeechService();
+  final RecordedSpeechService _speech = RecordedSpeechService();
 
   int _categoryIndex = 0;
   NeedItem? _selectedItem;
@@ -39,7 +38,7 @@ class _WhatIWantScreenState extends State<WhatIWantScreen> {
 
   @override
   void dispose() {
-    _speech.stop();
+    _speech.dispose();
     super.dispose();
   }
 

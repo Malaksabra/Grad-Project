@@ -1,0 +1,254 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>تسجيل أصوات التطبيق</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Readex+Pro:wght@400;500;600&display=swap">
+<style>
+/* VOICE: warm, calm, a studio for a children's app
+   IDEA: a recording booth: one sentence on a big card, one red button
+   PICTURE: the current sentence, large, with a live level meter
+   COLOUR and TYPE: soft sky blue ground, deep navy ink, red record, green done; Readex Pro
+   LAYOUT: booth card on top, list of all sentences below, grouped */
+:root{color-scheme:light dark;
+  --bg:light-dark(#eaf4fb,#0f1a24);--card:light-dark(#ffffff,#182633);--ink:light-dark(#14283a,#e6f0f7);
+  --muted:light-dark(#5b6f80,#93a7b8);--line:light-dark(#d3e3ef,#27394a);
+  --rec:#e5484d;--ok:#2f9e5b;--blue:light-dark(#2b7bbf,#6cb4ef)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 "Readex Pro",system-ui,sans-serif}
+main{max-width:900px;margin:0 auto;padding:24px 16px 64px}
+h1{font-size:28px;line-height:1.2;margin:0 0 4px}
+.sub{color:var(--muted);margin:0 0 20px}
+.bar{height:10px;border-radius:99px;background:var(--line);overflow:hidden;margin:8px 0 24px}
+.bar>i{display:block;height:100%;background:var(--ok);width:0;transition:width .3s}
+.booth{background:var(--card);border-radius:24px;padding:24px;box-shadow:0 8px 30px rgb(20 40 58/.08)}
+.where{color:var(--muted);font-size:14px;display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.phrase{font-size:clamp(30px,6vw,46px);font-weight:600;line-height:1.3;margin:16px 0 20px;text-wrap:balance}
+.meter{height:14px;border-radius:99px;background:var(--line);overflow:hidden;margin-bottom:20px}
+.meter>i{display:block;height:100%;width:0;background:var(--rec);transition:width .05s}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+button{font:inherit;font-weight:500;min-height:48px;padding:0 20px;border-radius:14px;border:2px solid var(--line);
+  background:var(--card);color:var(--ink);cursor:pointer}
+button:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+button:disabled{opacity:.45;cursor:default}
+.rec{background:var(--rec);border-color:var(--rec);color:#fff;min-width:150px}
+.rec.on{animation:pulse 1s infinite}
+.save{background:var(--ok);border-color:var(--ok);color:#fff}
+@keyframes pulse{50%{box-shadow:0 0 0 8px rgb(229 72 77/.25)}}
+@media (prefers-reduced-motion:reduce){.rec.on{animation:none}}
+.status{margin-top:14px;min-height:1.6em;color:var(--muted)}
+.status.err{color:var(--rec)}
+.tip{margin-top:16px;font-size:14px;color:var(--muted);border-top:1px solid var(--line);padding-top:12px}
+h2{font-size:20px;margin:32px 0 8px}
+ul{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:8px}
+li button{width:100%;text-align:start;display:flex;gap:10px;align-items:center;justify-content:space-between;
+  font-weight:400;border-width:1px}
+li button.cur{border-color:var(--blue);border-width:2px}
+.dot{flex:none;font-size:13px;padding:2px 8px;border-radius:99px;background:var(--line);color:var(--muted)}
+.dot.done{background:var(--ok);color:#fff}
+.voices{display:flex;gap:10px;margin:0 0 16px}
+.voices button{flex:1;font-size:18px}
+.voices button[aria-pressed=true]{background:var(--blue);border-color:var(--blue);color:#fff}
+kbd{font:inherit;font-size:13px;border:1px solid var(--line);border-radius:6px;padding:0 6px}
+</style>
+</head>
+<body>
+<main>
+  <h1>تسجيل أصوات التطبيق</h1>
+  <div class="voices" role="group" aria-label="صوت مين">
+    <button id="boy" aria-pressed="true">👦 صوت الولد</button>
+    <button id="girl" aria-pressed="false">👧 صوت البنت</button>
+  </div>
+  <p class="sub" id="count">بنحمّل الجمل…</p>
+  <div class="bar"><i id="progress"></i></div>
+
+  <section class="booth" aria-live="polite">
+    <div class="where"><span id="group"></span><span id="pos"></span></div>
+    <div class="phrase" id="phrase">…</div>
+    <div class="meter" aria-hidden="true"><i id="level"></i></div>
+    <div class="row">
+      <button class="rec" id="rec">● سجّل</button>
+      <button id="play" disabled>▶ اسمع تسجيلك</button>
+      <button class="save" id="save" disabled>✓ احفظ واللي بعده</button>
+    </div>
+    <div class="row" style="margin-top:10px">
+      <button id="prev">→ اللي قبله</button>
+      <button id="next">اللي بعده ←</button>
+      <button id="current">اسمع الصوت الحالي في التطبيق</button>
+    </div>
+    <div class="status" id="status"></div>
+    <p class="tip">قولي الجملة زي ما هي مكتوبة بالظبط، بصوت هادي ومبتسم، وابعدي عن المايك شبرين تقريبًا.
+      السكوت اللي قبل الكلام وبعده بيتشال لوحده.
+      اختصارات: <kbd>مسافة</kbd> تسجيل ووقف، <kbd>Enter</kbd> حفظ.</p>
+  </section>
+
+  <div id="lists"></div>
+</main>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/lamejs/1.2.1/lame.min.js"></script>
+<script>
+{
+const $ = id => document.getElementById(id);
+const RATE = 24000;            // same sample rate as the app's other clips
+const SILENCE = 0.02;          // below this is treated as silence
+const PAD = 0.15;              // seconds of air kept around the words
+let phrases = [], index = 0, recorder = null, stream = null, chunks = [];
+let take = null;               // {blob, ext, url} of the last recording
+let ctx = null, analyser = null, raf = 0;
+let voice = localStorage.getItem('voice') === 'girl' ? 'girl' : 'boy';
+const voiceName = () => voice === 'girl' ? 'صوت البنت' : 'صوت الولد';
+
+const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const say = (msg, err = false) => { $('status').textContent = msg; $('status').className = 'status' + (err ? ' err' : ''); };
+
+async function load() {
+  $('boy').setAttribute('aria-pressed', voice === 'boy');
+  $('girl').setAttribute('aria-pressed', voice === 'girl');
+  phrases = await (await fetch('/api/phrases?voice=' + voice)).json();
+  const first = phrases.findIndex(p => !p.byPerson);
+  index = first < 0 ? 0 : first;
+  render();
+}
+
+function render() {
+  const done = phrases.filter(p => p.byPerson).length;
+  $('count').textContent = `${voiceName()}: سجّلتوا ${done} من ${phrases.length} جملة`;
+  $('progress').style.width = (100 * done / phrases.length) + '%';
+  const p = phrases[index];
+  $('group').textContent = p.group + (p.byPerson ? ' · متسجلة بصوتكم ✓' : ' · لسه ماتسجلتش');
+  $('pos').textContent = `${index + 1} / ${phrases.length}`;
+  $('phrase').textContent = p.text;
+  $('prev').disabled = index === 0;
+  $('next').disabled = index === phrases.length - 1;
+  $('play').disabled = $('save').disabled = !take;
+
+  const groups = [...new Set(phrases.map(x => x.group))];
+  $('lists').innerHTML = groups.map(g => `<h2>${esc(g)}</h2><ul>${
+    phrases.map((x, i) => x.group !== g ? '' :
+      `<li><button data-i="${i}" class="${i === index ? 'cur' : ''}"><span>${esc(x.text)}</span>
+        <span class="dot ${x.byPerson ? 'done' : ''}">${x.byPerson ? '✓' : 'لسه'}</span></button></li>`).join('')
+  }</ul>`).join('');
+}
+
+function go(i) {
+  if (recorder) return;
+  index = Math.max(0, Math.min(phrases.length - 1, i));
+  dropTake(); say(''); render();
+  $('phrase').scrollIntoView({block: 'nearest', behavior: 'smooth'});
+}
+
+function dropTake() { if (take) URL.revokeObjectURL(take.url); take = null; }
+
+async function startRec() {
+  try {
+    ctx ??= new AudioContext();
+    stream = await navigator.mediaDevices.getUserMedia({audio: {echoCancellation: true, noiseSuppression: true, autoGainControl: false}});
+  } catch (e) { say('المايك مش متاح. اسمحي للصفحة تستخدم المايك من علامة القفل جنب العنوان.', true); return; }
+  dropTake(); chunks = [];
+  recorder = new MediaRecorder(stream);
+  recorder.ondataavailable = e => chunks.push(e.data);
+  recorder.onstop = finishRec;
+  recorder.start();
+  analyser = ctx.createAnalyser(); analyser.fftSize = 1024;
+  ctx.createMediaStreamSource(stream).connect(analyser);
+  const buf = new Float32Array(analyser.fftSize);
+  const tick = () => { analyser.getFloatTimeDomainData(buf); let m = 0; for (const v of buf) m = Math.max(m, Math.abs(v));
+    $('level').style.width = Math.min(100, m * 140) + '%'; raf = requestAnimationFrame(tick); };
+  tick();
+  $('rec').textContent = '■ وقّف'; $('rec').classList.add('on'); say('بيسجّل… قولي الجملة.');
+}
+
+function stopRec() { recorder?.stop(); stream?.getTracks().forEach(t => t.stop()); cancelAnimationFrame(raf); $('level').style.width = 0; }
+
+async function finishRec() {
+  recorder = null; $('rec').textContent = '● سجّل تاني'; $('rec').classList.remove('on');
+  try {
+    const raw = await ctx.decodeAudioData(await new Blob(chunks).arrayBuffer());
+    const samples = await clean(raw);
+    if (!samples) { say('ماسمعتش صوت. قرّبي من المايك وجرّبي تاني.', true); render(); return; }
+    take = encode(samples);
+    say(`جاهز (${(samples.length / RATE).toFixed(1)} ثانية). اسمعيه، ولو عاجبك احفظيه.`);
+    render(); new Audio(take.url).play().catch(() => {});
+  } catch (e) { say('حصلت مشكلة في التسجيل: ' + e.message, true); render(); }
+}
+
+// Mono, 24 kHz, silence trimmed, loudness evened out, soft edges.
+async function clean(buffer) {
+  const off = new OfflineAudioContext(1, Math.ceil(buffer.duration * RATE), RATE);
+  const src = off.createBufferSource(); src.buffer = buffer; src.connect(off.destination); src.start();
+  const d = (await off.startRendering()).getChannelData(0);
+  let s = d.findIndex(v => Math.abs(v) > SILENCE), e = d.length - 1;
+  if (s < 0) return null;
+  while (e > s && Math.abs(d[e]) <= SILENCE) e--;
+  s = Math.max(0, s - PAD * RATE); e = Math.min(d.length, e + PAD * RATE);
+  const out = d.slice(s, e);
+  let peak = 0; for (const v of out) peak = Math.max(peak, Math.abs(v));
+  const gain = 0.9 / peak, fade = Math.floor(0.01 * RATE);
+  for (let i = 0; i < out.length; i++) {
+    const edge = Math.min(1, i / fade, (out.length - 1 - i) / fade);
+    out[i] = out[i] * gain * edge;
+  }
+  return out;
+}
+
+function encode(samples) {
+  const pcm = Int16Array.from(samples, v => Math.max(-1, Math.min(1, v)) * 0x7fff);
+  if (window.lamejs) {
+    const enc = new lamejs.Mp3Encoder(1, RATE, 64), parts = [];
+    for (let i = 0; i < pcm.length; i += 1152) { const b = enc.encodeBuffer(pcm.subarray(i, i + 1152)); if (b.length) parts.push(b); }
+    const end = enc.flush(); if (end.length) parts.push(end);
+    const blob = new Blob(parts, {type: 'audio/mpeg'});
+    return {blob, ext: 'mp3', url: URL.createObjectURL(blob)};
+  }
+  // No internet for the mp3 encoder: save a WAV file instead.
+  const head = new DataView(new ArrayBuffer(44)), w = (o, s) => [...s].forEach((c, i) => head.setUint8(o + i, c.charCodeAt(0)));
+  w(0, 'RIFF'); head.setUint32(4, 36 + pcm.byteLength, true); w(8, 'WAVEfmt ');
+  head.setUint32(16, 16, true); head.setUint16(20, 1, true); head.setUint16(22, 1, true);
+  head.setUint32(24, RATE, true); head.setUint32(28, RATE * 2, true); head.setUint16(32, 2, true); head.setUint16(34, 16, true);
+  w(36, 'data'); head.setUint32(40, pcm.byteLength, true);
+  const blob = new Blob([head, pcm], {type: 'audio/wav'});
+  return {blob, ext: 'wav', url: URL.createObjectURL(blob)};
+}
+
+async function save() {
+  if (!take) return;
+  $('save').disabled = true; say('بيحفظ…');
+  const bytes = new Uint8Array(await take.blob.arrayBuffer());
+  let bin = ''; for (let i = 0; i < bytes.length; i += 0x8000) bin += String.fromCharCode(...bytes.subarray(i, i + 0x8000));
+  const res = await fetch('/api/clip', {method: 'POST', headers: {'Content-Type': 'application/json'},
+    body: JSON.stringify({voice, text: phrases[index].text, ext: take.ext, data: btoa(bin)})})
+    .catch(() => null);
+  if (!res) { say('ماتحفظش: السيرفر مقفول. افتحي "تسجيل أصوات التطبيق" من سطح المكتب، وبعدين دوسي احفظ تاني. التسجيل لسه موجود.', true); $('save').disabled = false; return; }
+  if (!res.ok) { say('ماتحفظش: ' + (await res.json()).error, true); $('save').disabled = false; return; }
+  const {backedUp} = await res.json();
+  phrases[index].byPerson = true;
+  const next = phrases.findIndex((p, i) => i > index && !p.byPerson);
+  go(next < 0 ? index : next);
+  say(backedUp ? 'اتحفظ ✓ في ملفات التطبيق، ونسخة احتياطي اتعملت.' : 'اتحفظ ✓ في ملفات التطبيق، بس النسخة الاحتياطي ماتعملتش.', !backedUp);
+}
+
+$('rec').onclick = () => recorder ? stopRec() : startRec();
+$('play').onclick = () => take && new Audio(take.url).play();
+$('save').onclick = save;
+$('prev').onclick = () => go(index - 1);
+$('next').onclick = () => go(index + 1);
+$('current').onclick = () => new Audio('/api/clip?voice=' + voice + '&text=' + encodeURIComponent(phrases[index].text) + '&t=' + Date.now()).play()
+  .catch(() => say('مفيش صوت حالي للجملة دي.', true));
+const pick = v => { if (recorder || v === voice) return; voice = v; localStorage.setItem('voice', v); dropTake(); say(''); load(); };
+$('boy').onclick = () => pick('boy');
+$('girl').onclick = () => pick('girl');
+$('lists').onclick = e => { const b = e.target.closest('button[data-i]'); if (b) go(+b.dataset.i); };
+document.addEventListener('keydown', e => {
+  if (e.target.closest('button') && e.key === 'Enter') return;
+  if (e.code === 'Space') { e.preventDefault(); $('rec').click(); }
+  else if (e.key === 'Enter' && take) { e.preventDefault(); save(); }
+});
+
+load().catch(() => say('السيرفر مش شغال. افتحي "تسجيل أصوات التطبيق" من سطح المكتب.', true));
+}
+</script>
+</body>
+</html>

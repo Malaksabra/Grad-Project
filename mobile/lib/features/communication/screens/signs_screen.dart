@@ -5,8 +5,7 @@ import 'package:grad_project/core/stars/stars_manager.dart';
 
 import '../communication_colors.dart';
 import '../communication_texts.dart';
-import '../services/flutter_tts_speech_service.dart';
-import '../services/speech_service.dart';
+import '../services/recorded_speech_service.dart';
 import '../signs_data.dart';
 import '../widgets/action_buttons.dart';
 import '../widgets/sign_character.dart';
@@ -33,7 +32,7 @@ class _SignsScreenState extends State<SignsScreen> {
   static const double _stageRadius = 30;
   static const double _stageBorderAlpha = 0.45;
 
-  final SpeechService _speech = FlutterTtsSpeechService();
+  final RecordedSpeechService _speech = RecordedSpeechService();
 
   int _index = 0;
   _Step _step = _Step.watch;
@@ -44,7 +43,7 @@ class _SignsScreenState extends State<SignsScreen> {
 
   @override
   void dispose() {
-    _speech.stop();
+    _speech.dispose();
     super.dispose();
   }
 
