@@ -56,13 +56,10 @@ List<List<int>> _solution(PuzzleGame game) {
 }
 
 void main() {
-  testWidgets('starts with the full time, the start message and the pieces', (
-    tester,
-  ) async {
+  testWidgets('starts with the full time and the pieces', (tester) async {
     _useTallScreen(tester);
     await tester.pumpWidget(_screen());
 
-    expect(find.text(GamesTexts.puzzleMessageStart), findsOneWidget);
     expect(find.text('2:00'), findsOneWidget);
     for (var i = 0; i < PuzzleLevel.all[_levelIndex].pieceCount; i++) {
       expect(_piece(i), findsOneWidget);
@@ -79,7 +76,6 @@ void main() {
     expect(find.text('2:00'), findsOneWidget);
 
     await _tapPiece(tester, 0);
-    expect(find.text(GamesTexts.puzzleMessageSecond), findsOneWidget);
     await tester.pump(const Duration(seconds: 5));
 
     expect(find.text('1:55'), findsOneWidget);
@@ -93,8 +89,25 @@ void main() {
 
     await _tapPiece(tester, 1);
     await _tapPiece(tester, 1);
+    await tester.pump(const Duration(milliseconds: 300));
 
-    expect(find.text(GamesTexts.puzzleMessageCancel), findsOneWidget);
+    // Not a swap, so no reaction.
+    expect(find.byKey(const ValueKey('feedback_balloons')), findsNothing);
+    expect(find.text(GamesTexts.feedbackTryAgain), findsNothing);
+  });
+
+  testWidgets('a swap that puts a piece in its place makes balloons fly', (
+    tester,
+  ) async {
+    _useTallScreen(tester);
+    await tester.pumpWidget(_screen());
+    final swap = _solution(_expectedGame()).first;
+
+    await _tapPiece(tester, swap[0]);
+    await _tapPiece(tester, swap[1]);
+    await tester.pump(const Duration(milliseconds: 300));
+
+    expect(find.byKey(const ValueKey('feedback_balloons')), findsOneWidget);
   });
 
   testWidgets('finishing the picture shows the win panel and plays again', (
@@ -114,7 +127,6 @@ void main() {
     await tester.pump();
 
     expect(find.text(GamesTexts.won), findsNothing);
-    expect(find.text(GamesTexts.puzzleMessageStart), findsOneWidget);
     expect(find.text('2:00'), findsOneWidget);
   });
 

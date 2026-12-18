@@ -1,99 +1,179 @@
 import 'dart:async';
+
 import 'package:flutter/material.dart';
+
+import '../communication/services/flutter_tts_speech_service.dart';
+import '../communication/services/speech_service.dart';
+import '../games/widgets/clock_pauses_in_background.dart';
+import 'data/routine_progress_storage.dart';
+import 'logic/routine_day_progress.dart';
+import 'logic/routine_step_clock.dart';
 import 'routine_model.dart';
 
+/// Guides the child through one routine, one step at a time, with a
+/// countdown for each step (requirement 8.3).
+///
+/// - "خلصت" moves to the next step.
+/// - When the time ends the child is asked aloud whether more time is
+///   needed, with two large buttons (requirement 8.4, [RoutineStepClock]).
+/// - The timer can be paused, and "كل الخطوات" goes back to the list of
+///   steps at any time (requirement 8.5).
+/// - The timer stops while the app is in the background (requirement 17.2).
+/// - Every step is saved at once, so the child can continue later today
+///   from the same step, with a new timer (requirements 4.2, 18.4).
+///
+/// Pops with true when the whole routine is finished.
 class GenericRoutineActiveScreen extends StatefulWidget {
-  final RoutineData routine;
-
   const GenericRoutineActiveScreen({
     super.key,
     required this.routine,
+    required this.progress,
+    this.storage = const SharedPreferencesRoutineProgressStorage(),
+    this.speech,
   });
 
+  final RoutineData routine;
+  final RoutineDayProgress progress;
+  final RoutineProgressStorage storage;
+
+  /// Reads the questions aloud; the phone's voice when not given.
+  final SpeechService? speech;
+
   @override
-  State<GenericRoutineActiveScreen> createState() => _GenericRoutineActiveScreenState();
+  State<GenericRoutineActiveScreen> createState() =>
+      _GenericRoutineActiveScreenState();
 }
 
-class _GenericRoutineActiveScreenState extends State<GenericRoutineActiveScreen> {
-  int currentStepIndex = 0;
-  int remainingSeconds = 0;
+class _GenericRoutineActiveScreenState extends State<GenericRoutineActiveScreen>
+    with ClockPausesInBackground<GenericRoutineActiveScreen> {
+  static const String _askWithTime = 'الوقت خلص. خلصت؟ ولا محتاج وقت كمان؟';
+  static const String _askNoTime = 'الوقت خلص. خلصت؟';
+
+  late final SpeechService _speech = widget.speech ?? FlutterTtsSpeechService();
+  late int currentStepIndex;
+  late RoutineStepClock _clock;
   bool isPaused = false;
+  bool _isFinishing = false;
   Timer? _timer;
+
+  RoutineData get routine => widget.routine;
+  RoutineRun get _run => widget.progress.runOf(routine.id);
+
+  @override
+  Timer? get clock => _timer;
 
   @override
   void initState() {
     super.initState();
-    _startTimer();
+    currentStepIndex = _run.currentStep.clamp(0, routine.steps.length - 1);
+    _clock = RoutineStepClock(routine.steps[currentStepIndex].seconds);
+    startClock();
   }
 
-  void _startTimer() {
-    remainingSeconds = widget.routine.steps[currentStepIndex].seconds;
+  @override
+  void startClock() {
     _timer?.cancel();
-    _timer = Timer.periodic(const Duration(seconds: 1), (timer) {
-      if (!isPaused) {
-        setState(() {
-          if (remainingSeconds > 0) {
-            remainingSeconds--;
-          } else {
-            _nextStep();
-          }
-        });
-      }
-    });
+    _timer = Timer.periodic(const Duration(seconds: 1), (_) => _onSecond());
   }
 
-  void _nextStep() {
-    if (currentStepIndex < widget.routine.steps.length - 1) {
-      setState(() {
-        currentStepIndex++;
-        _startTimer();
-      });
-    } else {
-      _timer?.cancel();
-      showDialog(
-        context: context,
-        barrierDismissible: false,
-        builder: (context) => AlertDialog(
-          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
-          title: const Text('برافو عليك! 🎉', textAlign: TextAlign.center, style: TextStyle(color: Color(0xFF1B4D2E), fontWeight: FontWeight.bold)),
-          content: Text('خلصت روتين ${widget.routine.title} براحتك وبنجاح يا بطل!', textAlign: TextAlign.center, style: const TextStyle(fontSize: 16)),
-          actions: [
-            Center(
-              child: ElevatedButton(
-                style: ElevatedButton.styleFrom(
-                  backgroundColor: const Color(0xFF1B4D2E),
-                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
-                ),
-                onPressed: () {
-                  Navigator.pop(context);
-                  Navigator.pop(context, true);
-                },
-                child: const Text('حسناً', style: TextStyle(color: Colors.white)),
-              ),
-            ),
-          ],
-        ),
-      );
+  void _onSecond() {
+    if (isPaused || _isFinishing) return;
+    final event = _clock.tick();
+    setState(() {});
+    switch (event) {
+      case StepClockEvent.none:
+        break;
+      case StepClockEvent.askForMoreTime:
+        _speech.speak(_clock.canAddTime ? _askWithTime : _askNoTime);
+      case StepClockEvent.moveToNextStep:
+        _goToNextStep(finished: false);
     }
+  }
+
+  void _addTime() {
+    if (!_clock.addTime()) return;
+    _speech.stop();
+    setState(() {});
+  }
+
+  void _togglePause() => setState(() => isPaused = !isPaused);
+
+  Future<void> _goToNextStep({required bool finished}) async {
+    if (_isFinishing) return;
+    _speech.stop();
+    final isLastStep = currentStepIndex == routine.steps.length - 1;
+    if (isLastStep) {
+      _isFinishing = true;
+      _timer?.cancel();
+      widget.progress.completeRoutine(routine.id);
+      await widget.storage.write(widget.progress);
+      if (!mounted) return;
+      await _showCompletion();
+      return;
+    }
+
+    final next = currentStepIndex + 1;
+    if (finished) {
+      widget.progress.finishStep(routine.id, currentStepIndex, next);
+    } else {
+      widget.progress.moveTo(routine.id, next);
+    }
+    setState(() {
+      currentStepIndex = next;
+      _clock = RoutineStepClock(routine.steps[next].seconds);
+      isPaused = false;
+    });
+    await widget.storage.write(widget.progress);
+  }
+
+  Future<void> _showCompletion() {
+    _speech.speak('برافو عليك! خلصت ${routine.title}.');
+    return showDialog<void>(
+      context: context,
+      barrierDismissible: false,
+      builder: (dialogContext) => AlertDialog(
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
+        title: const Text('برافو عليك! 🎉', textAlign: TextAlign.center, style: TextStyle(color: Color(0xFF1B4D2E), fontWeight: FontWeight.bold)),
+        content: Text('خلصت روتين ${routine.title} براحتك وبنجاح يا بطل! ⭐', textAlign: TextAlign.center, style: const TextStyle(fontSize: 16)),
+        actions: [
+          Center(
+            child: ElevatedButton(
+              style: ElevatedButton.styleFrom(
+                backgroundColor: const Color(0xFF1B4D2E),
+                minimumSize: const Size(120, 56),
+                shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
+              ),
+              onPressed: () {
+                Navigator.pop(dialogContext);
+                Navigator.pop(context, true);
+              },
+              child: const Text('حسناً', style: TextStyle(color: Colors.white, fontSize: 16, fontWeight: FontWeight.bold)),
+            ),
+          ),
+        ],
+      ),
+    );
   }
 
   @override
   void dispose() {
     _timer?.cancel();
+    _speech.stop();
     super.dispose();
   }
 
   String _formatTime(int seconds) {
-    int minutes = seconds ~/ 60;
-    int secs = seconds % 60;
+    final minutes = seconds ~/ 60;
+    final secs = seconds % 60;
     return '$minutes:${secs.toString().padLeft(2, '0')}';
   }
 
   @override
   Widget build(BuildContext context) {
-    final currentStep = widget.routine.steps[currentStepIndex];
-    final bool isLastStep = currentStepIndex == widget.routine.steps.length - 1;
-    final nextStepTitle = !isLastStep ? widget.routine.steps[currentStepIndex + 1].title : 'النشاط التالي';
+    final currentStep = routine.steps[currentStepIndex];
+    final isLastStep = currentStepIndex == routine.steps.length - 1;
+    final nextStepTitle = !isLastStep ? routine.steps[currentStepIndex + 1].title : '';
+    final guidance = 'دلوقتي: ${currentStep.title}';
 
     return Scaffold(
       backgroundColor: Colors.white,
@@ -111,7 +191,7 @@ class _GenericRoutineActiveScreenState extends State<GenericRoutineActiveScreen>
                   Expanded(
                     child: Center(
                       child: Text(
-                        isLastStep ? 'الخطوة الأخيرة' : 'الصبح',
+                        isLastStep ? 'الخطوة الأخيرة' : routine.title,
                         style: const TextStyle(fontSize: 20, fontWeight: FontWeight.bold, color: Color(0xFF1E2A44)),
                       ),
                     ),
@@ -136,13 +216,16 @@ class _GenericRoutineActiveScreenState extends State<GenericRoutineActiveScreen>
                         children: [
                           Container(
                             decoration: const BoxDecoration(color: Color(0xFFE3F6E8), shape: BoxShape.circle),
-                            child: IconButton(icon: const Icon(Icons.volume_up_rounded, color: Color(0xFF4CBB7F)), onPressed: () {}),
+                            child: IconButton(
+                              icon: const Icon(Icons.volume_up_rounded, color: Color(0xFF4CBB7F)),
+                              onPressed: () => _speech.speak(guidance),
+                            ),
                           ),
                           const SizedBox(width: 12),
-                          const Expanded(
+                          Expanded(
                             child: Text(
-                              'ده جدول الصبح. هنعمل كل حاجة بالترتيب وبهدوء.',
-                              style: TextStyle(fontSize: 14, fontWeight: FontWeight.bold, color: Color(0xFF1B4D2E)),
+                              guidance,
+                              style: const TextStyle(fontSize: 15, fontWeight: FontWeight.bold, color: Color(0xFF1B4D2E)),
                             ),
                           ),
                           const CircleAvatar(backgroundColor: Color(0xFFFFE0B2), child: Text('🐻', style: TextStyle(fontSize: 20))),
@@ -159,150 +242,79 @@ class _GenericRoutineActiveScreenState extends State<GenericRoutineActiveScreen>
                       ),
                       child: Column(
                         children: [
-                          // شريط الدوائر العلوية مغلف بـ SingleChildScrollView أفقي لمنع الـ Overflow تماماً
-                          SingleChildScrollView(
-                            scrollDirection: Axis.horizontal,
-                            child: Row(
-                              mainAxisAlignment: MainAxisAlignment.center,
-                              children: List.generate(widget.routine.steps.length, (index) {
-                                bool isActive = index == currentStepIndex;
-                                final step = widget.routine.steps[index];
-                                return Container(
-                                  margin: const EdgeInsets.symmetric(horizontal: 4),
-                                  padding: const EdgeInsets.all(4),
-                                  decoration: BoxDecoration(
-                                    shape: BoxShape.circle,
-                                    border: Border.all(color: isActive ? const Color(0xFF1B4D2E) : Colors.transparent, width: 2),
-                                  ),
-                                  child: CircleAvatar(
-                                    radius: 16,
-                                    backgroundColor: Colors.white,
-                                    child: step.imagePath != null
-                                        ? Image.asset(step.imagePath!, width: 18, height: 18, errorBuilder: (_, __, ___) => Icon(widget.routine.icon, size: 14))
-                                        : Icon(step.iconData ?? widget.routine.icon, size: 14, color: const Color(0xFF4CBB7F)),
-                                  ),
-                                );
-                              }),
-                            ),
+                          _StepDots(
+                            routine: routine,
+                            currentIndex: currentStepIndex,
+                            doneSteps: _run.doneSteps,
                           ),
                           const SizedBox(height: 16),
-
-                          Container(
-                            width: double.infinity,
-                            padding: const EdgeInsets.symmetric(vertical: 20, horizontal: 16),
-                            decoration: BoxDecoration(
-                              color: Colors.white,
-                              borderRadius: BorderRadius.circular(24),
-                              boxShadow: [BoxShadow(color: Colors.black.withOpacity(0.04), blurRadius: 8, offset: const Offset(0, 3))],
-                            ),
-                            child: Column(
-                              children: [
-                                Text('خطوة ${currentStepIndex + 1} من ${widget.routine.steps.length}', style: const TextStyle(fontSize: 14, fontWeight: FontWeight.bold, color: Color(0xFF1B4D2E))),
-                                const SizedBox(height: 12),
-                                currentStep.imagePath != null
-                                    ? Image.asset(currentStep.imagePath!, width: 85, height: 85, fit: BoxFit.contain, errorBuilder: (_, __, ___) => Icon(widget.routine.icon, size: 60, color: const Color(0xFF4CBB7F)))
-                                    : Icon(currentStep.iconData ?? widget.routine.icon, size: 60, color: const Color(0xFF4CBB7F)),
-                                const SizedBox(height: 14),
-                                Text(currentStep.title, textAlign: TextAlign.center, style: const TextStyle(fontSize: 22, fontWeight: FontWeight.bold, color: Color(0xFF1B4D2E))),
-                                const SizedBox(height: 8),
-                                Text(isLastStep ? 'دي آخر خطوة، برافو!' : 'بعدها: $nextStepTitle', style: const TextStyle(fontSize: 14, color: Colors.grey, fontWeight: FontWeight.w500)),
-                              ],
-                            ),
+                          _CurrentStepCard(
+                            routine: routine,
+                            step: currentStep,
+                            index: currentStepIndex,
+                            nextTitle: nextStepTitle,
                           ),
                           const SizedBox(height: 16),
-
-                          Container(
-                            width: double.infinity,
-                            padding: const EdgeInsets.symmetric(vertical: 20, horizontal: 16),
-                            decoration: BoxDecoration(
-                              color: Colors.white,
-                              borderRadius: BorderRadius.circular(24),
-                              boxShadow: [BoxShadow(color: Colors.black.withOpacity(0.04), blurRadius: 8, offset: const Offset(0, 3))],
+                          _TimerCard(
+                            text: _formatTime(_clock.remainingSeconds),
+                            fraction: _clock.fractionLeft,
+                            isPaused: isPaused && !_clock.isAsking,
+                          ),
+                          const SizedBox(height: 16),
+                          if (_clock.isAsking)
+                            _MoreTimeQuestion(
+                              canAddTime: _clock.canAddTime,
+                              extrasLeft: _clock.extrasLeft,
+                              onMoreTime: _addTime,
+                              onFinished: () => _goToNextStep(finished: true),
+                              onListen: () => _speech.speak(_clock.canAddTime ? _askWithTime : _askNoTime),
+                            )
+                          else ...[
+                            _AddMinuteButton(
+                              extrasLeft: _clock.extrasLeft,
+                              onPressed: _clock.canAddTime ? _addTime : null,
                             ),
-                            child: Column(
+                            const SizedBox(height: 12),
+                            Row(
                               children: [
-                                const Text('الوقت', style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold, color: Color(0xFF1B4D2E))),
-                                const SizedBox(height: 16),
-                                Stack(
-                                  alignment: Alignment.center,
-                                  children: [
-                                    SizedBox(
-                                      width: 130,
-                                      height: 130,
-                                      child: CircularProgressIndicator(
-                                        value: remainingSeconds / currentStep.seconds,
-                                        strokeWidth: 10,
-                                        backgroundColor: const Color(0xFFE8F5E9),
-                                        valueColor: const AlwaysStoppedAnimation<Color>(Color(0xFF4CBB7F)),
-                                      ),
+                                Semantics(
+                                  button: true,
+                                  label: isPaused ? 'كمّل الوقت' : 'وقّف الوقت',
+                                  child: GestureDetector(
+                                    onTap: _togglePause,
+                                    child: Container(
+                                      width: 64,
+                                      height: 64,
+                                      decoration: BoxDecoration(color: Colors.white, shape: BoxShape.circle, border: Border.all(color: const Color(0xFF4CBB7F), width: 2)),
+                                      child: Icon(isPaused ? Icons.play_arrow_rounded : Icons.pause_rounded, color: const Color(0xFF1B4D2E), size: 32),
                                     ),
-                                    Text(_formatTime(remainingSeconds), style: const TextStyle(fontSize: 32, fontWeight: FontWeight.bold, color: Color(0xFF1B4D2E))),
-                                  ],
+                                  ),
+                                ),
+                                const SizedBox(width: 14),
+                                Expanded(
+                                  child: _BigButton(
+                                    label: 'خلصت',
+                                    icon: Icons.check_rounded,
+                                    filled: true,
+                                    onPressed: () => _goToNextStep(finished: true),
+                                  ),
                                 ),
                               ],
                             ),
-                          ),
-                          const SizedBox(height: 20),
-
-                          Row(
-                            mainAxisAlignment: MainAxisAlignment.center,
-                            children: [
-                              GestureDetector(
-                                onTap: () => setState(() => isPaused = !isPaused),
-                                child: Container(
-                                  width: 52,
-                                  height: 52,
-                                  decoration: BoxDecoration(color: Colors.white, shape: BoxShape.circle, border: Border.all(color: const Color(0xFF4CBB7F), width: 2)),
-                                  child: Icon(isPaused ? Icons.play_arrow_rounded : Icons.pause_rounded, color: const Color(0xFF1B4D2E), size: 28),
-                                ),
-                              ),
-                              const SizedBox(width: 14),
-                              Expanded(
-                                child: ElevatedButton(
-                                  style: ElevatedButton.styleFrom(
-                                    backgroundColor: const Color(0xFF1B4D2E),
-                                    padding: const EdgeInsets.symmetric(vertical: 14),
-                                    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(30)),
-                                  ),
-                                  onPressed: _nextStep,
-                                  child: Row(
-                                    mainAxisAlignment: MainAxisAlignment.center,
-                                    children: [
-                                      Text(isLastStep ? 'خلصت!' : 'عملتها', style: const TextStyle(fontSize: 18, fontWeight: FontWeight.bold, color: Colors.white)),
-                                      const SizedBox(width: 8),
-                                      const Icon(Icons.check_rounded, color: Colors.white, size: 24),
-                                    ],
-                                  ),
-                                ),
-                              ),
-                            ],
-                          ),
+                          ],
                           const SizedBox(height: 12),
                           SizedBox(
                             width: double.infinity,
-                            child: OutlinedButton(
+                            child: OutlinedButton.icon(
                               style: OutlinedButton.styleFrom(
                                 side: const BorderSide(color: Color(0xFF4CBB7F), width: 2),
-                                padding: const EdgeInsets.symmetric(vertical: 12),
-                                shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(30)),
-                                backgroundColor: Colors.white,
-                              ),
-                              onPressed: () => setState(() => remainingSeconds += 15),
-                              child: const Text('+ 15 ثانية', style: TextStyle(color: Color(0xFF1B4D2E), fontSize: 16, fontWeight: FontWeight.bold)),
-                            ),
-                          ),
-                          const SizedBox(height: 10),
-                          SizedBox(
-                            width: double.infinity,
-                            child: OutlinedButton(
-                              style: OutlinedButton.styleFrom(
-                                side: const BorderSide(color: Color(0xFF4CBB7F), width: 2),
-                                padding: const EdgeInsets.symmetric(vertical: 12),
+                                minimumSize: const Size(64, 56),
                                 shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(30)),
                                 backgroundColor: Colors.white,
                               ),
                               onPressed: () => Navigator.pop(context, false),
-                              child: const Text('كل الخطوات', style: TextStyle(color: Color(0xFF1B4D2E), fontSize: 16, fontWeight: FontWeight.bold)),
+                              icon: const Icon(Icons.format_list_numbered_rtl_rounded, color: Color(0xFF1B4D2E)),
+                              label: const Text('كل الخطوات', style: TextStyle(color: Color(0xFF1B4D2E), fontSize: 16, fontWeight: FontWeight.bold)),
                             ),
                           ),
                         ],
@@ -315,6 +327,301 @@ class _GenericRoutineActiveScreenState extends State<GenericRoutineActiveScreen>
           ],
         ),
       ),
+    );
+  }
+}
+
+class _StepDots extends StatelessWidget {
+  const _StepDots({required this.routine, required this.currentIndex, required this.doneSteps});
+
+  final RoutineData routine;
+  final int currentIndex;
+  final Set<int> doneSteps;
+
+  @override
+  Widget build(BuildContext context) {
+    return SingleChildScrollView(
+      scrollDirection: Axis.horizontal,
+      child: Row(
+        mainAxisAlignment: MainAxisAlignment.center,
+        children: List.generate(routine.steps.length, (index) {
+          final isActive = index == currentIndex;
+          final isDone = doneSteps.contains(index);
+          final step = routine.steps[index];
+          return Container(
+            margin: const EdgeInsets.symmetric(horizontal: 4),
+            padding: const EdgeInsets.all(4),
+            decoration: BoxDecoration(
+              shape: BoxShape.circle,
+              border: Border.all(color: isActive ? const Color(0xFF1B4D2E) : Colors.transparent, width: 2),
+            ),
+            child: CircleAvatar(
+              radius: 16,
+              backgroundColor: isDone ? const Color(0xFF4CBB7F) : Colors.white,
+              child: isDone
+                  ? const Icon(Icons.check_rounded, size: 18, color: Colors.white)
+                  : step.imagePath != null
+                      ? Image.asset(step.imagePath!, width: 18, height: 18, errorBuilder: (_, __, ___) => Icon(routine.icon, size: 14))
+                      : Icon(step.iconData ?? routine.icon, size: 14, color: const Color(0xFF4CBB7F)),
+            ),
+          );
+        }),
+      ),
+    );
+  }
+}
+
+class _CurrentStepCard extends StatelessWidget {
+  const _CurrentStepCard({required this.routine, required this.step, required this.index, required this.nextTitle});
+
+  final RoutineData routine;
+  final RoutineStep step;
+  final int index;
+  final String nextTitle;
+
+  @override
+  Widget build(BuildContext context) {
+    final nextStep = index + 1 < routine.steps.length ? routine.steps[index + 1] : null;
+    final minutes = step.seconds ~/ 60;
+    final secs = step.seconds % 60;
+    final estimate = secs == 0 ? '$minutes دقيقة' : '$minutes:${secs.toString().padLeft(2, '0')} دقيقة';
+
+    return Container(
+      width: double.infinity,
+      padding: const EdgeInsets.symmetric(vertical: 20, horizontal: 16),
+      decoration: BoxDecoration(
+        color: Colors.white,
+        borderRadius: BorderRadius.circular(24),
+        boxShadow: [BoxShadow(color: Colors.black.withOpacity(0.04), blurRadius: 8, offset: const Offset(0, 3))],
+      ),
+      child: Column(
+        children: [
+          Text('خطوة ${index + 1} من ${routine.steps.length}', style: const TextStyle(fontSize: 14, fontWeight: FontWeight.bold, color: Color(0xFF1B4D2E))),
+          const SizedBox(height: 12),
+          step.imagePath != null
+              ? Image.asset(step.imagePath!, width: 110, height: 110, fit: BoxFit.contain, errorBuilder: (_, __, ___) => Icon(routine.icon, size: 60, color: const Color(0xFF4CBB7F)))
+              : Icon(step.iconData ?? routine.icon, size: 60, color: const Color(0xFF4CBB7F)),
+          const SizedBox(height: 14),
+          Text(step.title, textAlign: TextAlign.center, style: const TextStyle(fontSize: 22, fontWeight: FontWeight.bold, color: Color(0xFF1B4D2E))),
+          const SizedBox(height: 6),
+          Row(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              const Icon(Icons.schedule_rounded, size: 18, color: Colors.grey),
+              const SizedBox(width: 4),
+              Text('حوالي $estimate', style: const TextStyle(fontSize: 13, color: Colors.grey, fontWeight: FontWeight.w600)),
+            ],
+          ),
+          const SizedBox(height: 12),
+          if (nextStep == null)
+            const Text('دي آخر خطوة، برافو!', style: TextStyle(fontSize: 14, color: Colors.grey, fontWeight: FontWeight.w500))
+          else
+            Row(
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: [
+                const Text('بعدها: ', style: TextStyle(fontSize: 14, color: Colors.grey, fontWeight: FontWeight.w500)),
+                if (nextStep.imagePath != null)
+                  Image.asset(nextStep.imagePath!, width: 28, height: 28, errorBuilder: (_, __, ___) => const SizedBox.shrink())
+                else
+                  Icon(nextStep.iconData ?? routine.icon, size: 24, color: const Color(0xFF4CBB7F)),
+                const SizedBox(width: 6),
+                Flexible(child: Text(nextTitle, style: const TextStyle(fontSize: 14, color: Colors.grey, fontWeight: FontWeight.w600))),
+              ],
+            ),
+        ],
+      ),
+    );
+  }
+}
+
+class _TimerCard extends StatelessWidget {
+  const _TimerCard({required this.text, required this.fraction, required this.isPaused});
+
+  final String text;
+  final double fraction;
+  final bool isPaused;
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      width: double.infinity,
+      padding: const EdgeInsets.symmetric(vertical: 20, horizontal: 16),
+      decoration: BoxDecoration(
+        color: Colors.white,
+        borderRadius: BorderRadius.circular(24),
+        boxShadow: [BoxShadow(color: Colors.black.withOpacity(0.04), blurRadius: 8, offset: const Offset(0, 3))],
+      ),
+      child: Column(
+        children: [
+          Text(isPaused ? 'الوقت واقف ⏸' : 'الوقت', style: const TextStyle(fontSize: 18, fontWeight: FontWeight.bold, color: Color(0xFF1B4D2E))),
+          const SizedBox(height: 16),
+          Stack(
+            alignment: Alignment.center,
+            children: [
+              SizedBox(
+                width: 130,
+                height: 130,
+                child: CircularProgressIndicator(
+                  value: fraction,
+                  strokeWidth: 10,
+                  backgroundColor: const Color(0xFFE8F5E9),
+                  valueColor: const AlwaysStoppedAnimation<Color>(Color(0xFF4CBB7F)),
+                ),
+              ),
+              Text(text, style: const TextStyle(fontSize: 32, fontWeight: FontWeight.bold, color: Color(0xFF1B4D2E))),
+            ],
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+/// The question when the time of a step ends (requirement 8.4).
+class _MoreTimeQuestion extends StatelessWidget {
+  const _MoreTimeQuestion({
+    required this.canAddTime,
+    required this.extrasLeft,
+    required this.onMoreTime,
+    required this.onFinished,
+    required this.onListen,
+  });
+
+  final bool canAddTime;
+  final int extrasLeft;
+  final VoidCallback onMoreTime;
+  final VoidCallback onFinished;
+  final VoidCallback onListen;
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      width: double.infinity,
+      padding: const EdgeInsets.all(18),
+      decoration: BoxDecoration(
+        color: Colors.white,
+        borderRadius: BorderRadius.circular(24),
+        border: Border.all(color: const Color(0xFFFFB74D), width: 2),
+      ),
+      child: Column(
+        children: [
+          Row(
+            children: [
+              IconButton(
+                onPressed: onListen,
+                icon: const Icon(Icons.volume_up_rounded, color: Color(0xFF4CBB7F)),
+              ),
+              const Text('⏰', style: TextStyle(fontSize: 28)),
+              const SizedBox(width: 8),
+              Expanded(
+                child: Text(
+                  canAddTime ? 'الوقت خلص! خلصت ولا محتاج وقت كمان؟' : 'الوقت خلص! خلصت؟',
+                  style: const TextStyle(fontSize: 18, fontWeight: FontWeight.bold, color: Color(0xFF1B4D2E)),
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 16),
+          Row(
+            children: [
+              // Both buttons always show (8.4); "وقت كمان" is greyed out once
+              // the two extra minutes of this step are used.
+              Expanded(
+                child: _BigButton(
+                  label: canAddTime ? 'وقت كمان ($extrasLeft)' : 'وقت كمان',
+                  icon: Icons.more_time_rounded,
+                  filled: false,
+                  onPressed: canAddTime ? onMoreTime : null,
+                ),
+              ),
+              const SizedBox(width: 12),
+              Expanded(
+                child: _BigButton(
+                  label: 'خلصت',
+                  icon: Icons.check_rounded,
+                  filled: true,
+                  onPressed: onFinished,
+                ),
+              ),
+            ],
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+/// "+ دقيقة" while the timer counts: one more minute for this step, at most
+/// twice per step (requirement 8.4). Shows how many are left.
+class _AddMinuteButton extends StatelessWidget {
+  const _AddMinuteButton({required this.extrasLeft, required this.onPressed});
+
+  final int extrasLeft;
+  final VoidCallback? onPressed;
+
+  @override
+  Widget build(BuildContext context) {
+    const dark = Color(0xFF1B4D2E);
+    final enabled = onPressed != null;
+    return SizedBox(
+      width: double.infinity,
+      child: OutlinedButton.icon(
+        style: OutlinedButton.styleFrom(
+          side: BorderSide(color: enabled ? const Color(0xFF4CBB7F) : Colors.grey.shade300, width: 2),
+          backgroundColor: Colors.white,
+          minimumSize: const Size(64, 64),
+          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(30)),
+        ),
+        onPressed: onPressed,
+        icon: Icon(Icons.more_time_rounded, color: enabled ? dark : Colors.grey, size: 26),
+        label: Text(
+          enabled ? '+ دقيقة  (فاضل $extrasLeft)' : 'خلّصت الدقايق الزيادة',
+          style: TextStyle(fontSize: 17, fontWeight: FontWeight.bold, color: enabled ? dark : Colors.grey),
+        ),
+      ),
+    );
+  }
+}
+
+class _BigButton extends StatelessWidget {
+  const _BigButton({required this.label, required this.icon, required this.filled, required this.onPressed});
+
+  final String label;
+  final IconData icon;
+  final bool filled;
+  final VoidCallback? onPressed;
+
+  @override
+  Widget build(BuildContext context) {
+    final dark = onPressed == null ? Colors.grey : const Color(0xFF1B4D2E);
+    final content = Row(
+      mainAxisAlignment: MainAxisAlignment.center,
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        Icon(icon, color: filled ? Colors.white : dark, size: 26),
+        const SizedBox(width: 8),
+        Flexible(
+          child: Text(label, style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold, color: filled ? Colors.white : dark)),
+        ),
+      ],
+    );
+    final shape = RoundedRectangleBorder(borderRadius: BorderRadius.circular(30));
+    if (filled) {
+      return ElevatedButton(
+        style: ElevatedButton.styleFrom(backgroundColor: const Color(0xFF1B4D2E), minimumSize: const Size(64, 64), shape: shape),
+        onPressed: onPressed,
+        child: content,
+      );
+    }
+    return OutlinedButton(
+      style: OutlinedButton.styleFrom(
+        side: BorderSide(color: onPressed == null ? Colors.grey.shade300 : const Color(0xFF4CBB7F), width: 2),
+        backgroundColor: Colors.white,
+        minimumSize: const Size(64, 64),
+        shape: shape,
+      ),
+      onPressed: onPressed,
+      child: content,
     );
   }
 }

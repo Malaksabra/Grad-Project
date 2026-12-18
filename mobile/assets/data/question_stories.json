@@ -1,20 +1,49 @@
 {
-  "version": 2,
-  "gender": "boy",
-  "myStory": { "title": "حكايتي", "button": "حكايتي" },
+  "version": 3,
+  "myStory": {
+    "title": "حكايتي",
+    "button": "حكايتي"
+  },
   "stories": [
+    {
+      "id": "play_with_friend",
+      "title": "ألعب مع صاحبي",
+      "cardImage": "assets/images/social_situations/play_with_friend.png",
+      "status": "placeholder",
+      "pages": []
+    },
+    {
+      "id": "creative_turns",
+      "title": "دوري ودورك الإبداعي",
+      "cardImage": "assets/images/social_situations/creative_turns.png",
+      "status": "placeholder",
+      "pages": []
+    },
     {
       "id": "sharing",
       "title": "أشارك",
+      "cardImage": "assets/images/social_situations/share.png",
       "status": "ready",
       "pages": [
         {
           "image": "assets/stories/sharing/p1.jpeg",
           "question": "صاحبي حاسس بإيه؟",
           "choices": [
-            { "label": "زعلان", "image": "assets/emotions/sad.jpeg", "correct": true },
-            { "label": "فرحان", "image": "assets/emotions/happy.jpeg", "correct": false },
-            { "label": "خايف", "image": "assets/emotions/scared.jpeg", "correct": false }
+            {
+              "label": "زعلان",
+              "image": "assets/emotions/sad.jpeg",
+              "correct": true
+            },
+            {
+              "label": "فرحان",
+              "image": "assets/emotions/happy.jpeg",
+              "correct": false
+            },
+            {
+              "label": "خايف",
+              "image": "assets/emotions/scared.jpeg",
+              "correct": false
+            }
           ],
           "storyLine": "أنا معايا ألوان كتير، وصاحبي معاه ولا لون، وهو زعلان."
         },
@@ -22,9 +51,21 @@
           "image": "assets/stories/sharing/p2.jpeg",
           "question": "أنا أعمل إيه؟",
           "choices": [
-            { "label": "أديه لون", "image": null, "correct": true },
-            { "label": "أخبّي الألوان", "image": null, "correct": false },
-            { "label": "أمشي", "image": null, "correct": false }
+            {
+              "label": "أديه لون",
+              "image": null,
+              "correct": true
+            },
+            {
+              "label": "أخبّي الألوان",
+              "image": null,
+              "correct": false
+            },
+            {
+              "label": "أمشي",
+              "image": null,
+              "correct": false
+            }
           ],
           "storyLine": "أنا ادّيت صاحبي لون وقلت له: اتفضل. وهو قال لي: شكراً."
         },
@@ -32,9 +73,21 @@
           "image": "assets/stories/sharing/p3.jpeg",
           "question": "أنا وصاحبي حاسين بإيه؟",
           "choices": [
-            { "label": "فرحانين", "image": "assets/emotions/happy.jpeg", "correct": true },
-            { "label": "زعلانين", "image": "assets/emotions/sad.jpeg", "correct": false },
-            { "label": "غضبانين", "image": "assets/emotions/angry.jpeg", "correct": false }
+            {
+              "label": "فرحانين",
+              "image": "assets/emotions/happy.jpeg",
+              "correct": true
+            },
+            {
+              "label": "زعلانين",
+              "image": "assets/emotions/sad.jpeg",
+              "correct": false
+            },
+            {
+              "label": "غضبانين",
+              "image": "assets/emotions/angry.jpeg",
+              "correct": false
+            }
           ],
           "storyLine": "لما شاركت، أنا وصاحبي فرحنا سوا."
         }
@@ -43,15 +96,28 @@
     {
       "id": "feelings",
       "title": "أفهم مشاعر غيري",
+      "cardImage": "assets/images/social_situations/understand_feelings.png",
       "status": "ready",
       "pages": [
         {
           "image": "assets/stories/feelings/f1.jpeg",
           "question": "إيه اللي حصل للعبة صاحبي؟",
           "choices": [
-            { "label": "اتكسرت", "image": null, "correct": true },
-            { "label": "ضاعت", "image": null, "correct": false },
-            { "label": "اتغسلت", "image": null, "correct": false }
+            {
+              "label": "اتكسرت",
+              "image": null,
+              "correct": true
+            },
+            {
+              "label": "ضاعت",
+              "image": null,
+              "correct": false
+            },
+            {
+              "label": "اتغسلت",
+              "image": null,
+              "correct": false
+            }
           ],
           "storyLine": "لعبة صاحبي اتكسرت."
         },
@@ -59,9 +125,21 @@
           "image": "assets/stories/feelings/f2.jpeg",
           "question": "صاحبي حاسس بإيه؟",
           "choices": [
-            { "label": "زعلان", "image": "assets/emotions/sad.jpeg", "correct": true },
-            { "label": "فرحان", "image": "assets/emotions/happy.jpeg", "correct": false },
-            { "label": "خايف", "image": "assets/emotions/scared.jpeg", "correct": false }
+            {
+              "label": "زعلان",
+              "image": "assets/emotions/sad.jpeg",
+              "correct": true
+            },
+            {
+              "label": "فرحان",
+              "image": "assets/emotions/happy.jpeg",
+              "correct": false
+            },
+            {
+              "label": "خايف",
+              "image": "assets/emotions/scared.jpeg",
+              "correct": false
+            }
           ],
           "storyLine": "صاحبي زعلان، وشه حزين وبيعيّط."
         },
@@ -69,9 +147,21 @@
           "image": "assets/stories/feelings/f3.jpeg",
           "question": "أنا أعمل إيه؟",
           "choices": [
-            { "label": "أسأله: مالك؟", "image": null, "correct": true },
-            { "label": "أضحك عليه", "image": null, "correct": false },
-            { "label": "أمشي", "image": null, "correct": false }
+            {
+              "label": "أسأله: مالك؟",
+              "image": null,
+              "correct": true
+            },
+            {
+              "label": "أضحك عليه",
+              "image": null,
+              "correct": false
+            },
+            {
+              "label": "أمشي",
+              "image": null,
+              "correct": false
+            }
           ],
           "storyLine": "أنا بصيت على صاحبي وسألته بلطف: مالك؟ وقلت له: أنا معاك."
         },
@@ -79,15 +169,25 @@
           "image": "assets/stories/feelings/f4.jpeg",
           "question": "صاحبي حاسس بإيه دلوقتي؟",
           "choices": [
-            { "label": "مبسوط", "image": "assets/emotions/happy.jpeg", "correct": true },
-            { "label": "زعلان", "image": "assets/emotions/sad.jpeg", "correct": false },
-            { "label": "خايف", "image": "assets/emotions/scared.jpeg", "correct": false }
+            {
+              "label": "مبسوط",
+              "image": "assets/emotions/happy.jpeg",
+              "correct": true
+            },
+            {
+              "label": "زعلان",
+              "image": "assets/emotions/sad.jpeg",
+              "correct": false
+            },
+            {
+              "label": "خايف",
+              "image": "assets/emotions/scared.jpeg",
+              "correct": false
+            }
           ],
           "storyLine": "صاحبي حس بتحسن، وأنا كمان فرحان."
         }
       ]
-    },
-    { "id": "story_3", "title": "PLACEHOLDER", "status": "placeholder", "pages": [] },
-    { "id": "story_4", "title": "PLACEHOLDER", "status": "placeholder", "pages": [] }
+    }
   ]
 }

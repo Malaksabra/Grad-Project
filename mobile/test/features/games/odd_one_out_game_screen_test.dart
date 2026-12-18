@@ -46,14 +46,13 @@ void main() {
     _useTallScreen(tester);
     await tester.pumpWidget(_screen());
 
-    expect(find.text(GamesTexts.oddMessageStart), findsOneWidget);
     expect(find.text(GamesTexts.roundOf(1, 3)), findsOneWidget);
     for (var i = 0; i < OddOneOutLevel.all[_levelIndex].items; i++) {
       expect(find.byKey(ValueKey('item_$i')), findsOneWidget);
     }
   });
 
-  testWidgets('a wrong picture gives a kind message and the round goes on', (
+  testWidgets('a wrong picture shows try again and the round goes on', (
     tester,
   ) async {
     _useTallScreen(tester);
@@ -62,7 +61,8 @@ void main() {
 
     await _tapItem(tester, wrong);
 
-    expect(find.text(GamesTexts.oddMessageWrong), findsOneWidget);
+    await tester.pump(const Duration(milliseconds: 300));
+    expect(find.text(GamesTexts.feedbackTryAgain), findsOneWidget);
     expect(find.text(GamesTexts.roundOf(1, 3)), findsOneWidget);
   });
 
@@ -73,13 +73,13 @@ void main() {
     await tester.pumpWidget(_screen());
 
     await _tapItem(tester, _odd(_mirror()));
-    expect(find.text(GamesTexts.oddMessageCorrect), findsOneWidget);
+    await tester.pump(const Duration(milliseconds: 300));
+    expect(find.byKey(const ValueKey('feedback_balloons')), findsOneWidget);
     expect(find.text(GamesTexts.roundOf(1, 3)), findsOneWidget);
 
-    await tester.pump(const Duration(milliseconds: 1300));
+    await tester.pump(const Duration(milliseconds: 1000));
 
     expect(find.text(GamesTexts.roundOf(2, 3)), findsOneWidget);
-    expect(find.text(GamesTexts.oddMessageStart), findsOneWidget);
   });
 
   testWidgets('finding the different picture in every round wins', (

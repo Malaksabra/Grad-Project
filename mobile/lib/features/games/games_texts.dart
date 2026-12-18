@@ -5,11 +5,11 @@ class GamesTexts {
   // Games list page.
   static const String sectionTitle = 'الألعاب';
   static const String sectionSubtitle = 'ألعب وأفكّر';
-  static const String memoryCardsTitle = 'Memory cards';
-  static const String puzzleTitle = 'Puzzle';
-  static const String oddOneOutTitle = 'Odd one out';
-  static const String circuitTitle = 'Connect circuit';
-  static const String colorCodeTitle = 'Guess color code';
+  static const String memoryCardsTitle = 'كروت الذاكرة';
+  static const String puzzleTitle = 'البازل';
+  static const String oddOneOutTitle = 'مين المختلف';
+  static const String circuitTitle = 'وصّل الدايرة';
+  static const String colorCodeTitle = 'خمّن كود الألوان';
 
   // Levels page.
   static const String levelsGuide =
@@ -53,53 +53,50 @@ class GamesTexts {
   static const String todayTimeLabel = 'وقت اللعب النهاردة';
   static String todayTimeSummary(String left, String limit) =>
       'فاضل $left من $limit';
-  static const String addFiveMinutes = '+ 5 دقايق';
+  static const String addMinutes = 'زوّد';
+  static const String addMinutesHint = 'كام دقيقة؟';
+  static String addMinutesNote(int left) => left == 0
+      ? 'زوّدتوا أكتر وقت ممكن النهاردة (15 دقيقة).'
+      : 'تقدروا تزوّدوا لحد $left دقيقة النهاردة.';
+  static String addMinutesError(int left) => 'اكتبوا رقم من 1 لـ $left.';
   static const String addTimeNote = 'الوقت الزيادة للنهاردة بس.';
+
+  // The games card on the parent's Home page.
+  static const String homeCardTitle = 'ألعاب الأسبوع';
+  static String homeWeeklyGame(String game) => 'لعبة الأسبوع: $game';
+  static String homeExtraGame(String game) => 'لعبة زيادة: $game';
+  static String homeNextWeekGame(String game) => 'لعبة الأسبوع الجاي: $game';
+  static String homeTimeLeft(String left) => 'وقت اللعب الباقي النهاردة: $left';
+  static const String homeReminderTitle = 'لسه مختارتوش لعبة الأسبوع الجاي';
+  static const String homeChooseGame = 'اختاروا اللعبة';
   static const String nextWeekGameLabel = 'لعبة الأسبوع الجاي';
   static String nextWeekAutomatic(String game) =>
       'لو مختارتوش، هتبقى $game تلقائي يوم السبت.';
   static const String tryGamesTitle = 'جرّبوا الألعاب';
   static String levelChipLabel(int index) => 'المستوى ${levelNames[index]}';
 
-  // Shown when the child comes back to a level left in the middle today.
-  static const String messageResume =
-      'كمّل من المكان اللي وقفت فيه. الوقت هيكمّل لما تلعب.';
+  // The reactions to the child's moves.
+  static const String feedbackGood = 'برافو!';
+  static const String feedbackTryAgain = 'معلش! جرّب تاني';
 
   // Memory game page.
   static const String gameGuide = 'نقلب كارتين ونشوف لو زي بعض. خدنا وقتنا.';
   static const String gameTitle = 'نلاقي الكروت اللي زي بعض';
-  static const String messageStart = 'الوقت بيبدأ لما تقلب أول كارت.';
-  static const String messageFlipSecond = 'اقلب كارت تاني.';
-  static const String messageMatch = 'زوج حلو!';
-  static const String messageNoMatch = 'مش زي بعض. نجرّب تاني، مفيش مشكلة.';
 
   // Puzzle game page.
   static const String puzzleGuide =
       'نختار قطعة وبعدين قطعة تانية، ونبدّلهم لحد ما الصورة تتظبط.';
   static const String puzzleGameTitle = 'نركّب الصورة';
-  static const String puzzleMessageStart = 'الوقت بيبدأ لما تختار أول قطعة.';
-  static const String puzzleMessageSecond = 'اختار قطعة تانية عشان تتبدّل.';
-  static const String puzzleMessageSwapped = 'كمّل، إنت بتقرّب!';
-  static const String puzzleMessageCancel = 'تمام، اختار قطعة تانية.';
 
   // "Connect the circuit" game page.
   static const String circuitGuide =
       'نلف المربعات عشان الكهربا توصل من الدايرة الزرقا للّمبة.';
   static const String circuitGameTitle = 'نوصّل الكهربا';
-  static const String circuitMessageStart = 'اضغط على مربع عشان تلفّه.';
-  static const String circuitMessageTurned = 'كمّل لفّ لحد ما اللمبة تنوّر.';
   static const String circuitTileLabel = 'لفّ المربع';
 
   // "Guess the color code" game page.
   static const String codeGuide = 'نحط ألوان ونضغط "جرّب"، والعلامات بتساعدنا.';
   static const String codeGameTitle = 'الألوان المستخبية';
-  static const String codeMessageStart = 'اختار لون من تحت عشان تحطّه في الصف.';
-  static const String codeMessageKeepGoing = 'كمّل الصف.';
-  static const String codeMessageRowFull = 'الصف كمل. اضغط "جرّب".';
-  static const String codeMessageRemoved = 'تمام، اختار لون تاني.';
-  static String codeMessageChecked(int right) => right == 0
-      ? 'مفيش لون في مكانه. نجرّب ألوان تانية.'
-      : '$right في مكانهم الصح. كمّل!';
   static const String codeConfirm = 'جرّب';
   static const String codeOutOfGuesses = 'المحاولات خلصت. مفيش مشكلة!';
   static const String codeWas = 'الألوان كانت:';
@@ -118,9 +115,6 @@ class GamesTexts {
   // "Pick the different one" game page.
   static const String oddGuide = 'ندوّر على الصورة المختلفة ونضغط عليها.';
   static const String oddGameTitle = 'مين المختلف؟';
-  static const String oddMessageStart = 'اضغط على الصورة المختلفة.';
-  static const String oddMessageCorrect = 'برافو! ده المختلف.';
-  static const String oddMessageWrong = 'مش دي. جرّب تاني، مفيش مشكلة.';
   static String roundOf(int round, int rounds) => 'الجولة $round من $rounds';
 
   // End of the game.

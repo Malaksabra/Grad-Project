@@ -1,0 +1,40 @@
+import 'package:flutter_test/flutter_test.dart';
+import 'package:grad_project/features/Home/home_progress.dart';
+import 'package:grad_project/features/child_follow_up/logic/session_evaluations.dart';
+import 'package:grad_project/features/child_follow_up/models/session_evaluation.dart';
+import 'package:grad_project/features/parent_lock/data/app_data_wiper.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+
+import 'parent_lock_fakes.dart';
+
+void main() {
+  TestWidgetsFlutterBinding.ensureInitialized();
+
+  setUp(() => SharedPreferences.setMockInitialValues({}));
+
+  test('deleting all data also clears what is kept in memory', () async {
+    final sessions = SessionEvaluations.instance;
+    await sessions.save(
+      SessionEvaluation(
+        id: 'old',
+        date: DateTime(2026, 12, 1),
+        ratings: const {SessionSkill.socialSkills: SkillRating.improved},
+      ),
+    );
+    HomeProgress.instance.markStepCompleted(HomeSection.communication);
+
+    await DeviceAppDataWiper(InMemoryKeyValueStore()).wipeAll();
+
+    expect(sessions.evaluations, isEmpty);
+    expect(HomeProgress.instance.completedOf(HomeSection.communication), 0);
+    // A new evaluation does not bring the old ones back.
+    await sessions.save(
+      SessionEvaluation(
+        id: 'new',
+        date: DateTime(2026, 12, 2),
+        ratings: const {SessionSkill.socialSkills: SkillRating.same},
+      ),
+    );
+    expect(sessions.evaluations.map((e) => e.id), ['new']);
+  });
+}

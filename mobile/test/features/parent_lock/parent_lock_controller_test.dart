@@ -386,6 +386,75 @@ void main() {
     expect(controller.isLoaded, isTrue);
     expect(controller.hasLoadError, isTrue);
   });
+
+  group('changing the PIN', () {
+    test('needs the identity confirmed first', () async {
+      final controller = await makeSetUpController(store: store);
+
+      final isAllowed = await controller.allowPinChange(
+        confirmIdentity: () async => false,
+      );
+
+      expect(isAllowed, isFalse);
+      expect(controller.canSetPin, isFalse);
+      expect(() => controller.setPin('5555'), throwsStateError);
+    });
+
+    test('after confirming, the new PIN replaces the old one', () async {
+      final controller = await makeSetUpController(store: store);
+
+      await controller.allowPinChange(confirmIdentity: () async => true);
+      await controller.setPin('5555');
+
+      expect(await controller.checkPin('5555'), isA<PinAccepted>());
+      expect(await controller.checkPin('1234'), isA<PinRejected>());
+      // Allowed once only.
+      expect(controller.canSetPin, isFalse);
+    });
+
+    test('leaving without a new PIN takes the permission back', () async {
+      final controller = await makeSetUpController(store: store);
+
+      await controller.allowPinChange(confirmIdentity: () async => true);
+      controller.cancelNewPin();
+
+      expect(controller.canSetPin, isFalse);
+    });
+  });
+
+  group('forgotten PIN with fingerprint or face', () {
+    test('a match allows a new PIN', () async {
+      final controller = await makeSetUpController(store: store);
+
+      expect(await controller.verifyRecoveryWithBiometrics('reason'), isTrue);
+      await controller.setPin('5555');
+
+      expect(await controller.checkPin('5555'), isA<PinAccepted>());
+    });
+
+    test('no match, no new PIN', () async {
+      final controller = await makeSetUpController(
+        store: store,
+        biometrics: FakeBiometrics(willMatch: false),
+      );
+
+      expect(await controller.verifyRecoveryWithBiometrics('reason'), isFalse);
+      expect(controller.canSetPin, isFalse);
+    });
+
+    test('not possible when the parents chose PIN only', () async {
+      final biometrics = FakeBiometrics();
+      final controller = await makeSetUpController(
+        store: store,
+        biometrics: biometrics,
+      );
+      await controller.setUnlockMethod(UnlockMethod.pinOnly);
+
+      expect(await controller.verifyRecoveryWithBiometrics('reason'), isFalse);
+      expect(biometrics.requests, 0);
+      expect(controller.canSetPin, isFalse);
+    });
+  });
 }
 
 class _BrokenStore extends InMemoryKeyValueStore {

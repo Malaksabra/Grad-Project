@@ -1,11 +1,21 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:grad_project/features/social_situations/screens/social_situations_screen.dart';
-import 'package:grad_project/features/social_situations/social_activities.dart';
 import 'package:grad_project/features/social_situations/social_situations_texts.dart';
 import 'package:grad_project/features/social_situations/widgets/activity_card.dart';
+import 'package:grad_project/features/stories/question_stories/logic/story_progress_tracker.dart';
+import 'package:grad_project/features/stories/question_stories/models/question_story_models.dart';
+import 'package:grad_project/features/stories/question_stories/question_stories_texts.dart';
+import 'package:grad_project/features/stories/question_stories/screens/coming_soon_screen.dart';
+import 'package:grad_project/features/stories/stories_texts.dart';
+
+import '../stories/question_stories/question_story_test_data.dart';
 
 void main() {
+  late InMemoryStoryProgressStorage storage;
+
+  setUp(() => storage = InMemoryStoryProgressStorage());
+
   // A phone-sized screen, so the layout is tested like on a real device.
   void useSmallPhone(WidgetTester tester) {
     tester.view.physicalSize = const Size(360, 800);
@@ -13,23 +23,102 @@ void main() {
     addTearDown(tester.view.reset);
   }
 
-  testWidgets('shows the section title and every activity', (tester) async {
+  Future<void> pumpScreen(
+    WidgetTester tester, {
+    FakeStoryRepository? repository,
+  }) async {
     useSmallPhone(tester);
+    await tester.pumpWidget(
+      MaterialApp(
+        home: SocialSituationsScreen(
+          onBack: () {},
+          repository: repository ?? FakeStoryRepository(sampleLibrary),
+          tracker: StoryProgressTracker(
+            storage: storage,
+            isParentPreview: () => false,
+          ),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+  }
 
-    await tester.pumpWidget(MaterialApp(home: SocialSituationsScreen(onBack: () {})));
+  testWidgets('shows a card for every story in the file', (tester) async {
+    await pumpScreen(tester);
 
     expect(find.text(SocialSituationsTexts.sectionTitle), findsOneWidget);
-    expect(find.byType(ActivityCard), findsNWidgets(socialActivities.length));
+    expect(find.byType(ActivityCard), findsNWidgets(2));
+    expect(find.text('Coming story'), findsOneWidget);
+    expect(find.text('sample'), findsOneWidget);
+  });
+
+  testWidgets('a story added to the file shows up with no code change', (
+    tester,
+  ) async {
+    final library = QuestionStoryLibrary(
+      myStoryTitle: sampleMyStoryTitle,
+      myStoryButton: sampleMyStoryTitle,
+      stories: [
+        ...sampleLibrary.stories,
+        const QuestionStory(
+          id: 'new',
+          title: 'New story',
+          status: QuestionStoryStatus.placeholder,
+          pages: [],
+        ),
+      ],
+    );
+
+    await pumpScreen(tester, repository: FakeStoryRepository(library));
+
+    expect(find.text('New story'), findsOneWidget);
+  });
+
+  testWidgets('a story with no content opens "coming soon" (9.2)', (
+    tester,
+  ) async {
+    await pumpScreen(tester);
+
+    await tester.tap(find.text('Coming story'));
+    await tester.pumpAndSettle();
+
+    expect(find.byType(ComingSoonScreen), findsOneWidget);
+    expect(find.text(StoriesTexts.comingSoonTitle), findsOneWidget);
+
+    await tester.tap(find.text(StoriesTexts.back));
+    await tester.pumpAndSettle();
+    expect(find.byType(ComingSoonScreen), findsNothing);
+    expect(storage.progress, isEmpty);
+  });
+
+  testWidgets('shows how many ready stories the child finished', (
+    tester,
+  ) async {
+    storage.completed.add('sample');
+
+    await pumpScreen(tester);
+
+    expect(
+      find.text(SocialSituationsTexts.progress(completed: 1, total: 1)),
+      findsOneWidget,
+    );
+  });
+
+  testWidgets('shows a short message when the stories cannot load', (
+    tester,
+  ) async {
+    await pumpScreen(tester, repository: FakeStoryRepository(null));
+
+    expect(find.text(QuestionStoriesTexts.loadError), findsOneWidget);
   });
 
   testWidgets('does not overflow when the text size is doubled', (
     tester,
   ) async {
-    useSmallPhone(tester);
     tester.platformDispatcher.textScaleFactorTestValue = 2.0;
     addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
 
-    await tester.pumpWidget(MaterialApp(home: SocialSituationsScreen(onBack: () {})));
+    await pumpScreen(tester);
 
     // Any layout overflow makes the test fail on its own.
     expect(tester.takeException(), isNull);

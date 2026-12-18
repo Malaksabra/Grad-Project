@@ -9,9 +9,11 @@ import '../games_styles.dart';
 import '../games_texts.dart';
 import '../logic/puzzle_game.dart';
 import '../models/puzzle_level.dart';
+import '../widgets/clock_pauses_in_background.dart';
 import '../widgets/end_panel.dart';
 import '../widgets/filled_grid.dart';
 import '../widgets/game_play_layout.dart';
+import '../widgets/move_feedback.dart';
 import '../widgets/games_image.dart';
 import '../widgets/time_label.dart';
 
@@ -53,12 +55,20 @@ class PuzzleGameScreen extends StatefulWidget {
   State<PuzzleGameScreen> createState() => _PuzzleGameScreenState();
 }
 
-class _PuzzleGameScreenState extends State<PuzzleGameScreen> {
+class _PuzzleGameScreenState extends State<PuzzleGameScreen>
+    with ClockPausesInBackground<PuzzleGameScreen> {
   late final PuzzleLevel _level;
   late final PuzzleGame _game;
 
   Timer? _clock;
-  String _message = GamesTexts.puzzleMessageStart;
+
+  @override
+  Timer? get clock => _clock;
+
+  @override
+  void startClock() => _startClock();
+
+  final MoveFeedback _feedback = MoveFeedback();
   bool _hasReportedEnd = false;
 
   @override
@@ -73,14 +83,13 @@ class _PuzzleGameScreenState extends State<PuzzleGameScreen> {
       random: widget.random,
     );
     final saved = widget.savedProgress;
-    if (saved != null && _game.restore(saved)) {
-      _message = GamesTexts.messageResume;
-    }
+    if (saved != null) _game.restore(saved);
   }
 
   @override
   void dispose() {
     _clock?.cancel();
+    _feedback.dispose();
     super.dispose();
   }
 
@@ -103,6 +112,9 @@ class _PuzzleGameScreenState extends State<PuzzleGameScreen> {
   }
 
   void _onPieceTap(int position) {
+    // The two pieces that may be swapped, to know if a swap helped.
+    final first = _game.selectedPosition;
+    final wasRight = first == null ? 0 : _rightPieces([first, position]);
     final outcome = _game.tap(position);
     if (outcome == PuzzleTapOutcome.ignored) return;
     _reportProgress();
@@ -110,15 +122,18 @@ class _PuzzleGameScreenState extends State<PuzzleGameScreen> {
     // The clock starts with the first piece of the round.
     if (_clock == null) _startClock();
 
-    setState(() {
-      _message = switch (outcome) {
-        PuzzleTapOutcome.selected => GamesTexts.puzzleMessageSecond,
-        PuzzleTapOutcome.deselected => GamesTexts.puzzleMessageCancel,
-        PuzzleTapOutcome.swapped => GamesTexts.puzzleMessageSwapped,
-        PuzzleTapOutcome.solved => _message,
-        PuzzleTapOutcome.ignored => _message,
-      };
-    });
+    setState(() {});
+    // A swap that puts a piece in its place: balloons. One that does not:
+    // "try again".
+    if (outcome == PuzzleTapOutcome.solved) {
+      _feedback.good();
+    } else if (outcome == PuzzleTapOutcome.swapped && first != null) {
+      if (_rightPieces([first, position]) > wasRight) {
+        _feedback.good();
+      } else {
+        _feedback.tryAgain();
+      }
+    }
 
     if (_game.status == PuzzleStatus.won) {
       _clock?.cancel();
@@ -128,13 +143,17 @@ class _PuzzleGameScreenState extends State<PuzzleGameScreen> {
 
   void _reportProgress() => widget.onProgress?.call(_game.snapshot());
 
+  // How many of [positions] hold their own piece.
+  int _rightPieces(List<int> positions) =>
+      positions.where((p) => _game.pieceAt(p) == p).length;
+
   void _newRound() {
     _clock?.cancel();
     _clock = null;
     _hasReportedEnd = false;
     setState(() {
       _game.restart();
-      _message = GamesTexts.puzzleMessageStart;
+      _feedback.clear();
     });
     _reportProgress();
   }
@@ -151,7 +170,7 @@ class _PuzzleGameScreenState extends State<PuzzleGameScreen> {
         iconSize: 26,
       ),
       timeFraction: _game.remainingFraction,
-      message: _message,
+      feedback: _feedback,
       // The picture must not be mirrored in the right-to-left app, so the
       // pieces are always laid from left to right.
       board: Directionality(

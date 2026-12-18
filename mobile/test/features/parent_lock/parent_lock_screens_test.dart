@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:grad_project/features/parent_lock/data/fresh_install_guard.dart';
+import 'package:grad_project/features/parent_lock/models/pin_check_result.dart';
+import 'package:grad_project/features/parent_lock/models/unlock_method.dart';
 import 'package:grad_project/features/parent_lock/parent_lock.dart';
 import 'package:grad_project/features/parent_lock/parent_lock_texts.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -338,6 +340,192 @@ void main() {
 
       expect((services.dataWiper as FakeWiper).wipes, 1);
       expect(find.text(ParentLockTexts.createPinTitle), findsOneWidget);
+    });
+  });
+
+  test('the lock message starts at 60 seconds, not 61', () {
+    expect(
+      ParentLockTexts.lockedFor(const Duration(minutes: 1)),
+      contains('60 ثانية'),
+    );
+    expect(
+      ParentLockTexts.lockedFor(const Duration(milliseconds: 200)),
+      contains('1 ثانية'),
+    );
+  });
+
+  group('PIN sheet', () {
+    testWidgets('with the fingerprint off, the PIN shows in a bottom sheet', (
+      tester,
+    ) async {
+      await makeSetUpController(store: store);
+      await pumpLock(
+        tester,
+        makeTestServices(
+          store: store,
+          biometrics: FakeBiometrics(isOnPhone: false),
+        ),
+        child: Scaffold(
+          body: Builder(
+            builder: (context) => TextButton(
+              onPressed: () => requireParentUnlock(context),
+              child: const Text('open parents area'),
+            ),
+          ),
+        ),
+      );
+
+      await tester.tap(find.text('open parents area'));
+      await tester.pumpAndSettle();
+
+      expect(find.byType(BottomSheet), findsOneWidget);
+      // The child's page stays under the sheet.
+      expect(find.text('open parents area'), findsOneWidget);
+    });
+
+    testWidgets('forgot PIN with the fingerprint makes a new PIN', (
+      tester,
+    ) async {
+      await makeSetUpController(store: store);
+      final biometrics = FakeBiometrics(willMatch: false);
+      final services = makeTestServices(store: store, biometrics: biometrics);
+      bool? unlockResult;
+      await pumpLock(
+        tester,
+        services,
+        child: Scaffold(
+          body: Builder(
+            builder: (context) => TextButton(
+              onPressed: () async =>
+                  unlockResult = await requireParentUnlock(context),
+              child: const Text('open parents area'),
+            ),
+          ),
+        ),
+      );
+
+      // The fingerprint fails at first, so the PIN sheet shows.
+      await tester.tap(find.text('open parents area'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text(ParentLockTexts.forgotPin));
+      await tester.pumpAndSettle();
+      expect(find.text(ParentLockTexts.recoveryBodyBiometrics), findsOneWidget);
+      expect(find.text(ParentLockTexts.signInWithGoogle), findsNothing);
+
+      biometrics.willMatch = true;
+      await tester.tap(find.text(ParentLockTexts.confirmWithBiometrics));
+      await tester.pumpAndSettle();
+      await typePin(tester, '7777');
+      await typePin(tester, '7777');
+
+      expect(unlockResult, isTrue);
+      expect(await services.controller.checkPin('7777'), isA<PinAccepted>());
+    });
+  });
+
+  group('parents settings', () {
+    Widget settingsButton() => Scaffold(
+      body: Builder(
+        builder: (context) => TextButton(
+          onPressed: () => Navigator.of(context).push(
+            MaterialPageRoute(builder: (_) => const ParentSettingsScreen()),
+          ),
+          child: const Text('settings'),
+        ),
+      ),
+    );
+
+    Future<void> openSettings(WidgetTester tester) async {
+      await tester.tap(find.text('settings'));
+      await tester.pumpAndSettle();
+    }
+
+    testWidgets('changing the PIN asks for the current one first', (
+      tester,
+    ) async {
+      await makeSetUpController(store: store);
+      final services = makeTestServices(
+        store: store,
+        biometrics: FakeBiometrics(isOnPhone: false),
+      );
+      await pumpLock(tester, services, child: settingsButton());
+      await openSettings(tester);
+
+      await tester.tap(find.text(ParentLockTexts.changePin));
+      await tester.pumpAndSettle();
+      expect(find.text(ParentLockTexts.changePinConfirmTitle), findsOneWidget);
+
+      await typePin(tester, '1234');
+      expect(find.text(ParentLockTexts.newPinTitle), findsOneWidget);
+      await typePin(tester, '5555');
+      await typePin(tester, '5555');
+
+      expect(find.text(ParentLockTexts.pinChanged), findsOneWidget);
+      expect(await services.controller.checkPin('5555'), isA<PinAccepted>());
+    });
+
+    testWidgets('closing the confirmation keeps the old PIN', (tester) async {
+      await makeSetUpController(store: store);
+      final services = makeTestServices(
+        store: store,
+        biometrics: FakeBiometrics(isOnPhone: false),
+      );
+      await pumpLock(tester, services, child: settingsButton());
+      await openSettings(tester);
+
+      await tester.tap(find.text(ParentLockTexts.changePin));
+      await tester.pumpAndSettle();
+      await tester.tap(find.byType(CloseButton));
+      await tester.pumpAndSettle();
+
+      expect(find.text(ParentLockTexts.newPinTitle), findsNothing);
+      expect(services.controller.canSetPin, isFalse);
+    });
+
+    testWidgets('turning on the fingerprint warns first', (tester) async {
+      final setUp = await makeSetUpController(store: store);
+      await setUp.setUnlockMethod(UnlockMethod.pinOnly);
+      final services = makeTestServices(store: store);
+      await pumpLock(tester, services, child: settingsButton());
+      await openSettings(tester);
+
+      await tester.tap(find.byType(Switch));
+      await tester.pumpAndSettle();
+      expect(find.text(ParentLockTexts.biometricsWarning), findsOneWidget);
+
+      await tester.tap(find.text(ParentLockTexts.cancel));
+      await tester.pumpAndSettle();
+      expect(services.controller.unlockMethod, UnlockMethod.pinOnly);
+
+      await tester.tap(find.byType(Switch));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text(ParentLockTexts.turnOn));
+      await tester.pumpAndSettle();
+      expect(services.controller.unlockMethod, UnlockMethod.biometricsThenPin);
+    });
+
+    testWidgets('with no account, says the backup is off', (tester) async {
+      await makeSetUpController(store: store);
+      await pumpLock(
+        tester,
+        makeTestServices(store: store),
+        child: settingsButton(),
+      );
+      await openSettings(tester);
+
+      expect(find.text(ParentLockTexts.backupOff), findsOneWidget);
+    });
+
+    testWidgets('with a linked account, no backup warning', (tester) async {
+      await makeSetUpController(store: store, account: momAccount);
+      await pumpLock(
+        tester,
+        makeTestServices(store: store),
+        child: settingsButton(),
+      );
+      await openSettings(tester);
+
+      expect(find.text(ParentLockTexts.backupOff), findsNothing);
     });
   });
 }

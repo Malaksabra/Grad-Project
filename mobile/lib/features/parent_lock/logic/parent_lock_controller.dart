@@ -48,7 +48,9 @@ class ParentLockController extends ChangeNotifier {
   LinkedAccount? _linkedAccount;
   int _failedAttempts = 0;
   DateTime? _lockedUntil;
-  bool _isRecoveryVerified = false;
+  // True for one new PIN, after the parents proved who they are to change
+  // a PIN or replace a forgotten one.
+  bool _isNewPinAllowed = false;
 
   bool get isLoaded => _isLoaded;
   bool get hasLoadError => _hasLoadError;
@@ -59,9 +61,10 @@ class ParentLockController extends ChangeNotifier {
   bool get hasLinkedAccount => _linkedAccount != null;
   int get failedAttempts => _failedAttempts;
 
-  /// A new PIN can be set during setup, or after the linked account was
-  /// confirmed for a forgotten PIN. Never at any other time.
-  bool get canSetPin => !_isSetupComplete || _isRecoveryVerified;
+  /// A new PIN can be set during setup, or once after the parents proved who
+  /// they are: with the current PIN, fingerprint or face to change it, or
+  /// with the fingerprint, face or linked account when it was forgotten.
+  bool get canSetPin => !_isSetupComplete || _isNewPinAllowed;
 
   static bool isValidPin(String pin) => _pinPattern.hasMatch(pin);
 
@@ -86,7 +89,8 @@ class ParentLockController extends ChangeNotifier {
     notifyListeners();
   }
 
-  /// Saves a new PIN, during setup or after a confirmed recovery.
+  /// Saves a new PIN, during setup, or after [allowPinChange],
+  /// [verifyRecoveryWithBiometrics] or [verifyRecoveryAccount].
   Future<void> setPin(String pin) async {
     if (!isValidPin(pin)) {
       throw ArgumentError.value(pin, 'pin', 'must be $pinLength digits');
@@ -97,7 +101,7 @@ class ParentLockController extends ChangeNotifier {
     final record = _hasher.hash(pin);
     await _storage.writePinRecord(record);
     _pinRecord = record;
-    _isRecoveryVerified = false;
+    _isNewPinAllowed = false;
     await _clearFailedAttempts();
     notifyListeners();
   }
@@ -193,12 +197,35 @@ class ParentLockController extends ChangeNotifier {
   Future<RecoveryCheck> verifyRecoveryAccount(LinkedAccount account) async {
     final result = await _recoveryVerifier.check(account);
     if (result == RecoveryCheck.matches) {
-      _isRecoveryVerified = true;
+      _isNewPinAllowed = true;
       await _clearFailedAttempts();
       notifyListeners();
     }
     return result;
   }
+
+  /// Confirms a forgotten PIN with the fingerprint or face, when it is on.
+  /// When it matches, [setPin] is allowed once.
+  Future<bool> verifyRecoveryWithBiometrics(String reason) async {
+    if (!await unlockWithBiometrics(reason)) return false;
+    _isNewPinAllowed = true;
+    return true;
+  }
+
+  /// Lets the parents change the PIN once [confirmIdentity] succeeds (the
+  /// current PIN, fingerprint or face). Returns true when [setPin] is
+  /// allowed.
+  Future<bool> allowPinChange({
+    required Future<bool> Function() confirmIdentity,
+  }) async {
+    if (!await confirmIdentity()) return false;
+    _isNewPinAllowed = true;
+    return true;
+  }
+
+  /// Takes back the permission for a new PIN, when the parents leave
+  /// without making one.
+  void cancelNewPin() => _isNewPinAllowed = false;
 
   /// Deletes all the app's data, but only when [confirmIdentity] succeeds
   /// (fingerprint, face or PIN), even if the parents' area is already open.
@@ -215,7 +242,7 @@ class ParentLockController extends ChangeNotifier {
     _linkedAccount = null;
     _failedAttempts = 0;
     _lockedUntil = null;
-    _isRecoveryVerified = false;
+    _isNewPinAllowed = false;
     notifyListeners();
     return true;
   }

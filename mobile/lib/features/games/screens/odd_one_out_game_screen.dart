@@ -9,9 +9,11 @@ import '../games_styles.dart';
 import '../games_texts.dart';
 import '../logic/odd_one_out_game.dart';
 import '../models/odd_one_out_level.dart';
+import '../widgets/clock_pauses_in_background.dart';
 import '../widgets/end_panel.dart';
 import '../widgets/filled_grid.dart';
 import '../widgets/game_play_layout.dart';
+import '../widgets/move_feedback.dart';
 import '../widgets/games_image.dart';
 import '../widgets/thick_box.dart';
 import '../widgets/time_label.dart';
@@ -56,15 +58,23 @@ class OddOneOutGameScreen extends StatefulWidget {
   State<OddOneOutGameScreen> createState() => _OddOneOutGameScreenState();
 }
 
-class _OddOneOutGameScreenState extends State<OddOneOutGameScreen> {
+class _OddOneOutGameScreenState extends State<OddOneOutGameScreen>
+    with ClockPausesInBackground<OddOneOutGameScreen> {
   static const Duration _roundPause = Duration(milliseconds: 1200);
 
   late final OddOneOutLevel _level;
   late final OddOneOutGame _game;
 
   Timer? _clock;
+
+  @override
+  Timer? get clock => _clock;
+
+  @override
+  void startClock() => _startClock();
+
   Timer? _roundTimer;
-  String _message = GamesTexts.oddMessageStart;
+  final MoveFeedback _feedback = MoveFeedback();
   bool _hasReportedEnd = false;
 
   @override
@@ -80,14 +90,13 @@ class _OddOneOutGameScreenState extends State<OddOneOutGameScreen> {
       random: widget.random,
     );
     final saved = widget.savedProgress;
-    if (saved != null && _game.restore(saved)) {
-      _message = GamesTexts.messageResume;
-    }
+    if (saved != null) _game.restore(saved);
   }
 
   @override
   void dispose() {
     _clock?.cancel();
+    _feedback.dispose();
     _roundTimer?.cancel();
     super.dispose();
   }
@@ -118,11 +127,12 @@ class _OddOneOutGameScreenState extends State<OddOneOutGameScreen> {
     // The clock starts with the first picture of the game.
     if (_clock == null) _startClock();
 
-    setState(() {
-      _message = outcome == PickOutcome.correct
-          ? GamesTexts.oddMessageCorrect
-          : GamesTexts.oddMessageWrong;
-    });
+    setState(() {});
+    if (outcome == PickOutcome.correct) {
+      _feedback.good();
+    } else {
+      _feedback.tryAgain();
+    }
 
     if (_game.status == OddOneOutStatus.won) {
       _clock?.cancel();
@@ -133,10 +143,7 @@ class _OddOneOutGameScreenState extends State<OddOneOutGameScreen> {
     if (outcome == PickOutcome.correct && hasNextRound) {
       _roundTimer = Timer(_roundPause, () {
         if (!mounted) return;
-        setState(() {
-          _game.nextRound();
-          _message = GamesTexts.oddMessageStart;
-        });
+        setState(_game.nextRound);
         _reportProgress();
       });
     }
@@ -151,7 +158,7 @@ class _OddOneOutGameScreenState extends State<OddOneOutGameScreen> {
     _hasReportedEnd = false;
     setState(() {
       _game.restart();
-      _message = GamesTexts.oddMessageStart;
+      _feedback.clear();
     });
     _reportProgress();
   }
@@ -183,7 +190,7 @@ class _OddOneOutGameScreenState extends State<OddOneOutGameScreen> {
         ],
       ),
       timeFraction: _game.remainingFraction,
-      message: _message,
+      feedback: _feedback,
       board: FilledGrid(
         columns: 2,
         itemCount: items.length,

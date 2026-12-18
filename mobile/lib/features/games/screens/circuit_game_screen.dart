@@ -8,8 +8,10 @@ import '../games_styles.dart';
 import '../games_texts.dart';
 import '../logic/circuit_game.dart';
 import '../models/circuit_level.dart';
+import '../widgets/clock_pauses_in_background.dart';
 import '../widgets/end_panel.dart';
 import '../widgets/game_play_layout.dart';
+import '../widgets/move_feedback.dart';
 import '../widgets/time_label.dart';
 
 /// The "connect the circuit" page. The rules live in [CircuitGame]. This
@@ -46,14 +48,22 @@ class CircuitGameScreen extends StatefulWidget {
   State<CircuitGameScreen> createState() => _CircuitGameScreenState();
 }
 
-class _CircuitGameScreenState extends State<CircuitGameScreen> {
+class _CircuitGameScreenState extends State<CircuitGameScreen>
+    with ClockPausesInBackground<CircuitGameScreen> {
   static const double _gap = 6;
 
   late final CircuitLevel _level;
   late final CircuitGame _game;
 
   Timer? _clock;
-  String _message = GamesTexts.circuitMessageStart;
+
+  @override
+  Timer? get clock => _clock;
+
+  @override
+  void startClock() => _startClock();
+
+  final MoveFeedback _feedback = MoveFeedback();
   bool _hasReportedEnd = false;
 
   // How many quarter turns each tile is drawn with. It only grows, so a tile
@@ -75,15 +85,14 @@ class _CircuitGameScreenState extends State<CircuitGameScreen> {
       random: widget.random,
     );
     final saved = widget.savedProgress;
-    if (saved != null && _game.restore(saved)) {
-      _message = GamesTexts.messageResume;
-    }
+    if (saved != null) _game.restore(saved);
     _resetSpins();
   }
 
   @override
   void dispose() {
     _clock?.cancel();
+    _feedback.dispose();
     super.dispose();
   }
 
@@ -112,7 +121,16 @@ class _CircuitGameScreenState extends State<CircuitGameScreen> {
 
   void _reportProgress() => widget.onProgress?.call(_game.snapshot());
 
+  int _poweredCount() {
+    var count = 0;
+    for (var i = 0; i < _game.tileCount; i++) {
+      if (_game.isPowered(i)) count++;
+    }
+    return count;
+  }
+
   void _onTileTap(int index) {
+    final poweredBefore = _poweredCount();
     final outcome = _game.tap(index);
     if (outcome == CircuitTapOutcome.ignored) return;
     _reportProgress();
@@ -120,12 +138,13 @@ class _CircuitGameScreenState extends State<CircuitGameScreen> {
     // The clock starts with the first turn of the round.
     if (_clock == null) _startClock();
 
-    setState(() {
-      _spins[index]++;
-      if (outcome == CircuitTapOutcome.turned) {
-        _message = GamesTexts.circuitMessageTurned;
-      }
-    });
+    setState(() => _spins[index]++);
+    // The power reached more tiles: balloons. Turning a tile is never wrong
+    // (it may need more turns), so there is no "try again" here.
+    if (outcome == CircuitTapOutcome.solved ||
+        _poweredCount() > poweredBefore) {
+      _feedback.good();
+    }
 
     if (_game.status == CircuitStatus.won) {
       _clock?.cancel();
@@ -140,7 +159,7 @@ class _CircuitGameScreenState extends State<CircuitGameScreen> {
     setState(() {
       _game.restart();
       _resetSpins();
-      _message = GamesTexts.circuitMessageStart;
+      _feedback.clear();
     });
     _reportProgress();
   }
@@ -157,7 +176,7 @@ class _CircuitGameScreenState extends State<CircuitGameScreen> {
         iconSize: 26,
       ),
       timeFraction: _game.remainingFraction,
-      message: _message,
+      feedback: _feedback,
       // North must stay up and east must stay right in the right-to-left
       // app, so the board is always laid from left to right.
       board: Directionality(

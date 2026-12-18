@@ -21,9 +21,19 @@ import 'levels_screen.dart';
 /// It owns the settings, so they stay the same while the parent moves
 /// between the pages of the section.
 class GamesScreen extends StatefulWidget {
-  const GamesScreen({super.key, this.storage, this.now, required this.onBack});
+  const GamesScreen({
+    super.key,
+    this.storage,
+    this.now,
+    this.settings,
+    required this.onBack,
+  });
 
   final VoidCallback onBack;
+
+  /// A plan shared with other pages (the Home card). When given, [storage]
+  /// and [now] are not used, and the owner disposes it.
+  final GamesSettings? settings;
 
   /// Where the plan is saved. Defaults to the phone's storage.
   final GamesPlanStorage? storage;
@@ -41,16 +51,18 @@ class _GamesScreenState extends State<GamesScreen> {
   @override
   void initState() {
     super.initState();
-    _settings = GamesSettings(
-      widget.storage ?? SharedPreferencesGamesPlanStorage(),
-      now: widget.now,
-    );
+    _settings =
+        widget.settings ??
+        GamesSettings(
+          widget.storage ?? SharedPreferencesGamesPlanStorage(),
+          now: widget.now,
+        );
     _settings.load();
   }
 
   @override
   void dispose() {
-    _settings.dispose();
+    if (widget.settings == null) _settings.dispose();
     super.dispose();
   }
 

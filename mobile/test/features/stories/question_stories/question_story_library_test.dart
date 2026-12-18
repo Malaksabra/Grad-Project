@@ -2,6 +2,7 @@ import 'dart:convert';
 import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
+import 'package:grad_project/core/child/child_gender.dart';
 import 'package:grad_project/features/stories/question_stories/models/question_story_models.dart';
 
 // flutter test runs from the mobile folder, so this is the real shipped file.
@@ -30,11 +31,34 @@ void main() {
       expect(library.stories.where((story) => !story.isReady), hasLength(2));
     });
 
-    test('keeps the ready stories first, then the placeholders', () {
+    test('lists the cards in order: two coming soon, then the ready ones', () {
       final library = _loadLibrary();
 
-      final readyFlags = library.stories.map((story) => story.isReady);
-      expect(readyFlags, [true, true, false, false]);
+      expect(library.stories.map((story) => story.id), [
+        'play_with_friend',
+        'creative_turns',
+        'sharing',
+        'feelings',
+      ]);
+    });
+
+    test('gives every story a title and a card picture that exists', () {
+      final library = _loadLibrary();
+
+      for (final story in library.stories) {
+        expect(story.title, isNotEmpty);
+        expect(story.title, isNot('PLACEHOLDER'));
+        expect(File(story.cardImage!).existsSync(), isTrue, reason: story.id);
+      }
+    });
+
+    // Requirement 14.4: exactly three options for every question.
+    test('gives every question exactly three options', () {
+      final library = _loadLibrary();
+
+      for (final page in _allPages(library)) {
+        expect(page.choices, hasLength(3), reason: page.question);
+      }
     });
 
     test('has no pages in a placeholder', () {
@@ -98,6 +122,67 @@ void main() {
           expect(File(path).existsSync(), isTrue, reason: path);
         }
       }
+    });
+  });
+
+  group('boy and girl wording (3.2)', () {
+    const json = {
+      'myStory': {'title': 'My story', 'button': 'my story'},
+      'stories': [
+        {
+          'id': 'one',
+          'title': 'one',
+          'status': 'ready',
+          'pages': [
+            {
+              'image': 'a.png',
+              'question': {
+                'boy': 'Are you happy (boy)?',
+                'girl': 'Are you happy (girl)?',
+                'audioBoy': 'assets/audio/boy.mp3',
+                'audioGirl': 'assets/audio/girl.mp3',
+              },
+              'choices': [
+                {'label': 'yes', 'correct': true},
+                {
+                  'label': {'text': 'no', 'audio': 'assets/audio/no.mp3'},
+                  'correct': false,
+                },
+              ],
+              'storyLine': {'text': 'I know.', 'girl': 'I know (girl).'},
+            },
+          ],
+        },
+      ],
+    };
+
+    QuestionPage pageFor(ChildGender gender) => QuestionStoryLibrary.fromJson(
+      json,
+      gender: gender,
+    ).stories.single.pages.single;
+
+    test('a boy gets the boy wording and voice', () {
+      final page = pageFor(ChildGender.boy);
+
+      expect(page.question, 'Are you happy (boy)?');
+      expect(page.questionAudio, 'assets/audio/boy.mp3');
+      expect(page.storyLine, 'I know.');
+    });
+
+    test('a girl gets the girl wording and voice', () {
+      final page = pageFor(ChildGender.girl);
+
+      expect(page.question, 'Are you happy (girl)?');
+      expect(page.questionAudio, 'assets/audio/girl.mp3');
+      expect(page.storyLine, 'I know (girl).');
+    });
+
+    test('a plain text is the same for both, with no voice yet', () {
+      final page = pageFor(ChildGender.girl);
+
+      expect(page.choices.first.label, 'yes');
+      expect(page.choices.first.labelAudio, isNull);
+      expect(page.choices.last.labelAudio, 'assets/audio/no.mp3');
     });
   });
 
