@@ -68,9 +68,7 @@ final List<NeedCategory> needCategories = [
   const NeedCategory(
     title: CommunicationTexts.askForHelp,
     emoji: '🙋',
-    actionLabel: CommunicationTexts.tellMama,
     teddyHint: CommunicationTexts.teddyHelp,
-    mamaIntro: CommunicationTexts.mamaHelpIntro,
     items: [
       NeedItem(emoji: '🙋', label: 'ساعدني', sentence: 'ساعدني'),
       NeedItem(emoji: '🧰', label: 'افتح لي', sentence: 'افتح لي'),
@@ -83,9 +81,7 @@ final List<NeedCategory> needCategories = [
   const NeedCategory(
     title: CommunicationTexts.tellPain,
     emoji: '🤕',
-    actionLabel: CommunicationTexts.tellMama,
     teddyHint: CommunicationTexts.teddyPain,
-    mamaIntro: CommunicationTexts.mamaPainIntro,
     tail: CommunicationTexts.painTail,
     canSayPlease: false,
     items: [
@@ -99,7 +95,7 @@ final List<NeedCategory> needCategories = [
   ),
 ];
 
-/// The four "I want ..." categories share the same words and buttons.
+/// The four "I want ..." categories share the same words.
 NeedCategory _wantCategory({
   required String title,
   required String emoji,
@@ -110,8 +106,6 @@ NeedCategory _wantCategory({
     emoji: emoji,
     items: items,
     lead: CommunicationTexts.iWant,
-    actionLabel: CommunicationTexts.giveMe,
     teddyHint: CommunicationTexts.teddyNeeds,
-    mamaIntro: CommunicationTexts.mamaNeedsIntro,
   );
 }

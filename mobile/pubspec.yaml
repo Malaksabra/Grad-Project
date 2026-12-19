@@ -78,6 +78,7 @@ flutter:
     - assets/stories/sharing/
     - assets/stories/feelings/
     - assets/emotions/
+    - assets/audio/speech/
 
   fonts:
     - family: BalooBhaijaan2

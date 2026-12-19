@@ -1,78 +1,94 @@
 import 'package:flutter/material.dart';
-import 'package:audioplayers/audioplayers.dart';
 import 'package:grad_project/core/stars/stars_manager.dart';
-import 'routine_model.dart';
-import 'generic_routine_list_screen.dart';
 
+import '../communication/services/flutter_tts_speech_service.dart';
+import '../communication/services/speech_service.dart';
+import 'data/routine_progress_storage.dart';
+import 'generic_routine_list_screen.dart';
+import 'logic/routine_day_progress.dart';
+import 'routine_model.dart';
+
+/// The morning schedule (requirement 8.2): the routines in a fixed order.
+/// A routine opens only after the one before it is done, and done routines
+/// are shown as done for the rest of the day.
 class RoutineDetailsScreen extends StatefulWidget {
-  const RoutineDetailsScreen({super.key});
+  const RoutineDetailsScreen({
+    super.key,
+    this.storage = const SharedPreferencesRoutineProgressStorage(),
+  });
+
+  final RoutineProgressStorage storage;
 
   @override
   State<RoutineDetailsScreen> createState() => _RoutineDetailsScreenState();
 }
 
 class _RoutineDetailsScreenState extends State<RoutineDetailsScreen> {
-  final AudioPlayer _audioPlayer = AudioPlayer();
+  static const String _guidance =
+      'ده جدول الروتين بتاعنا. هنعمل كل حاجة بالترتيب وبشكل جميل!';
 
-  bool isBedDone = false;
-  bool isBathroomDone = false;
-  bool isClothesDone = false;
-  bool isBreakfastDone = false;
-  bool isTeethDone = false;
-  bool isBagDone = false;
+  final SpeechService _speech = FlutterTtsSpeechService();
+  RoutineDayProgress? _progress;
 
-  Future<void> _playSound() async {
-    try {
-      await _audioPlayer.play(
-        UrlSource(
-          'https://www.soundhelix.com/examples/mp3/SoundHelix-Song-1.mp3',
-        ),
-      );
-    } catch (e) {
-      debugPrint("خطأ في تشغيل الصوت: $e");
-    }
-  }
-
-  Future<void> _handleRoutineCompleted(int index) async {
-    final routine = morningRoutinesData[index];
-    await StarsManager.instance.awardStarForUnit(
-      type: StarUnitType.routine,
-      unitId: 'morning_$index',
-    );
-    if (!mounted) return;
-    setState(() {
-      switch (index) {
-        case 0:
-          isBedDone = true;
-          break;
-        case 1:
-          isBathroomDone = true;
-          break;
-        case 2:
-          isClothesDone = true;
-          break;
-        case 3:
-          isBreakfastDone = true;
-          break;
-        case 4:
-          isTeethDone = true;
-          break;
-        case 5:
-          isBagDone = true;
-          break;
-      }
-    });
-    debugPrint('تم إكمال الروتين: ${routine.title}');
+  @override
+  void initState() {
+    super.initState();
+    _load();
   }
 
   @override
   void dispose() {
-    _audioPlayer.dispose();
+    _speech.stop();
     super.dispose();
+  }
+
+  Future<void> _load() async {
+    final progress = await widget.storage.readToday();
+    if (!mounted) return;
+    setState(() => _progress = progress);
+  }
+
+  /// The first routine that is not done yet is the one the child can open.
+  int get _currentIndex {
+    final progress = _progress;
+    if (progress == null) return -1;
+    return morningRoutinesData.indexWhere((r) => !progress.isCompleted(r.id));
+  }
+
+  Future<void> _openRoutine(int index) async {
+    final routine = morningRoutinesData[index];
+    await _speech.stop();
+    if (!mounted) return;
+    final completed = await Navigator.push<bool>(
+      context,
+      MaterialPageRoute(
+        builder: (_) => GenericRoutineListScreen(
+          routine: routine,
+          storage: widget.storage,
+        ),
+      ),
+    );
+    if (completed == true) {
+      await StarsManager.instance.awardStarForUnit(
+        type: StarUnitType.routine,
+        unitId: 'morning_$index',
+      );
+    }
+    await _load();
+  }
+
+  String get _totalTime {
+    final seconds = morningRoutinesData
+        .expand((r) => r.steps)
+        .fold<int>(0, (sum, step) => sum + step.seconds);
+    return '${seconds ~/ 60}:${(seconds % 60).toString().padLeft(2, '0')}';
   }
 
   @override
   Widget build(BuildContext context) {
+    final progress = _progress;
+    final currentIndex = _currentIndex;
+
     return Scaffold(
       backgroundColor: Colors.white,
       body: SafeArea(
@@ -82,7 +98,6 @@ class _RoutineDetailsScreenState extends State<RoutineDetailsScreen> {
               padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
               child: Row(
                 children: [
-                  // زر الرجوع أصبح على اليمين
                   IconButton(
                     icon: const Icon(
                       Icons.arrow_forward_ios_rounded,
@@ -106,7 +121,6 @@ class _RoutineDetailsScreenState extends State<RoutineDetailsScreen> {
               ),
             ),
             const Divider(height: 1),
-
             Expanded(
               child: SingleChildScrollView(
                 padding: const EdgeInsets.all(16),
@@ -134,13 +148,13 @@ class _RoutineDetailsScreenState extends State<RoutineDetailsScreen> {
                                 Icons.volume_up_rounded,
                                 color: Color(0xFF4CBB7F),
                               ),
-                              onPressed: _playSound,
+                              onPressed: () => _speech.speak(_guidance),
                             ),
                           ),
                           const SizedBox(width: 12),
                           const Expanded(
                             child: Text(
-                              'ده جدول الروتين بتاعنا. هنعمل كل حاجة بالترتيب وبشكل جميل!',
+                              _guidance,
                               style: TextStyle(
                                 fontSize: 14,
                                 fontWeight: FontWeight.bold,
@@ -157,7 +171,6 @@ class _RoutineDetailsScreenState extends State<RoutineDetailsScreen> {
                       ),
                     ),
                     const SizedBox(height: 20),
-
                     Container(
                       padding: const EdgeInsets.all(16),
                       decoration: BoxDecoration(
@@ -191,9 +204,9 @@ class _RoutineDetailsScreenState extends State<RoutineDetailsScreen> {
                                   color: Colors.white,
                                   borderRadius: BorderRadius.circular(16),
                                 ),
-                                child: const Text(
-                                  'الوقت كله 51:00',
-                                  style: TextStyle(
+                                child: Text(
+                                  'الوقت كله $_totalTime',
+                                  style: const TextStyle(
                                     fontSize: 12,
                                     color: Color(0xFF1B4D2E),
                                     fontWeight: FontWeight.bold,
@@ -203,196 +216,21 @@ class _RoutineDetailsScreenState extends State<RoutineDetailsScreen> {
                             ],
                           ),
                           const SizedBox(height: 16),
-
-                          if (isBedDone)
-                            _buildDoneItem(
-                              morningRoutinesData[0].title,
-                              morningRoutinesData[0].icon,
+                          if (progress == null)
+                            const Center(
+                              child: Padding(
+                                padding: EdgeInsets.all(24),
+                                child: CircularProgressIndicator(),
+                              ),
                             )
-                          else
-                            _buildActiveItem(
-                              morningRoutinesData[0].totalTimeString,
-                              morningRoutinesData[0].title,
-                              morningRoutinesData[0].icon,
-                                  () async {
-                                final res = await Navigator.push(
-                                  context,
-                                  MaterialPageRoute(
-                                    builder: (_) => GenericRoutineListScreen(
-                                      routine: morningRoutinesData[0],
-                                    ),
-                                  ),
-                                );
-                                if (res == true) {
-                                  await _handleRoutineCompleted(0);
-                                }
-                              },
-                            ),
-
-                          const SizedBox(height: 6),
-
-                          if (isBathroomDone)
-                            _buildDoneItem(
-                              morningRoutinesData[1].title,
-                              morningRoutinesData[1].icon,
-                            )
-                          else if (isBedDone)
-                            _buildActiveItem(
-                              morningRoutinesData[1].totalTimeString,
-                              morningRoutinesData[1].title,
-                              morningRoutinesData[1].icon,
-                                  () async {
-                                final res = await Navigator.push(
-                                  context,
-                                  MaterialPageRoute(
-                                    builder: (_) => GenericRoutineListScreen(
-                                      routine: morningRoutinesData[1],
-                                    ),
-                                  ),
-                                );
-                                if (res == true) {
-                                  await _handleRoutineCompleted(1);
-                                }
-                              },
-                            )
-                          else
-                            _buildRoutineItem(
-                              morningRoutinesData[1].totalTimeString,
-                              morningRoutinesData[1].title,
-                              morningRoutinesData[1].icon,
-                            ),
-
-                          const SizedBox(height: 6),
-
-                          if (isClothesDone)
-                            _buildDoneItem(
-                              morningRoutinesData[2].title,
-                              morningRoutinesData[2].icon,
-                            )
-                          else if (isBathroomDone)
-                            _buildActiveItem(
-                              morningRoutinesData[2].totalTimeString,
-                              morningRoutinesData[2].title,
-                              morningRoutinesData[2].icon,
-                                  () async {
-                                final res = await Navigator.push(
-                                  context,
-                                  MaterialPageRoute(
-                                    builder: (_) => GenericRoutineListScreen(
-                                      routine: morningRoutinesData[2],
-                                    ),
-                                  ),
-                                );
-                                if (res == true) {
-                                  await _handleRoutineCompleted(2);
-                                }
-                              },
-                            )
-                          else
-                            _buildRoutineItem(
-                              morningRoutinesData[2].totalTimeString,
-                              morningRoutinesData[2].title,
-                              morningRoutinesData[2].icon,
-                            ),
-
-                          const SizedBox(height: 6),
-
-                          if (isBreakfastDone)
-                            _buildDoneItem(
-                              morningRoutinesData[3].title,
-                              morningRoutinesData[3].icon,
-                            )
-                          else if (isClothesDone)
-                            _buildActiveItem(
-                              morningRoutinesData[3].totalTimeString,
-                              morningRoutinesData[3].title,
-                              morningRoutinesData[3].icon,
-                                  () async {
-                                final res = await Navigator.push(
-                                  context,
-                                  MaterialPageRoute(
-                                    builder: (_) => GenericRoutineListScreen(
-                                      routine: morningRoutinesData[3],
-                                    ),
-                                  ),
-                                );
-                                if (res == true) {
-                                  await _handleRoutineCompleted(3);
-                                }
-                              },
-                            )
-                          else
-                            _buildRoutineItem(
-                              morningRoutinesData[3].totalTimeString,
-                              morningRoutinesData[3].title,
-                              morningRoutinesData[3].icon,
-                            ),
-
-                          const SizedBox(height: 6),
-
-                          if (isTeethDone)
-                            _buildDoneItem(
-                              morningRoutinesData[4].title,
-                              morningRoutinesData[4].icon,
-                            )
-                          else if (isBreakfastDone)
-                            _buildActiveItem(
-                              morningRoutinesData[4].totalTimeString,
-                              morningRoutinesData[4].title,
-                              morningRoutinesData[4].icon,
-                                  () async {
-                                final res = await Navigator.push(
-                                  context,
-                                  MaterialPageRoute(
-                                    builder: (_) => GenericRoutineListScreen(
-                                      routine: morningRoutinesData[4],
-                                    ),
-                                  ),
-                                );
-                                if (res == true) {
-                                  await _handleRoutineCompleted(4);
-                                }
-                              },
-                            )
-                          else
-                            _buildRoutineItem(
-                              morningRoutinesData[4].totalTimeString,
-                              morningRoutinesData[4].title,
-                              morningRoutinesData[4].icon,
-                            ),
-
-                          const SizedBox(height: 6),
-
-                          if (isBagDone)
-                            _buildDoneItem(
-                              morningRoutinesData[5].title,
-                              morningRoutinesData[5].icon,
-                            )
-                          else if (isTeethDone)
-                            _buildActiveItem(
-                              morningRoutinesData[5].totalTimeString,
-                              morningRoutinesData[5].title,
-                              morningRoutinesData[5].icon,
-                                  () async {
-                                final res = await Navigator.push(
-                                  context,
-                                  MaterialPageRoute(
-                                    builder: (_) => GenericRoutineListScreen(
-                                      routine: morningRoutinesData[5],
-                                    ),
-                                  ),
-                                );
-                                if (res == true) {
-                                  await _handleRoutineCompleted(5);
-                                }
-                              },
-                            )
-                          else
-                            _buildRoutineItem(
-                              morningRoutinesData[5].totalTimeString,
-                              morningRoutinesData[5].title,
-                              morningRoutinesData[5].icon,
-                            ),
+                          else if (currentIndex == -1)
+                            const _AllDoneBanner(),
+                          if (progress != null)
+                            for (var i = 0; i < morningRoutinesData.length; i++)
+                              Padding(
+                                padding: const EdgeInsets.only(bottom: 6),
+                                child: _buildItem(i, progress, currentIndex),
+                              ),
                         ],
                       ),
                     ),
@@ -406,6 +244,23 @@ class _RoutineDetailsScreenState extends State<RoutineDetailsScreen> {
     );
   }
 
+  Widget _buildItem(int index, RoutineDayProgress progress, int currentIndex) {
+    final routine = morningRoutinesData[index];
+    if (progress.isCompleted(routine.id)) {
+      return _buildDoneItem(routine.title, routine.icon);
+    }
+    if (index == currentIndex) {
+      return _buildActiveItem(
+        routine.totalTimeString,
+        routine.title,
+        routine.icon,
+        progress.runOf(routine.id).hasStarted,
+        () => _openRoutine(index),
+      );
+    }
+    return _buildRoutineItem(routine.totalTimeString, routine.title, routine.icon);
+  }
+
   Widget _buildDoneItem(String title, IconData icon) {
     return Container(
       margin: const EdgeInsets.symmetric(vertical: 6),
@@ -417,7 +272,20 @@ class _RoutineDetailsScreenState extends State<RoutineDetailsScreen> {
       child: Row(
         mainAxisAlignment: MainAxisAlignment.spaceBetween,
         children: [
-          const Icon(Icons.check, color: Color(0xFF1B4D2E), size: 24),
+          const Row(
+            children: [
+              Icon(Icons.check_circle_rounded, color: Color(0xFF4CBB7F), size: 24),
+              SizedBox(width: 6),
+              Text(
+                'خلصت',
+                style: TextStyle(
+                  fontSize: 13,
+                  fontWeight: FontWeight.bold,
+                  color: Color(0xFF4CBB7F),
+                ),
+              ),
+            ],
+          ),
           Row(
             children: [
               Text(
@@ -438,11 +306,12 @@ class _RoutineDetailsScreenState extends State<RoutineDetailsScreen> {
   }
 
   Widget _buildActiveItem(
-      String time,
-      String title,
-      IconData icon,
-      VoidCallback onTap,
-      ) {
+    String time,
+    String title,
+    IconData icon,
+    bool hasStarted,
+    VoidCallback onTap,
+  ) {
     return Container(
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
@@ -493,15 +362,15 @@ class _RoutineDetailsScreenState extends State<RoutineDetailsScreen> {
             child: ElevatedButton(
               style: ElevatedButton.styleFrom(
                 backgroundColor: const Color(0xFF1B4D2E),
-                padding: const EdgeInsets.symmetric(vertical: 12),
+                minimumSize: const Size(64, 64),
                 shape: RoundedRectangleBorder(
                   borderRadius: BorderRadius.circular(20),
                 ),
               ),
               onPressed: onTap,
-              child: const Text(
-                'نبدأ',
-                style: TextStyle(
+              child: Text(
+                hasStarted ? 'نكمّل' : 'نبدأ',
+                style: const TextStyle(
                   color: Colors.white,
                   fontSize: 16,
                   fontWeight: FontWeight.bold,
@@ -525,13 +394,19 @@ class _RoutineDetailsScreenState extends State<RoutineDetailsScreen> {
       child: Row(
         mainAxisAlignment: MainAxisAlignment.spaceBetween,
         children: [
-          Text(
-            time,
-            style: const TextStyle(
-              fontSize: 14,
-              color: Colors.grey,
-              fontWeight: FontWeight.bold,
-            ),
+          Row(
+            children: [
+              const Icon(Icons.lock_rounded, color: Colors.grey, size: 18),
+              const SizedBox(width: 6),
+              Text(
+                time,
+                style: const TextStyle(
+                  fontSize: 14,
+                  color: Colors.grey,
+                  fontWeight: FontWeight.bold,
+                ),
+              ),
+            ],
           ),
           Row(
             children: [
@@ -546,6 +421,39 @@ class _RoutineDetailsScreenState extends State<RoutineDetailsScreen> {
               const SizedBox(width: 10),
               Icon(icon, color: const Color(0xFF6C7BD9), size: 22),
             ],
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _AllDoneBanner extends StatelessWidget {
+  const _AllDoneBanner();
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      width: double.infinity,
+      margin: const EdgeInsets.only(bottom: 10),
+      padding: const EdgeInsets.all(14),
+      decoration: BoxDecoration(
+        color: Colors.white,
+        borderRadius: BorderRadius.circular(20),
+      ),
+      child: const Row(
+        children: [
+          Text('🎉', style: TextStyle(fontSize: 26)),
+          SizedBox(width: 10),
+          Expanded(
+            child: Text(
+              'برافو! خلصت روتين الصبح كله النهارده.',
+              style: TextStyle(
+                fontSize: 16,
+                fontWeight: FontWeight.bold,
+                color: Color(0xFF1B4D2E),
+              ),
+            ),
           ),
         ],
       ),

@@ -1,7 +1,9 @@
 import 'package:flutter/material.dart';
 
 import '../../shared/widgets/section_top_bar.dart';
+import 'data/routine_progress_storage.dart';
 import 'routine_details_screen.dart'; // استيراد صفحة تفاصيل الروتين
+import 'routine_model.dart';
 import 'self_reliance_categories_screen.dart'; // استيراد صفحة أنشطة أعتمد على نفسي
 
 class DailyRoutinesScreen extends StatefulWidget {
@@ -20,6 +22,22 @@ class _DailyRoutinesScreenState extends State<DailyRoutinesScreen> {
   static const Color edgeColor = Color(0xFF4CBB7F);
   static const Color textColor = Color(0xFF1B4D2E);
 
+  int _doneRoutines = 0;
+
+  @override
+  void initState() {
+    super.initState();
+    _loadProgress();
+  }
+
+  /// How many morning routines the child finished today.
+  Future<void> _loadProgress() async {
+    final progress =
+        await const SharedPreferencesRoutineProgressStorage().readToday();
+    if (!mounted) return;
+    setState(() => _doneRoutines = progress.completedRoutines.length);
+  }
+
   @override
   Widget build(BuildContext context) {
     return Scaffold(
@@ -35,7 +53,10 @@ class _DailyRoutinesScreenState extends State<DailyRoutinesScreen> {
                 padding: const EdgeInsets.all(20),
                 child: Column(
                   children: [
-                    const _HeaderCard(done: 0, total: 2),
+                    _HeaderCard(
+                      done: _doneRoutines,
+                      total: morningRoutinesData.length,
+                    ),
                     const SizedBox(height: 24),
                     // IntrinsicHeight لضمان تساوي ارتفاع الكارتين
                     IntrinsicHeight(
@@ -47,14 +68,15 @@ class _DailyRoutinesScreenState extends State<DailyRoutinesScreen> {
                               title: 'الروتين اليومي',
                               imagePath:
                               'assets/images/daily_routines/image3.png',
-                              onTap: () {
-                                Navigator.push(
+                              onTap: () async {
+                                await Navigator.push(
                                   context,
                                   MaterialPageRoute(
                                     builder: (context) =>
                                     const RoutineDetailsScreen(),
                                   ),
                                 );
+                                await _loadProgress();
                               },
                             ),
                           ),
@@ -125,7 +147,7 @@ class _HeaderCard extends StatelessWidget {
                   ),
                   const SizedBox(height: 6),
                   Text(
-                    'أنجزت $done من أصل $total',
+                    'أنجزت $done من $total روتين النهارده',
                     style: const TextStyle(
                       fontSize: 14,
                       fontWeight: FontWeight.w500,
