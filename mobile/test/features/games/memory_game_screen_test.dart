@@ -2,6 +2,7 @@ import 'dart:math';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:grad_project/core/feedback/reaction_overlay.dart';
 import 'package:grad_project/features/games/games_images.dart';
 import 'package:grad_project/features/games/games_texts.dart';
 import 'package:grad_project/features/games/logic/memory_game.dart';
@@ -84,8 +85,8 @@ void main() {
 
     await _tapCard(tester, 0);
     // One card alone gets no reaction yet.
-    expect(find.byKey(const ValueKey('feedback_balloons')), findsNothing);
-    expect(find.text(GamesTexts.feedbackTryAgain), findsNothing);
+    expect(find.byKey(const ValueKey('reaction_balloons')), findsNothing);
+    expect(find.text(ReactionTexts.tryAgain), findsNothing);
 
     await tester.pump(const Duration(seconds: 5));
 
@@ -101,7 +102,7 @@ void main() {
     await _tapCard(tester, pair[1]);
 
     await tester.pump(const Duration(milliseconds: 300));
-    expect(find.byKey(const ValueKey('feedback_balloons')), findsOneWidget);
+    expect(find.byKey(const ValueKey('reaction_balloons')), findsOneWidget);
     // Two cards are open, so four are still closed.
     expect(find.byKey(const ValueKey('card_back')), findsNWidgets(4));
 
@@ -118,7 +119,7 @@ void main() {
     await _tapCard(tester, wrong[1]);
 
     await tester.pump(const Duration(milliseconds: 300));
-    expect(find.text(GamesTexts.feedbackTryAgain), findsOneWidget);
+    expect(find.text(ReactionTexts.tryAgain), findsOneWidget);
     expect(find.byKey(const ValueKey('card_back')), findsNWidgets(4));
 
     await tester.pump(const Duration(milliseconds: 700));
@@ -126,7 +127,7 @@ void main() {
 
     // The "try again" bubble goes away by itself.
     await tester.pump(const Duration(seconds: 1));
-    expect(find.text(GamesTexts.feedbackTryAgain), findsNothing);
+    expect(find.text(ReactionTexts.tryAgain), findsNothing);
   });
 
   testWidgets('cards are locked while a wrong pair is open', (tester) async {

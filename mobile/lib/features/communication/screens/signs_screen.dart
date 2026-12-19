@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:grad_project/core/stars/stars_manager.dart';
 
+import '../../../core/feedback/reaction_overlay.dart';
 import '../communication_colors.dart';
 import '../communication_texts.dart';
 import '../logic/sign_progress_tracker.dart';
@@ -46,6 +47,9 @@ class _SignsScreenState extends State<SignsScreen> {
   late final SignProgressTracker _tracker =
       widget.tracker ?? SignProgressTracker();
 
+  // The same balloons and "try again" bubble as everywhere in the app.
+  final ReactionFeedback _reaction = ReactionFeedback();
+
   // False while the saved place is being read.
   bool _isReady = false;
 
@@ -72,6 +76,7 @@ class _SignsScreenState extends State<SignsScreen> {
   @override
   void dispose() {
     _ownSpeech?.dispose();
+    _reaction.dispose();
     super.dispose();
   }
 
@@ -100,6 +105,7 @@ class _SignsScreenState extends State<SignsScreen> {
   }
 
   void _goTo(SignStep step) {
+    _reaction.clear();
     setState(() {
       _step = step;
       _wrongOptions = {};
@@ -129,6 +135,7 @@ class _SignsScreenState extends State<SignsScreen> {
       // again.
       _tracker.reach(_situation.id, next);
       setState(() => _isRight = true);
+      _reaction.good();
       return;
     }
 
@@ -138,13 +145,22 @@ class _SignsScreenState extends State<SignsScreen> {
         _wrongReply = _situation.replyOptions[option];
       }
     });
+    // After a wrong reply its outcome shows first, with nothing over it. The
+    // bubble comes when the child goes back to the question (7.3).
+    if (_wrongReply == null) _reaction.tryAgain();
     _tracker.reach(_situation.id, _step, wrongOptions: _wrongOptions);
+  }
+
+  void _backToReplyQuestion() {
+    setState(() => _wrongReply = null);
+    _reaction.tryAgain();
   }
 
   void _nextSituation() {
     if (_isLastSituation) {
       _tracker.completeAll(_situation.id);
       setState(() => _isFinished = true);
+      _reaction.good();
       return;
     }
     _index++;
@@ -179,32 +195,37 @@ class _SignsScreenState extends State<SignsScreen> {
         backgroundColor: _hue.background,
         foregroundColor: _hue.text,
       ),
-      body: SafeArea(
-        child: ListView(
-          padding: const EdgeInsets.all(20),
-          children: [
-            TeddyGuide(
-              message: message,
-              hue: _hue,
-              onListen: () => _speech.speak(message),
-            ),
-            const SizedBox(height: _gap),
-            DecoratedBox(
-              decoration: BoxDecoration(
-                color: CommunicationColors.stage,
-                borderRadius: BorderRadius.circular(_stageRadius),
-                border: Border.all(
-                  color: _hue.edge.withValues(alpha: _stageBorderAlpha),
-                  width: _borderWidth,
+      body: Stack(
+        children: [
+          SafeArea(
+            child: ListView(
+              padding: const EdgeInsets.all(20),
+              children: [
+                TeddyGuide(
+                  message: message,
+                  hue: _hue,
+                  onListen: () => _speech.speak(message),
                 ),
-              ),
-              child: Padding(
-                padding: const EdgeInsets.all(_gap),
-                child: _isFinished ? _buildFinished() : _buildSituation(),
-              ),
+                const SizedBox(height: _gap),
+                DecoratedBox(
+                  decoration: BoxDecoration(
+                    color: CommunicationColors.stage,
+                    borderRadius: BorderRadius.circular(_stageRadius),
+                    border: Border.all(
+                      color: _hue.edge.withValues(alpha: _stageBorderAlpha),
+                      width: _borderWidth,
+                    ),
+                  ),
+                  child: Padding(
+                    padding: const EdgeInsets.all(_gap),
+                    child: _isFinished ? _buildFinished() : _buildSituation(),
+                  ),
+                ),
+              ],
             ),
-          ],
-        ),
+          ),
+          Positioned.fill(child: ReactionOverlay(feedback: _reaction)),
+        ],
       ),
     );
   }
@@ -243,7 +264,7 @@ class _SignsScreenState extends State<SignsScreen> {
         situation: situation,
         text: wrongReply.currentOutcome ?? CommunicationTexts.tryAgain.current,
         onListen: _speech.speak,
-        onTryAgain: () => setState(() => _wrongReply = null),
+        onTryAgain: _backToReplyQuestion,
       );
     }
 

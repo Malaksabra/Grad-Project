@@ -2,6 +2,7 @@ import 'dart:math';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:grad_project/core/feedback/reaction_overlay.dart';
 import 'package:grad_project/features/games/games_images.dart';
 import 'package:grad_project/features/games/games_texts.dart';
 import 'package:grad_project/features/games/logic/odd_one_out_game.dart';
@@ -62,7 +63,7 @@ void main() {
     await _tapItem(tester, wrong);
 
     await tester.pump(const Duration(milliseconds: 300));
-    expect(find.text(GamesTexts.feedbackTryAgain), findsOneWidget);
+    expect(find.text(ReactionTexts.tryAgain), findsOneWidget);
     expect(find.text(GamesTexts.roundOf(1, 3)), findsOneWidget);
   });
 
@@ -74,7 +75,7 @@ void main() {
 
     await _tapItem(tester, _odd(_mirror()));
     await tester.pump(const Duration(milliseconds: 300));
-    expect(find.byKey(const ValueKey('feedback_balloons')), findsOneWidget);
+    expect(find.byKey(const ValueKey('reaction_balloons')), findsOneWidget);
     expect(find.text(GamesTexts.roundOf(1, 3)), findsOneWidget);
 
     await tester.pump(const Duration(milliseconds: 1000));

@@ -1,11 +1,11 @@
 import 'package:flutter/material.dart';
 
+import '../../../core/feedback/reaction_overlay.dart';
 import '../games_colors.dart';
 import '../games_styles.dart';
 import 'games_page.dart';
 import 'games_panel.dart';
 import 'guide_row.dart';
-import 'move_feedback.dart';
 import 'time_bar.dart';
 
 /// The page every game uses while it is played: the top bar, the teddy guide,
@@ -39,7 +39,7 @@ class GamePlayLayout extends StatelessWidget {
 
   /// The reactions to the child's moves (balloons, "try again"), played
   /// over the board. None if null.
-  final MoveFeedback? feedback;
+  final ReactionFeedback? feedback;
 
   /// At the end of the heading row: the time, or the round number.
   final Widget? trailing;
@@ -95,7 +95,7 @@ class GamePlayLayout extends StatelessWidget {
                         children: [
                           board,
                           if (feedback != null)
-                            MoveFeedbackOverlay(feedback: feedback!),
+                            ReactionOverlay(feedback: feedback!),
                           if (end != null && resultCoversBoard)
                             ColoredBox(
                               color: GamesColors.overlay,

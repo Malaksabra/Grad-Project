@@ -75,10 +75,6 @@ class GamesTexts {
   static const String tryGamesTitle = 'جرّبوا الألعاب';
   static String levelChipLabel(int index) => 'المستوى ${levelNames[index]}';
 
-  // The reactions to the child's moves.
-  static const String feedbackGood = 'برافو!';
-  static const String feedbackTryAgain = 'معلش! جرّب تاني';
-
   // Memory game page.
   static const String gameGuide = 'نقلب كارتين ونشوف لو زي بعض. خدنا وقتنا.';
   static const String gameTitle = 'نلاقي الكروت اللي زي بعض';
