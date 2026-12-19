@@ -68,6 +68,13 @@ class ParentLockTexts {
   static const String biometricDialogHint = 'حطّوا البصمة أو بصّوا للتليفون';
   static const String usePinInstead = 'استخدام الرقم السري';
 
+  // Asking again after the phone was handed to someone else.
+  static const String relockTitle = 'جزء الأهل مقفول';
+  static const String relockBody =
+      'رجّعوا التليفون للأهل عشان يفتحوه ويكمّلوا.';
+  static const String relockOpen = 'فتح جزء الأهل';
+  static const String relockToChild = 'رجوع لصفحة الطفل';
+
   // Forgot PIN.
   static const String recoveryTitle = 'نسيتوا الرقم السري؟';
   static const String recoveryBody =
