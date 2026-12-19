@@ -719,7 +719,8 @@ class _SignHeader extends StatelessWidget {
 }
 
 /// A question with picture cards. A wrong card fades and the child tries
-/// again; the right card is marked and a button appears to go on.
+/// again. After the right one all the cards are closed: it is marked, the
+/// rest fade, and a button appears to go on.
 class _ChoiceGrid extends StatelessWidget {
   const _ChoiceGrid({
     required this.header,
@@ -751,9 +752,6 @@ class _ChoiceGrid extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final cardHeight = MediaQuery.textScalerOf(context).scale(_baseCardHeight);
-    final note = isRight
-        ? CommunicationTexts.correct
-        : (wrongOptions.isEmpty ? '' : CommunicationTexts.tryAgain.current);
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -781,19 +779,16 @@ class _ChoiceGrid extends StatelessWidget {
               _SignCard(
                 option: options[i],
                 isRight: isRight && i == correctIndex,
-                isWrong: wrongOptions.contains(i),
-                onTap: wrongOptions.contains(i) ? null : () => onPick(i),
+                isFaded:
+                    wrongOptions.contains(i) || (isRight && i != correctIndex),
+                onTap: isRight || wrongOptions.contains(i)
+                    ? null
+                    : () => onPick(i),
               ),
           ],
         ),
-        const SizedBox(height: 8),
-        // Announced to screen readers when it changes.
-        Semantics(
-          liveRegion: true,
-          child: Text(note, style: TextStyle(color: _hue.text)),
-        ),
         if (isRight) ...[
-          const SizedBox(height: 8),
+          const SizedBox(height: _gap),
           PrimaryActionButton(label: nextLabel, onPressed: onNext, hue: _hue),
         ],
       ],
@@ -806,27 +801,27 @@ class _SignCard extends StatelessWidget {
   const _SignCard({
     required this.option,
     required this.isRight,
-    required this.isWrong,
+    required this.isFaded,
     required this.onTap,
   });
 
   final SignOption option;
   final bool isRight;
-  final bool isWrong;
+  final bool isFaded;
 
-  // Null once the card is faded.
+  // Null once the card is closed.
   final VoidCallback? onTap;
 
   static const double _radius = 24;
   static const double _edgeHeight = 5;
-  static const double _wrongOpacity = 0.5;
+  static const double _fadedOpacity = 0.5;
 
   @override
   Widget build(BuildContext context) {
     final borderRadius = BorderRadius.circular(_radius);
 
     return Opacity(
-      opacity: isWrong ? _wrongOpacity : 1,
+      opacity: isFaded ? _fadedOpacity : 1,
       child: DecoratedBox(
         decoration: BoxDecoration(
           color: isRight ? _hue.background : Colors.white,

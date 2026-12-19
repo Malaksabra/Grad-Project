@@ -140,7 +140,42 @@ void main() {
     await tapText(tester, waving.meaningOptions[1].label);
 
     expect(find.text(CommunicationTexts.tryAgainTogether), findsNothing);
-    expect(find.text(CommunicationTexts.tryAgain.boy), findsOneWidget);
+    // Only the shared bubble says "try again", with no second text (4.3).
+    expect(find.text(CommunicationTexts.tryAgain.boy), findsNothing);
+    expect(find.text(ReactionTexts.tryAgain), findsOneWidget);
+  });
+
+  testWidgets('the right answer closes all the cards', (tester) async {
+    await tracker.reach(waving.id, SignStep.meaning);
+    await openSigns(tester);
+
+    InkWell cardOf(SignOption option) => tester.widget<InkWell>(
+      find.ancestor(
+        of: find.text(option.label),
+        matching: find.byType(InkWell),
+      ),
+    );
+    double opacityOf(SignOption option) => tester
+        .widget<Opacity>(
+          find
+              .ancestor(
+                of: find.text(option.label),
+                matching: find.byType(Opacity),
+              )
+              .first,
+        )
+        .opacity;
+
+    for (final option in waving.meaningOptions) {
+      expect(cardOf(option).onTap, isNotNull);
+    }
+    await tapText(tester, waving.meaning.label);
+
+    for (final option in waving.meaningOptions) {
+      expect(cardOf(option).onTap, isNull);
+      expect(opacityOf(option), option == waving.meaning ? 1 : lessThan(1));
+    }
+    expect(find.text(CommunicationTexts.goReply), findsOneWidget);
   });
 
   group('the shared reactions', () {
