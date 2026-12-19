@@ -528,7 +528,7 @@ class _CharacterPainter extends CustomPainter {
           0.3 + 0.4 * t,
           _Hand.relaxed,
         );
-      case SignPose.idle:
+      case SignPose.idle || SignPose.sad:
         _idleArm(canvas, _shoulderLeft, -1);
         _idleArm(canvas, _shoulderRight, 1);
     }
@@ -684,13 +684,23 @@ class _CharacterPainter extends CustomPainter {
 
   void _drawFace(Canvas canvas) {
     final happy = pose == SignPose.smile;
-    final look = pose == SignPose.thinking ? const Offset(1.5, -2) : Offset.zero;
+    final look = switch (pose) {
+      SignPose.thinking => const Offset(1.5, -2),
+      // Sad eyes look down a little.
+      SignPose.sad => const Offset(0, 1.5),
+      _ => Offset.zero,
+    };
 
     for (final x in const [58.0, 82.0]) {
       _drawEye(canvas, Offset(x, 47) + look, happy);
     }
 
-    if (!happy) {
+    if (pose == SignPose.sad) {
+      // The inner ends of the eyebrows go up: a little sad, never scary.
+      final brow = _stroke(_hair, 2);
+      canvas.drawLine(const Offset(54, 39), const Offset(62, 36), brow);
+      canvas.drawLine(const Offset(78, 36), const Offset(86, 39), brow);
+    } else if (!happy) {
       final brow = _stroke(_hair, 2);
       canvas.drawLine(const Offset(54, 38), const Offset(62, 37.5), brow);
       if (pose == SignPose.thinking) {
@@ -740,6 +750,14 @@ class _CharacterPainter extends CustomPainter {
             height: 3 + 5 * _t,
           ),
           Paint()..color = _mouthInside,
+        );
+      case SignPose.sad:
+        canvas.drawArc(
+          Rect.fromCenter(center: const Offset(70, 61), width: 12, height: 8),
+          math.pi + 0.35,
+          math.pi - 0.7,
+          false,
+          ink,
         );
       case SignPose.stopHand || SignPose.idle:
         canvas.drawArc(

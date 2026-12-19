@@ -28,6 +28,7 @@ class SelectionStrip extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final lead = category.lead;
     final slotHeight = MediaQuery.textScalerOf(context).scale(_baseSlotHeight);
 
     return DecoratedBox(
@@ -40,9 +41,9 @@ class SelectionStrip extends StatelessWidget {
         padding: const EdgeInsets.all(_padding),
         child: Row(
           children: [
-            if (category.lead.isNotEmpty) ...[
+            if (lead != null) ...[
               Text(
-                category.lead,
+                lead.current,
                 style: Theme.of(
                   context,
                 ).textTheme.titleLarge?.copyWith(color: CommunicationColors.text),
@@ -100,7 +101,7 @@ class _PickedCardSlot extends StatelessWidget {
       ),
       child: pickedItem == null
           ? Text(
-              CommunicationTexts.pickCard,
+              CommunicationTexts.pickCard.current,
               textAlign: TextAlign.center,
               style: textTheme.bodyMedium?.copyWith(
                 color: CommunicationColors.text,

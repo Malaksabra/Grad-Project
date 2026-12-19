@@ -4,7 +4,7 @@ import '../communication_colors.dart';
 import '../communication_data.dart';
 import '../communication_models.dart';
 import '../communication_texts.dart';
-import '../services/flutter_tts_speech_service.dart';
+import '../services/recorded_speech_service.dart';
 import '../services/speech_service.dart';
 import '../widgets/action_buttons.dart';
 import '../widgets/need_card_grid.dart';
@@ -15,7 +15,10 @@ import 'pain_screens.dart';
 
 /// The page where the child says what they want: needs, help and pain.
 class WhatIWantScreen extends StatefulWidget {
-  const WhatIWantScreen({super.key});
+  const WhatIWantScreen({super.key, this.speechService});
+
+  // Null means our recordings; tests pass a silent one.
+  final SpeechService? speechService;
 
   @override
   State<WhatIWantScreen> createState() => _WhatIWantScreenState();
@@ -26,7 +29,11 @@ class _WhatIWantScreenState extends State<WhatIWantScreen> {
   static const double _gap = 16;
   static const double _chipGap = 8;
 
-  final SpeechService _speech = FlutterTtsSpeechService();
+  // Made here only when none is given, so only then is it freed here.
+  late final RecordedSpeechService? _ownSpeech = widget.speechService == null
+      ? RecordedSpeechService()
+      : null;
+  late final SpeechService _speech = widget.speechService ?? _ownSpeech!;
 
   int _categoryIndex = 0;
   NeedItem? _selectedItem;
@@ -39,7 +46,7 @@ class _WhatIWantScreenState extends State<WhatIWantScreen> {
 
   @override
   void dispose() {
-    _speech.stop();
+    _ownSpeech?.dispose();
     super.dispose();
   }
 
@@ -55,9 +62,8 @@ class _WhatIWantScreenState extends State<WhatIWantScreen> {
     });
   }
 
-  /// Opens the result page, then clears the choice for the next request.
-  Future<void> _sendToMama(NeedItem item) async {
-    final category = _category;
+  /// Opens the result page, then clears the choice for the next sentence.
+  Future<void> _sayIt(NeedItem item) async {
     final sentence = _sentenceOf(item);
 
     await Navigator.of(context).push(
@@ -65,7 +71,6 @@ class _WhatIWantScreenState extends State<WhatIWantScreen> {
         builder: (_) => NeedResultScreen(
           item: item,
           sentence: sentence,
-          mamaIntro: category.mamaIntro,
           speechService: _speech,
         ),
       ),
@@ -82,7 +87,7 @@ class _WhatIWantScreenState extends State<WhatIWantScreen> {
     final category = _category;
     final selectedItem = _selectedItem;
     final teddyMessage = (selectedItem == null || _isPainCategory)
-        ? category.teddyHint
+        ? category.teddyHint.current
         : _sentenceOf(selectedItem);
 
     return Scaffold(
@@ -129,10 +134,10 @@ class _WhatIWantScreenState extends State<WhatIWantScreen> {
                   Expanded(
                     flex: 2,
                     child: PrimaryActionButton(
-                      label: category.actionLabel,
+                      label: CommunicationTexts.sayIt.current,
                       onPressed: selectedItem == null
                           ? null
-                          : () => _sendToMama(selectedItem),
+                          : () => _sayIt(selectedItem),
                     ),
                   ),
                   const SizedBox(width: _chipGap),
