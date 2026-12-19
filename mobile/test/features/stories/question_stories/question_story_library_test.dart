@@ -8,10 +8,11 @@ import 'package:grad_project/features/stories/question_stories/models/question_s
 // flutter test runs from the mobile folder, so this is the real shipped file.
 const String _storiesFile = 'assets/data/question_stories.json';
 
-QuestionStoryLibrary _loadLibrary() {
+QuestionStoryLibrary _loadLibrary({ChildGender gender = ChildGender.boy}) {
   final rawJson = File(_storiesFile).readAsStringSync();
   return QuestionStoryLibrary.fromJson(
     jsonDecode(rawJson) as Map<String, dynamic>,
+    gender: gender,
   );
 }
 
@@ -90,6 +91,18 @@ void main() {
           expect(page.storyLine, isNotNull, reason: page.question);
         }
       }
+    });
+
+    test('a girl tells the story about herself as a girl (3.2)', () {
+      String? lastLine(ChildGender gender) => _loadLibrary(gender: gender)
+          .stories
+          .firstWhere((story) => story.id == 'feelings')
+          .pages
+          .last
+          .storyLine;
+
+      expect(lastLine(ChildGender.boy), endsWith('وأنا كمان فرحان.'));
+      expect(lastLine(ChildGender.girl), endsWith('وأنا كمان فرحانة.'));
     });
 
     // Requirement 12.5: characters are called by their role, never by a

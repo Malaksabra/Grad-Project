@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../../../core/child/child_gender.dart';
 import '../../../shared/widgets/section_top_bar.dart';
+import '../../child_profile/current_child.dart';
 import '../../stories/question_stories/data/question_story_repository.dart';
 import '../../stories/question_stories/logic/story_progress_tracker.dart';
 import '../../stories/question_stories/models/question_story_models.dart';
@@ -24,7 +25,6 @@ class SocialSituationsScreen extends StatefulWidget {
     this.title,
     this.repository,
     this.tracker,
-    this.gender = ChildGender.boy,
   });
 
   /// Goes back to the home tab.
@@ -39,10 +39,6 @@ class SocialSituationsScreen extends StatefulWidget {
 
   /// Saves the child's progress. Leave empty to save on the phone.
   final StoryProgressTracker? tracker;
-
-  /// Decides the wording of the stories (3.2). The parents' setting for it
-  /// does not exist yet, so it is a boy until then.
-  final ChildGender gender;
 
   @override
   State<SocialSituationsScreen> createState() => _SocialSituationsScreenState();
@@ -68,22 +64,49 @@ class _SocialSituationsScreenState extends State<SocialSituationsScreen> {
   bool _hasLoadError = false;
   int _completedStories = 0;
 
+  // The wording the stories are loaded in (3.2).
+  late ChildGender _gender = _currentGender;
+
+  // The parents answer before any page opens, so a boy is only a safe
+  // default (18.1).
+  static ChildGender get _currentGender =>
+      CurrentChild.instance.value?.gender ?? ChildGender.boy;
+
   @override
   void initState() {
     super.initState();
+    CurrentChild.instance.addListener(_onChildChanged);
+    _load();
+  }
+
+  @override
+  void dispose() {
+    CurrentChild.instance.removeListener(_onChildChanged);
+    super.dispose();
+  }
+
+  // The parents' tabs stay open behind their settings, so a new gender there
+  // reloads the stories. A new name changes nothing in them (3.3).
+  void _onChildChanged() {
+    if (_currentGender == _gender) return;
+    _gender = _currentGender;
     _load();
   }
 
   Future<void> _load() async {
     if (_hasLoadError) setState(() => _hasLoadError = false);
+    final gender = _gender;
     try {
-      final library = await _repository.load(gender: widget.gender);
-      if (!mounted) return;
+      final library = await _repository.load(gender: gender);
+      // Changed while loading: the newer load shows its own stories.
+      if (!mounted || gender != _gender) return;
       setState(() => _library = library);
       await _refreshProgress();
     } on Object catch (error) {
       debugPrint('Stories could not be loaded: $error');
-      if (mounted) setState(() => _hasLoadError = true);
+      if (mounted && gender == _gender) {
+        setState(() => _hasLoadError = true);
+      }
     }
   }
 

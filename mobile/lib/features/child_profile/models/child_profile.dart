@@ -1,5 +1,6 @@
-/// Whether the app talks to the child as a boy or a girl.
-enum ChildGender { boy, girl }
+import '../../../core/child/child_gender.dart';
+
+export '../../../core/child/child_gender.dart';
 
 /// What the parents tell the app about their child on the first launch.
 class ChildProfile {
