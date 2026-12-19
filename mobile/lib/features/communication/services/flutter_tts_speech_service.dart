@@ -30,6 +30,8 @@ class FlutterTtsSpeechService implements SpeechService {
     final hasEgyptian = await _tts.isLanguageAvailable(_egyptianArabic) == true;
     await _tts.setLanguage(hasEgyptian ? _egyptianArabic : _arabic);
     await _tts.setSpeechRate(_speechRate);
+    // So [speak] ends when the voice ends, and a recording can follow it.
+    await _tts.awaitSpeakCompletion(true);
     _isReady = true;
   }
 }

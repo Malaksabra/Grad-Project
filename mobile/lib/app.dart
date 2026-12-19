@@ -3,15 +3,21 @@ import 'package:flutter_localizations/flutter_localizations.dart';
 
 import 'core/constants/app_constants.dart';
 import 'core/theme/app_theme.dart';
+import 'features/child_profile/child_profile_gate.dart';
+import 'features/child_profile/data/child_profile_storage.dart';
+import 'features/child_profile/data/shared_preferences_child_profile_storage.dart';
 // التعديل: استيراد شاشة الطفل
 import 'features/Home/child_dashboard_screen.dart';
 import 'features/parent_lock/parent_lock.dart';
 
 class App extends StatelessWidget {
-  const App({super.key, this.parentLockServices});
+  const App({super.key, this.parentLockServices, this.childProfileStorage});
 
   /// Leave empty to use the phone. Tests pass fakes here.
   final ParentLockServices? parentLockServices;
+
+  /// Leave empty to use the phone. Tests pass an in-memory one here.
+  final ChildProfileStorage? childProfileStorage;
 
   @override
   Widget build(BuildContext context) {
@@ -29,8 +35,15 @@ class App extends StatelessWidget {
           GlobalWidgetsLocalizations.delegate,
           GlobalCupertinoLocalizations.delegate,
         ],
-        // The parents make a PIN before anything else.
-        home: const ParentLockGate(child: ChildDashboardScreen()),
+        // The parents make a PIN before anything else, then answer the
+        // questions about their child, then the child's page opens.
+        home: ParentLockGate(
+          child: ChildProfileGate(
+            storage:
+                childProfileStorage ?? SharedPreferencesChildProfileStorage(),
+            child: const ChildDashboardScreen(),
+          ),
+        ),
       ),
     );
   }

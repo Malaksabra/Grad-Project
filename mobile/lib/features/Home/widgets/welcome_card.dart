@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 
+import '../../child_profile/child_profile_texts.dart';
+import '../../child_profile/current_child.dart';
 import '../home_style.dart';
 
 class WelcomeCard extends StatelessWidget {
@@ -43,12 +45,15 @@ class WelcomeCard extends StatelessWidget {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text(
-                      'أهلاً يا بطلة!',
-                      style: textTheme.titleLarge?.copyWith(
-                        fontFamily: HomeStyle.headingFont,
-                        fontWeight: FontWeight.w700,
-                        color: HomeStyle.primaryText,
+                    ValueListenableBuilder(
+                      valueListenable: CurrentChild.instance,
+                      builder: (context, child, _) => Text(
+                        ChildProfileTexts.greeting(child),
+                        style: textTheme.titleLarge?.copyWith(
+                          fontFamily: HomeStyle.headingFont,
+                          fontWeight: FontWeight.w700,
+                          color: HomeStyle.primaryText,
+                        ),
                       ),
                     ),
                     Text(
