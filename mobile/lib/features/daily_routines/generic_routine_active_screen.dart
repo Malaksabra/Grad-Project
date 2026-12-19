@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 
+import '../../core/feedback/praise_on_open.dart';
 import '../communication/services/flutter_tts_speech_service.dart';
 import '../communication/services/speech_service.dart';
 import '../games/widgets/clock_pauses_in_background.dart';
@@ -109,6 +110,9 @@ class _GenericRoutineActiveScreenState extends State<GenericRoutineActiveScreen>
       await widget.storage.write(widget.progress);
       if (!mounted) return;
       await _showCompletion();
+      // Also when the phone's back button closed the message, so the star of
+      // a finished routine is never lost (4.1).
+      if (mounted) Navigator.pop(context, true);
       return;
     }
 
@@ -131,26 +135,25 @@ class _GenericRoutineActiveScreenState extends State<GenericRoutineActiveScreen>
     return showDialog<void>(
       context: context,
       barrierDismissible: false,
-      builder: (dialogContext) => AlertDialog(
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
-        title: const Text('برافو عليك! 🎉', textAlign: TextAlign.center, style: TextStyle(color: Color(0xFF1B4D2E), fontWeight: FontWeight.bold)),
-        content: Text('خلصت روتين ${routine.title} براحتك وبنجاح يا بطل! ⭐', textAlign: TextAlign.center, style: const TextStyle(fontSize: 16)),
-        actions: [
-          Center(
-            child: ElevatedButton(
-              style: ElevatedButton.styleFrom(
-                backgroundColor: const Color(0xFF1B4D2E),
-                minimumSize: const Size(120, 56),
-                shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
+      builder: (dialogContext) => PraiseOnOpen(
+        child: AlertDialog(
+          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
+          title: const Text('برافو عليك! 🎉', textAlign: TextAlign.center, style: TextStyle(color: Color(0xFF1B4D2E), fontWeight: FontWeight.bold)),
+          content: Text('خلصت روتين ${routine.title} براحتك وبنجاح يا بطل! ⭐', textAlign: TextAlign.center, style: const TextStyle(fontSize: 16)),
+          actions: [
+            Center(
+              child: ElevatedButton(
+                style: ElevatedButton.styleFrom(
+                  backgroundColor: const Color(0xFF1B4D2E),
+                  minimumSize: const Size(120, 56),
+                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
+                ),
+                onPressed: () => Navigator.pop(dialogContext),
+                child: const Text('حسناً', style: TextStyle(color: Colors.white, fontSize: 16, fontWeight: FontWeight.bold)),
               ),
-              onPressed: () {
-                Navigator.pop(dialogContext);
-                Navigator.pop(context, true);
-              },
-              child: const Text('حسناً', style: TextStyle(color: Colors.white, fontSize: 16, fontWeight: FontWeight.bold)),
             ),
-          ),
-        ],
+          ],
+        ),
       ),
     );
   }
