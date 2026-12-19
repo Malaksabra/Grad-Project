@@ -7,7 +7,7 @@ import '../communication_colors.dart';
 import '../communication_texts.dart';
 import '../logic/sign_progress_tracker.dart';
 import '../models/sign_progress.dart';
-import '../services/flutter_tts_speech_service.dart';
+import '../services/recorded_speech_service.dart';
 import '../services/speech_service.dart';
 import '../signs_data.dart';
 import '../widgets/action_buttons.dart';
@@ -26,7 +26,7 @@ const double _borderWidth = 2;
 class SignsScreen extends StatefulWidget {
   const SignsScreen({super.key, this.speechService, this.tracker});
 
-  // Null means the phone's own speech and storage; tests pass fakes.
+  // Null means our recordings and storage; tests pass fakes.
   final SpeechService? speechService;
   final SignProgressTracker? tracker;
 
@@ -38,8 +38,11 @@ class _SignsScreenState extends State<SignsScreen> {
   static const double _stageRadius = 30;
   static const double _stageBorderAlpha = 0.45;
 
-  late final SpeechService _speech =
-      widget.speechService ?? FlutterTtsSpeechService();
+  // Made here only when none is given, so only then is it freed here.
+  late final RecordedSpeechService? _ownSpeech = widget.speechService == null
+      ? RecordedSpeechService()
+      : null;
+  late final SpeechService _speech = widget.speechService ?? _ownSpeech!;
   late final SignProgressTracker _tracker =
       widget.tracker ?? SignProgressTracker();
 
@@ -68,7 +71,7 @@ class _SignsScreenState extends State<SignsScreen> {
 
   @override
   void dispose() {
-    _speech.stop();
+    _ownSpeech?.dispose();
     super.dispose();
   }
 

@@ -3,8 +3,6 @@ import 'dart:async';
 import 'speech_service.dart';
 
 /// Calls mama out loud, again and again until she comes (requirement 6.2).
-///
-/// It uses the phone's speech until the team's recordings are ready.
 class MamaCall {
   MamaCall({required this.speechService, required this.message});
 

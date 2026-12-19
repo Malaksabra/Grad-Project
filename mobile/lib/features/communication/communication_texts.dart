@@ -55,10 +55,10 @@ class CommunicationTexts {
   // Praise after the child says a sentence. It fits a boy and a girl alike.
   static const String sentencePraise = 'برافو! جملة جميلة.';
 
-  /// The sentence and then the praise, read aloud as one piece so the praise
-  /// never cuts the sentence off.
+  /// The sentence and then the praise, read aloud in one go so the praise
+  /// never cuts the sentence off. Each line is a recording of its own.
   static String sentenceThenPraise(String sentence) {
-    return '$sentence. $sentencePraise';
+    return '$sentence\n$sentencePraise';
   }
 
   // "My pain" pages.
@@ -79,7 +79,10 @@ class CommunicationTexts {
       'نتنفس بالراحة مع الدبدوب: ناخد نفس طويل، ونطلّعه بالراحة.';
   static const String holdToClose = 'ماما: اضغطي ضغطة طويلة للإغلاق';
 
-  static String callMama(String sentence) => 'ماما! $sentence.';
+  static const String mama = 'ماما!';
+
+  /// Each line is a recording of its own.
+  static String callMama(String sentence) => '$mama\n$sentence';
 
   static String progress({required int completed, required int total}) {
     return 'خلّصت $completed من $total';

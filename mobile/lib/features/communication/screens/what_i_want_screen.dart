@@ -4,7 +4,7 @@ import '../communication_colors.dart';
 import '../communication_data.dart';
 import '../communication_models.dart';
 import '../communication_texts.dart';
-import '../services/flutter_tts_speech_service.dart';
+import '../services/recorded_speech_service.dart';
 import '../services/speech_service.dart';
 import '../widgets/action_buttons.dart';
 import '../widgets/need_card_grid.dart';
@@ -17,7 +17,7 @@ import 'pain_screens.dart';
 class WhatIWantScreen extends StatefulWidget {
   const WhatIWantScreen({super.key, this.speechService});
 
-  // Null means the phone's own speech; tests pass a silent one.
+  // Null means our recordings; tests pass a silent one.
   final SpeechService? speechService;
 
   @override
@@ -29,8 +29,11 @@ class _WhatIWantScreenState extends State<WhatIWantScreen> {
   static const double _gap = 16;
   static const double _chipGap = 8;
 
-  late final SpeechService _speech =
-      widget.speechService ?? FlutterTtsSpeechService();
+  // Made here only when none is given, so only then is it freed here.
+  late final RecordedSpeechService? _ownSpeech = widget.speechService == null
+      ? RecordedSpeechService()
+      : null;
+  late final SpeechService _speech = widget.speechService ?? _ownSpeech!;
 
   int _categoryIndex = 0;
   NeedItem? _selectedItem;
@@ -43,7 +46,7 @@ class _WhatIWantScreenState extends State<WhatIWantScreen> {
 
   @override
   void dispose() {
-    _speech.stop();
+    _ownSpeech?.dispose();
     super.dispose();
   }
 

@@ -104,7 +104,7 @@ const String _wherePart = '1. فين بيوجعني؟';
 const String _howMuch = '2. قد إيه بيوجعني؟';
 
 /// What the child says, for example "راسي بتوجعني كتير".
-String _painSentence(PainPart part, PainOption level) {
+String painSentence(PainPart part, PainOption level) {
   return '${part.label} ${part.verb} ${level.label}';
 }
 
@@ -375,7 +375,7 @@ class _PainAreaScreenState extends State<PainAreaScreen> {
     final part = _part;
     final level = _level;
     if (part == null || level == null) return;
-    widget.speechService.speak(_painSentence(part, level));
+    widget.speechService.speak(painSentence(part, level));
   }
 
   /// Calls mama. Once she came and closed that page, the child is back at
@@ -385,7 +385,7 @@ class _PainAreaScreenState extends State<PainAreaScreen> {
       MaterialPageRoute<void>(
         builder: (_) => PainCallScreen(
           emoji: '${part.emoji} ${level.emoji}',
-          sentence: _painSentence(part, level),
+          sentence: painSentence(part, level),
           speechService: widget.speechService,
         ),
       ),
@@ -432,7 +432,7 @@ class _PainAreaScreenState extends State<PainAreaScreen> {
             _Strip(
               text: choice == null
                   ? CommunicationTexts.pickPainPartAndLevel.current
-                  : _painSentence(choice.$1, choice.$2),
+                  : painSentence(choice.$1, choice.$2),
             ),
             const SizedBox(height: _gap),
             Row(
@@ -452,7 +452,7 @@ class _PainAreaScreenState extends State<PainAreaScreen> {
                     onPressed: choice == null
                         ? null
                         : () => widget.speechService.speak(
-                            _painSentence(choice.$1, choice.$2),
+                            painSentence(choice.$1, choice.$2),
                           ),
                   ),
                 ),
