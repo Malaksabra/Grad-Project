@@ -1,6 +1,8 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:grad_project/features/Home/home_progress.dart';
+import 'package:grad_project/features/child_follow_up/logic/home_questionnaires.dart';
 import 'package:grad_project/features/child_follow_up/logic/session_evaluations.dart';
+import 'package:grad_project/features/child_follow_up/models/home_questionnaire.dart';
 import 'package:grad_project/features/child_follow_up/models/session_evaluation.dart';
 import 'package:grad_project/features/parent_lock/data/app_data_wiper.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -23,9 +25,20 @@ void main() {
     );
     HomeProgress.instance.markStepCompleted(HomeSection.communication);
 
+    await HomeQuestionnaires.instance.save(
+      HomeQuestionnaire(
+        id: 'old',
+        month: DateTime(2026, 12),
+        answeredOn: DateTime(2026, 12),
+        answers: const {HomeQuestion.focusTime: 1},
+        changes: const {},
+      ),
+    );
+
     await DeviceAppDataWiper(InMemoryKeyValueStore()).wipeAll();
 
     expect(sessions.evaluations, isEmpty);
+    expect(HomeQuestionnaires.instance.questionnaires, isEmpty);
     expect(HomeProgress.instance.completedOf(HomeSection.communication), 0);
     // A new evaluation does not bring the old ones back.
     await sessions.save(

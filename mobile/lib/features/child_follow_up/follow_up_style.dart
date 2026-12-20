@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../Home/home_style.dart';
+import 'models/home_questionnaire.dart';
 import 'models/session_evaluation.dart';
 
 /// Colors and sizes of the follow-up feature. The card colors follow the
@@ -36,5 +37,18 @@ class FollowUpStyle {
     SkillRating.improved => const Color(0xFF2E9E5B),
     SkillRating.same => const Color(0xFF6B7280),
     SkillRating.needsMoreWork => const Color(0xFFD9822B),
+  };
+
+  // The same icons and colors as the specialist's ratings.
+  static IconData changeIcon(HomeChange change) => switch (change) {
+    HomeChange.better => ratingIcon(SkillRating.improved),
+    HomeChange.same => ratingIcon(SkillRating.same),
+    HomeChange.worse => Icons.trending_down_rounded,
+  };
+
+  static Color changeColor(HomeChange change) => switch (change) {
+    HomeChange.better => ratingColor(SkillRating.improved),
+    HomeChange.same => ratingColor(SkillRating.same),
+    HomeChange.worse => ratingColor(SkillRating.needsMoreWork),
   };
 }

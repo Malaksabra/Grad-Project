@@ -12,10 +12,15 @@ class ChildProfileGate extends StatefulWidget {
     super.key,
     required this.storage,
     required this.child,
+    this.afterSetup,
   });
 
   final ChildProfileStorage storage;
   final Widget child;
+
+  /// A page shown once, right after the questions were answered and before
+  /// [child]. It calls the function it gets when it is done.
+  final Widget Function(VoidCallback onDone)? afterSetup;
 
   @override
   State<ChildProfileGate> createState() => _ChildProfileGateState();
@@ -24,6 +29,7 @@ class ChildProfileGate extends StatefulWidget {
 class _ChildProfileGateState extends State<ChildProfileGate> {
   // Null while the saved answers are being read.
   bool? _hasProfile;
+  bool _isAfterSetup = false;
 
   @override
   void initState() {
@@ -42,8 +48,14 @@ class _ChildProfileGateState extends State<ChildProfileGate> {
         storage: widget.storage,
         onDone: (profile) {
           CurrentChild.instance.value = profile;
-          setState(() => _hasProfile = true);
+          setState(() {
+            _hasProfile = true;
+            _isAfterSetup = widget.afterSetup != null;
+          });
         },
+      ),
+      true when _isAfterSetup => widget.afterSetup!(
+        () => setState(() => _isAfterSetup = false),
       ),
       true => widget.child,
     };

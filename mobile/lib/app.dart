@@ -3,6 +3,7 @@ import 'package:flutter_localizations/flutter_localizations.dart';
 
 import 'core/constants/app_constants.dart';
 import 'core/theme/app_theme.dart';
+import 'features/child_follow_up/screens/questionnaire_invite_screen.dart';
 import 'features/child_profile/child_profile_gate.dart';
 import 'features/child_profile/data/child_profile_storage.dart';
 import 'features/child_profile/data/shared_preferences_child_profile_storage.dart';
@@ -36,11 +37,13 @@ class App extends StatelessWidget {
           GlobalCupertinoLocalizations.delegate,
         ],
         // The parents make a PIN before anything else, then answer the
-        // questions about their child, then the child's page opens.
+        // questions about their child, then may answer the first
+        // questionnaire, then the child's page opens.
         home: ParentLockGate(
           child: ChildProfileGate(
             storage:
                 childProfileStorage ?? SharedPreferencesChildProfileStorage(),
+            afterSetup: (onDone) => QuestionnaireInviteScreen(onDone: onDone),
             child: const ChildDashboardScreen(),
           ),
         ),

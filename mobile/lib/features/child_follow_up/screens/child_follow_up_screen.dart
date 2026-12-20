@@ -5,10 +5,12 @@ import '../follow_up_style.dart';
 import '../follow_up_texts.dart';
 import '../logic/session_evaluations.dart';
 import '../models/session_evaluation.dart';
+import '../widgets/follow_up_panel.dart';
+import '../widgets/questionnaire_panel.dart';
 import 'session_evaluation_screen.dart';
 
-/// The page behind the "تقييم طفلي" card: therapy sessions and the monthly
-/// report. There are no session appointments here; the mother only records
+/// The page behind the "تقييم طفلي" card: therapy sessions, the
+/// parents' questions about the child at home, and the monthly report. There are no session appointments here; the mother only records
 /// an evaluation after a session happens.
 class ChildFollowUpScreen extends StatelessWidget {
   const ChildFollowUpScreen({super.key});
@@ -35,6 +37,8 @@ class ChildFollowUpScreen extends StatelessWidget {
         children: const [
           _SessionsPanel(),
           SizedBox(height: HomeStyle.cardSpacing),
+          QuestionnairePanel(),
+          SizedBox(height: HomeStyle.cardSpacing),
           _ReportPanel(),
         ],
       ),
@@ -57,7 +61,7 @@ class _SessionsPanel extends StatelessWidget {
   Widget build(BuildContext context) {
     final sessions = SessionEvaluations.instance;
 
-    return _Panel(
+    return FollowUpPanel(
       icon: Icons.event_note_rounded,
       title: FollowUpTexts.sessionsTitle,
       child: ListenableBuilder(
@@ -67,7 +71,7 @@ class _SessionsPanel extends StatelessWidget {
           return Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              _MutedText(
+              FollowUpMutedText(
                 FollowUpTexts.lastSessionLine(
                   sessions.lastSession?.date,
                   dateOnly(DateTime.now()),
@@ -190,69 +194,10 @@ class _ReportPanel extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return const _Panel(
+    return const FollowUpPanel(
       icon: Icons.bar_chart_rounded,
       title: FollowUpTexts.reportTitle,
-      child: _MutedText(FollowUpTexts.reportComingSoon),
-    );
-  }
-}
-
-class _Panel extends StatelessWidget {
-  const _Panel({required this.icon, required this.title, required this.child});
-
-  final IconData icon;
-  final String title;
-  final Widget child;
-
-  @override
-  Widget build(BuildContext context) {
-    return Container(
-      padding: const EdgeInsets.all(FollowUpStyle.padding),
-      decoration: BoxDecoration(
-        color: FollowUpStyle.sheetBackground,
-        borderRadius: BorderRadius.circular(FollowUpStyle.radius),
-        border: Border.all(color: FollowUpStyle.card.background, width: 2),
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          Row(
-            children: [
-              Icon(icon, color: FollowUpStyle.card.accent, size: 28),
-              const SizedBox(width: 8),
-              Expanded(
-                child: Text(
-                  title,
-                  style: Theme.of(context).textTheme.titleLarge?.copyWith(
-                    fontFamily: HomeStyle.headingFont,
-                    fontWeight: FontWeight.w700,
-                    color: FollowUpStyle.card.title,
-                  ),
-                ),
-              ),
-            ],
-          ),
-          const SizedBox(height: FollowUpStyle.spacing),
-          child,
-        ],
-      ),
-    );
-  }
-}
-
-class _MutedText extends StatelessWidget {
-  const _MutedText(this.text);
-
-  final String text;
-
-  @override
-  Widget build(BuildContext context) {
-    return Text(
-      text,
-      style: Theme.of(
-        context,
-      ).textTheme.bodyMedium?.copyWith(color: FollowUpStyle.mutedText),
+      child: FollowUpMutedText(FollowUpTexts.reportComingSoon),
     );
   }
 }

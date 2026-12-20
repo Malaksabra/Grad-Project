@@ -2,6 +2,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../../core/stars/stars_manager.dart';
 import '../../Home/home_progress.dart';
+import '../../child_follow_up/logic/home_questionnaires.dart';
 import '../../child_follow_up/logic/session_evaluations.dart';
 import 'fresh_install_guard.dart';
 import 'key_value_store.dart';
@@ -31,6 +32,7 @@ class DeviceAppDataWiper implements AppDataWiper {
     // back.
     await StarsManager.instance.init();
     SessionEvaluations.instance.clear();
+    HomeQuestionnaires.instance.clear();
     HomeProgress.instance.clear();
   }
 }
