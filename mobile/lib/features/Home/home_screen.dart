@@ -7,6 +7,7 @@ import 'widgets/section_card.dart';
 import 'widgets/welcome_card.dart';
 import '../child_follow_up/follow_up_texts.dart';
 import '../child_follow_up/widgets/follow_up_home_card.dart';
+import '../child_follow_up/widgets/questionnaire_reminder.dart';
 import '../games/logic/games_settings.dart';
 import '../games/widgets/games_home_card.dart';
 import '../parent_lock/parent_lock.dart';
@@ -224,6 +225,7 @@ class _HomeScreenState extends State<HomeScreen> {
             ),
             const SizedBox(height: HomeStyle.cardSpacing),
 
+            const QuestionnaireReminder(),
             Text(
               'نبدأ بإيه؟',
               style: Theme.of(context).textTheme.headlineSmall?.copyWith(
