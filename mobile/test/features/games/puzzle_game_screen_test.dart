@@ -2,6 +2,7 @@ import 'dart:math';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:grad_project/core/feedback/reaction_overlay.dart';
 import 'package:grad_project/features/games/games_images.dart';
 import 'package:grad_project/features/games/games_texts.dart';
 import 'package:grad_project/features/games/logic/puzzle_game.dart';
@@ -92,8 +93,8 @@ void main() {
     await tester.pump(const Duration(milliseconds: 300));
 
     // Not a swap, so no reaction.
-    expect(find.byKey(const ValueKey('feedback_balloons')), findsNothing);
-    expect(find.text(GamesTexts.feedbackTryAgain), findsNothing);
+    expect(find.byKey(const ValueKey('reaction_balloons')), findsNothing);
+    expect(find.text(ReactionTexts.tryAgain), findsNothing);
   });
 
   testWidgets('a swap that puts a piece in its place makes balloons fly', (
@@ -107,7 +108,7 @@ void main() {
     await _tapPiece(tester, swap[1]);
     await tester.pump(const Duration(milliseconds: 300));
 
-    expect(find.byKey(const ValueKey('feedback_balloons')), findsOneWidget);
+    expect(find.byKey(const ValueKey('reaction_balloons')), findsOneWidget);
   });
 
   testWidgets('finishing the picture shows the win panel and plays again', (

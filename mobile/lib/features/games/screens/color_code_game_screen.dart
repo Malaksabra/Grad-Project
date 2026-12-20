@@ -3,6 +3,7 @@ import 'dart:math';
 
 import 'package:flutter/material.dart';
 
+import '../../../core/feedback/reaction_overlay.dart';
 import '../games_colors.dart';
 import '../games_styles.dart';
 import '../games_texts.dart';
@@ -12,7 +13,6 @@ import '../widgets/clock_pauses_in_background.dart';
 import '../widgets/end_panel.dart';
 import '../widgets/game_button.dart';
 import '../widgets/game_play_layout.dart';
-import '../widgets/move_feedback.dart';
 import '../widgets/time_label.dart';
 
 /// The "guess the color code" page. The rules live in [ColorCodeGame]. This
@@ -63,7 +63,7 @@ class _ColorCodeGameScreenState extends State<ColorCodeGameScreen>
   void startClock() => _startClock();
 
   final ScrollController _rowsScroll = ScrollController();
-  final MoveFeedback _feedback = MoveFeedback();
+  final ReactionFeedback _feedback = ReactionFeedback();
   bool _hasReportedEnd = false;
 
   @override

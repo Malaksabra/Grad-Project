@@ -6,6 +6,7 @@ import 'package:grad_project/features/daily_routines/generic_routine_active_scre
 import 'package:grad_project/features/daily_routines/generic_routine_list_screen.dart';
 import 'package:grad_project/features/daily_routines/logic/routine_day_progress.dart';
 import 'package:grad_project/features/daily_routines/routine_model.dart';
+import 'package:grad_project/features/daily_routines/self_reliance_active_screen.dart';
 
 class FakeSpeech implements SpeechService {
   final List<String> spoken = [];
@@ -217,6 +218,91 @@ void main() {
       expect(find.text('خطوة 2 من 3'), findsOneWidget);
       expect(find.text('0:10'), findsOneWidget);
       await close(tester);
+    });
+  });
+
+  group('4.4 finishing shows the shared balloons', () {
+    final balloons = find.byKey(const ValueKey('reaction_balloons'));
+    bool? result;
+
+    setUp(() => result = null);
+
+    // Opens [screen] over a first page, so its result can be read.
+    Future<void> open(WidgetTester tester, Widget screen) async {
+      bigScreen(tester);
+      await tester.pumpWidget(MaterialApp(
+        home: Builder(
+          builder: (context) => TextButton(
+            onPressed: () async => result = await Navigator.push<bool>(
+              context,
+              MaterialPageRoute(builder: (_) => screen),
+            ),
+            child: const Text('open'),
+          ),
+        ),
+      ));
+      await tapText(tester, 'open');
+      await tester.pump(const Duration(milliseconds: 500));
+    }
+
+    Future<void> finishRoutine(WidgetTester tester) async {
+      await open(
+        tester,
+        GenericRoutineActiveScreen(
+          routine: testRoutine,
+          progress: progress,
+          storage: storage,
+          speech: speech,
+        ),
+      );
+      for (var i = 0; i < 3; i++) {
+        await tapText(tester, 'خلصت');
+      }
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 400));
+    }
+
+    Future<void> finishSelfReliance(WidgetTester tester) async {
+      await open(tester, SelfRelianceActiveScreen(routine: testRoutine));
+      await tapText(tester, 'الخطوة التالية');
+      await tapText(tester, 'الخطوة التالية');
+      expect(balloons, findsNothing);
+      await tapText(tester, 'خلصت كله!');
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 400));
+    }
+
+    testWidgets('a routine', (tester) async {
+      await finishRoutine(tester);
+      expect(balloons, findsOneWidget);
+      expect(find.text('برافو عليك! 🎉'), findsOneWidget);
+
+      // The balloons do not block the button.
+      await tester.tap(find.text('حسناً'));
+      await tester.pumpAndSettle();
+      expect(result, isTrue);
+    });
+
+    testWidgets('a self-reliance activity', (tester) async {
+      await finishSelfReliance(tester);
+      expect(balloons, findsOneWidget);
+
+      await tester.tap(find.text('حسناً'));
+      await tester.pumpAndSettle();
+      expect(result, isTrue);
+    });
+
+    testWidgets('the phone back button on the message keeps the star',
+        (tester) async {
+      await finishRoutine(tester);
+      await tester.binding.handlePopRoute();
+      await tester.pumpAndSettle();
+      expect(result, isTrue);
+
+      await finishSelfReliance(tester);
+      await tester.binding.handlePopRoute();
+      await tester.pumpAndSettle();
+      expect(result, isTrue);
     });
   });
 }

@@ -1,4 +1,6 @@
 import 'package:flutter/material.dart';
+
+import '../../core/feedback/praise_on_open.dart';
 import 'routine_model.dart';
 
 class SelfRelianceActiveScreen extends StatefulWidget {
@@ -16,37 +18,39 @@ class SelfRelianceActiveScreen extends StatefulWidget {
 class _SelfRelianceActiveScreenState extends State<SelfRelianceActiveScreen> {
   int currentStepIndex = 0;
 
-  void _nextStep() {
+  Future<void> _nextStep() async {
     if (currentStepIndex < widget.routine.steps.length - 1) {
       setState(() {
         currentStepIndex++;
       });
     } else {
-      showDialog(
+      await showDialog<void>(
         context: context,
         barrierDismissible: false,
-        builder: (context) => AlertDialog(
-          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
-          title: const Text('شاطر يا بطل! 🎉', textAlign: TextAlign.center, style: TextStyle(color: Color(0xFF1B4D2E), fontWeight: FontWeight.bold)),
-          content: Text('عملت نشاط ${widget.routine.title} بنفسك!', textAlign: TextAlign.center, style: const TextStyle(fontSize: 16)),
-          actions: [
-            Center(
-              child: ElevatedButton(
-                style: ElevatedButton.styleFrom(
-                  backgroundColor: const Color(0xFF1B4D2E),
-                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
-                  padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 10),
+        builder: (context) => PraiseOnOpen(
+          child: AlertDialog(
+            shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
+            title: const Text('شاطر يا بطل! 🎉', textAlign: TextAlign.center, style: TextStyle(color: Color(0xFF1B4D2E), fontWeight: FontWeight.bold)),
+            content: Text('عملت نشاط ${widget.routine.title} بنفسك!', textAlign: TextAlign.center, style: const TextStyle(fontSize: 16)),
+            actions: [
+              Center(
+                child: ElevatedButton(
+                  style: ElevatedButton.styleFrom(
+                    backgroundColor: const Color(0xFF1B4D2E),
+                    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
+                    padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 10),
+                  ),
+                  onPressed: () => Navigator.pop(context),
+                  child: const Text('حسناً', style: TextStyle(color: Colors.white, fontSize: 16, fontWeight: FontWeight.bold)),
                 ),
-                onPressed: () {
-                  Navigator.pop(context);
-                  Navigator.pop(context, true);
-                },
-                child: const Text('حسناً', style: TextStyle(color: Colors.white, fontSize: 16, fontWeight: FontWeight.bold)),
               ),
-            ),
-          ],
+            ],
+          ),
         ),
       );
+      // Also when the phone's back button closed the message, so the star of
+      // a finished activity is never lost (4.1).
+      if (mounted) Navigator.pop(context, true);
     }
   }
 

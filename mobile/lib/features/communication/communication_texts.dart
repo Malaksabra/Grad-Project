@@ -126,7 +126,6 @@ class CommunicationTexts {
     boy: 'هترد بإيه؟',
     girl: 'هتردي بإيه؟',
   );
-  static const String correct = 'صح، برافو!';
   static const GenderedText tryAgain = GenderedText(
     boy: 'جرّب تاني',
     girl: 'جرّبي تاني',

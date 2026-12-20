@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:grad_project/core/feedback/reaction_overlay.dart';
 import 'package:grad_project/core/theme/app_fonts.dart';
 import 'package:grad_project/core/theme/app_theme.dart';
 import 'package:grad_project/features/communication/communication_texts.dart';
@@ -139,7 +140,92 @@ void main() {
     await tapText(tester, waving.meaningOptions[1].label);
 
     expect(find.text(CommunicationTexts.tryAgainTogether), findsNothing);
-    expect(find.text(CommunicationTexts.tryAgain.boy), findsOneWidget);
+    // Only the shared bubble says "try again", with no second text (4.3).
+    expect(find.text(CommunicationTexts.tryAgain.boy), findsNothing);
+    expect(find.text(ReactionTexts.tryAgain), findsOneWidget);
+  });
+
+  testWidgets('the right answer closes all the cards', (tester) async {
+    await tracker.reach(waving.id, SignStep.meaning);
+    await openSigns(tester);
+
+    InkWell cardOf(SignOption option) => tester.widget<InkWell>(
+      find.ancestor(
+        of: find.text(option.label),
+        matching: find.byType(InkWell),
+      ),
+    );
+    double opacityOf(SignOption option) => tester
+        .widget<Opacity>(
+          find
+              .ancestor(
+                of: find.text(option.label),
+                matching: find.byType(Opacity),
+              )
+              .first,
+        )
+        .opacity;
+
+    for (final option in waving.meaningOptions) {
+      expect(cardOf(option).onTap, isNotNull);
+    }
+    await tapText(tester, waving.meaning.label);
+
+    for (final option in waving.meaningOptions) {
+      expect(cardOf(option).onTap, isNull);
+      expect(opacityOf(option), option == waving.meaning ? 1 : lessThan(1));
+    }
+    expect(find.text(CommunicationTexts.goReply), findsOneWidget);
+  });
+
+  group('the shared reactions', () {
+    final balloons = find.byKey(const ValueKey('reaction_balloons'));
+    final tryAgain = find.text(ReactionTexts.tryAgain);
+
+    testWidgets('a wrong meaning shows "try again", a right one balloons', (
+      tester,
+    ) async {
+      await tracker.reach(waving.id, SignStep.meaning);
+      await openSigns(tester);
+
+      await tapText(tester, waving.meaningOptions[1].label);
+      expect(tryAgain, findsOneWidget);
+      expect(balloons, findsNothing);
+
+      // It does not stop the child from choosing again at once.
+      await tapText(tester, waving.meaning.label);
+      expect(balloons, findsOneWidget);
+      expect(tryAgain, findsNothing);
+
+      // Going on does not carry the balloons to the next question.
+      await tapText(tester, CommunicationTexts.goReply);
+      expect(balloons, findsNothing);
+    });
+
+    testWidgets('a wrong reply shows its outcome before "try again"', (
+      tester,
+    ) async {
+      await openWavingReply(tester);
+
+      await tapText(tester, waving.replyOptions[1].label);
+      expect(find.text(waving.replyOptions[1].outcome!), findsOneWidget);
+      expect(tryAgain, findsNothing);
+
+      await tapText(tester, CommunicationTexts.tryAgainTogether);
+      expect(tryAgain, findsOneWidget);
+
+      await tapText(tester, waving.reply.label);
+      expect(balloons, findsOneWidget);
+    });
+
+    testWidgets('finishing all the situations shows balloons', (tester) async {
+      await tracker.reach(signSituations.last.id, SignStep.result);
+      await openSigns(tester);
+
+      await tapText(tester, CommunicationTexts.finish);
+
+      expect(balloons, findsOneWidget);
+    });
   });
 
   testWidgets('goes on from the same question, with its faded card', (

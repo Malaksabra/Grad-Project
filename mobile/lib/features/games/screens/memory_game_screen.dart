@@ -3,6 +3,7 @@ import 'dart:math';
 
 import 'package:flutter/material.dart';
 
+import '../../../core/feedback/reaction_overlay.dart';
 import '../games_images.dart';
 import '../games_styles.dart';
 import '../games_colors.dart';
@@ -15,7 +16,6 @@ import '../widgets/end_panel.dart';
 import '../widgets/filled_grid.dart';
 import '../widgets/game_icon.dart';
 import '../widgets/game_play_layout.dart';
-import '../widgets/move_feedback.dart';
 import '../widgets/games_image.dart';
 import '../widgets/thick_box.dart';
 import '../widgets/time_label.dart';
@@ -75,7 +75,7 @@ class _MemoryGameScreenState extends State<MemoryGameScreen>
   void startClock() => _startClock();
 
   Timer? _mismatchTimer;
-  final MoveFeedback _feedback = MoveFeedback();
+  final ReactionFeedback _feedback = ReactionFeedback();
   bool _hasReportedEnd = false;
 
   @override

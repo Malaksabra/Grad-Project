@@ -5,8 +5,8 @@ import 'package:flutter/material.dart';
 /// Shared praise and "try again" reactions, so every part of the app
 /// answers the child the same way (4.4, 14.2).
 ///
-/// It started as the games' move feedback. The games still use their own
-/// copy; they can move to this one when their owner agrees.
+/// The games, the stories, the signs and "what I want" all use it. A change
+/// here changes the reactions of the whole app.
 
 /// What the child sees right after an answer or a move.
 enum ReactionKind {

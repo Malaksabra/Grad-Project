@@ -2,6 +2,7 @@ import 'dart:math';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:grad_project/core/feedback/reaction_overlay.dart';
 import 'package:grad_project/features/games/games_texts.dart';
 import 'package:grad_project/features/games/logic/color_code_game.dart';
 import 'package:grad_project/features/games/models/color_code_level.dart';
@@ -214,8 +215,8 @@ void main() {
       // A color in its place: balloons. None: "try again".
       expect(
         right > 0
-            ? find.byKey(const ValueKey('feedback_balloons'))
-            : find.text(GamesTexts.feedbackTryAgain),
+            ? find.byKey(const ValueKey('reaction_balloons'))
+            : find.text(ReactionTexts.tryAgain),
         findsOneWidget,
       );
       await tester.pump(const Duration(seconds: 2));
@@ -241,8 +242,8 @@ void main() {
 
       // Taking a color out is not a guess, so no reaction.
       await tester.pump(const Duration(milliseconds: 300));
-      expect(find.byKey(const ValueKey('feedback_balloons')), findsNothing);
-      expect(find.text(GamesTexts.feedbackTryAgain), findsNothing);
+      expect(find.byKey(const ValueKey('reaction_balloons')), findsNothing);
+      expect(find.text(ReactionTexts.tryAgain), findsNothing);
     });
 
     testWidgets('when the guesses run out it shows the code and a loss', (
