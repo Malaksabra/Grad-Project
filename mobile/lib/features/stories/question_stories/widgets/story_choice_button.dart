@@ -81,13 +81,12 @@ class StoryChoiceButton extends StatelessWidget {
                         child: Stack(
                           fit: StackFit.expand,
                           children: [
-                            // The whole picture shows, nothing is cut off:
-                            // a picture of another shape gets white edges,
-                            // the same as the pictures' own background.
-                            const ColoredBox(color: Colors.white),
                             Image.asset(
                               path,
-                              fit: BoxFit.contain,
+                              fit: BoxFit.cover,
+                              // A taller picture loses its bottom, never
+                              // the top of the head.
+                              alignment: Alignment.topCenter,
                               errorBuilder: (context, error, stackTrace) =>
                                   const Icon(
                                     Icons.image_not_supported_outlined,

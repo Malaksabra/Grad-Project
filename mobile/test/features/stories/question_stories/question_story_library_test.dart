@@ -157,6 +157,23 @@ void main() {
         expect(page.storyLine, isNot(contains('صاحبي')));
       }
     });
+
+    // The friend's toy is torn, as in its picture, for a boy and a girl.
+    for (final gender in ChildGender.values) {
+      test('the ${gender.name} story says the toy is torn, not broken', () {
+        final library = _loadLibrary(gender: gender);
+        final page = library.storyById('feelings')!.pages.first;
+
+        expect(page.choices.firstWhere((c) => c.isCorrect).label, 'اتقطعت');
+        expect(page.storyLine, contains('اتقطعت'));
+        for (final anyPage in _allPages(library)) {
+          for (final choice in anyPage.choices) {
+            expect(choice.label, isNot(contains('اتكسر')));
+          }
+          expect(anyPage.storyLine ?? '', isNot(contains('اتكسر')));
+        }
+      });
+    }
   });
 
   group('boy and girl wording (3.2)', () {
