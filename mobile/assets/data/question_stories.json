@@ -173,8 +173,8 @@
           },
           "choices": [
             {
-              "label": "اتكسرت",
-              "image": "assets/stories/feelings/choices/c_broke.jpeg",
+              "label": "اتقطعت",
+              "image": "assets/stories/feelings/choices/c_torn.jpeg",
               "correct": true
             },
             {
@@ -189,8 +189,8 @@
             }
           ],
           "storyLine": {
-            "boy": "لعبة صاحبي اتكسرت.",
-            "girl": "لعبة صاحبتي اتكسرت."
+            "boy": "لعبة صاحبي اتقطعت.",
+            "girl": "لعبة صاحبتي اتقطعت."
           }
         },
         {

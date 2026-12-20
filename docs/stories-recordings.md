@@ -44,8 +44,8 @@
 | أديه لون | `common/c_give_color.mp3` |
 | أخبّي الألوان | `common/c_hide_colors.mp3` |
 | أمشي | `common/c_walk_away.mp3` |
-| اتكسرت | `common/c_broke.mp3` |
-| ضاعت | `common/c_lost.mp3` |
+| اتقطعت | `common/c_torn.mp3` |
+| اتوسّخت | `common/c_dirty.mp3` |
 | اتغسلت | `common/c_washed.mp3` |
 | أسأله: مالك؟ | `common/c_ask_whats_wrong.mp3` |
 | أضحك عليه | `common/c_laugh_at.mp3` |
@@ -66,7 +66,7 @@
 
 | الجملة | الملف |
 |---|---|
-| لعبة صاحبي اتكسرت. | `feelings/line_1.mp3` |
+| لعبة صاحبي اتقطعت. | `feelings/line_1.mp3` |
 | صاحبي زعلان، وشه حزين وبيعيّط. | `feelings/line_2.mp3` |
 | أنا بصيت على صاحبي وسألته بلطف: مالك؟ وقلت له: أنا معاك. | `feelings/line_3.mp3` |
 | **ولد:** صاحبي حس بتحسن، وأنا كمان فرحان. | `feelings/line_4_boy.mp3` |
