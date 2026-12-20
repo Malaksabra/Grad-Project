@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../../Home/home_style.dart';
+import '../../parent_lock/parent_lock.dart';
 import '../follow_up_style.dart';
 import '../follow_up_texts.dart';
 import '../logic/session_evaluations.dart';
@@ -11,6 +12,11 @@ import '../models/session_evaluation.dart';
 ///
 /// The session date is today by default, because the form is meant to be
 /// filled right after the session. It can be changed if it is filled later.
+///
+/// The parent hands the phone to the specialist to fill a new evaluation, so
+/// saving or closing it asks for the parents' lock before their area shows
+/// again (requirement 12.2). Only the parents open an old one to edit it, so
+/// closing that one does not ask.
 class SessionEvaluationScreen extends StatefulWidget {
   const SessionEvaluationScreen({super.key, this.evaluation});
 
@@ -33,6 +39,8 @@ class _SessionEvaluationScreenState extends State<SessionEvaluationScreen> {
   ChildCooperation? _cooperation;
   final Set<SessionSkill> _homeFocus = {};
   late final TextEditingController _note;
+
+  bool _isClosing = false;
 
   bool get _isEditing => widget.evaluation != null;
 
@@ -79,6 +87,20 @@ class _SessionEvaluationScreenState extends State<SessionEvaluationScreen> {
     });
   }
 
+  // The lock page takes the place of the form, so nothing of the parents'
+  // area shows in between.
+  void _close() {
+    if (_isEditing) {
+      Navigator.of(context).pop();
+      return;
+    }
+    if (_isClosing) return;
+    _isClosing = true;
+    Navigator.of(context).pushReplacement(
+      MaterialPageRoute<void>(builder: (_) => const ParentRelockScreen()),
+    );
+  }
+
   Future<void> _save() async {
     final evaluation = SessionEvaluation(
       id:
@@ -98,7 +120,7 @@ class _SessionEvaluationScreenState extends State<SessionEvaluationScreen> {
     ScaffoldMessenger.of(
       context,
     ).showSnackBar(const SnackBar(content: Text(FollowUpTexts.saved)));
-    Navigator.of(context).pop();
+    _close();
   }
 
   Future<void> _delete() async {
@@ -125,6 +147,17 @@ class _SessionEvaluationScreenState extends State<SessionEvaluationScreen> {
 
   @override
   Widget build(BuildContext context) {
+    return PopScope(
+      // Both the back arrow and the phone's back button go through the lock.
+      canPop: _isEditing,
+      onPopInvokedWithResult: (didPop, _) {
+        if (!didPop) _close();
+      },
+      child: _buildForm(context),
+    );
+  }
+
+  Widget _buildForm(BuildContext context) {
     return Scaffold(
       backgroundColor: HomeStyle.screenBackground,
       appBar: AppBar(

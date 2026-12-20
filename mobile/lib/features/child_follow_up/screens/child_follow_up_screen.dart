@@ -221,12 +221,14 @@ class _Panel extends StatelessWidget {
             children: [
               Icon(icon, color: FollowUpStyle.card.accent, size: 28),
               const SizedBox(width: 8),
-              Text(
-                title,
-                style: Theme.of(context).textTheme.titleLarge?.copyWith(
-                  fontFamily: HomeStyle.headingFont,
-                  fontWeight: FontWeight.w700,
-                  color: FollowUpStyle.card.title,
+              Expanded(
+                child: Text(
+                  title,
+                  style: Theme.of(context).textTheme.titleLarge?.copyWith(
+                    fontFamily: HomeStyle.headingFont,
+                    fontWeight: FontWeight.w700,
+                    color: FollowUpStyle.card.title,
+                  ),
                 ),
               ),
             ],
