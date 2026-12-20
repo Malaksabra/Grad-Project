@@ -17,7 +17,7 @@ class QuestionChoice {
     return QuestionChoice(
       label: label.text,
       labelAudio: label.audio,
-      imagePath: json['image'] as String?,
+      imagePath: _imageFrom(json['image'], gender),
       isCorrect: json['correct'] as bool,
     );
   }
@@ -53,7 +53,7 @@ class QuestionPage {
         ? null
         : StoryText.fromJson(json['storyLine'], gender);
     return QuestionPage(
-      imagePath: json['image'] as String,
+      imagePath: _imageFrom(json['image'], gender)!,
       question: question.text,
       questionAudio: question.audio,
       choices: [
@@ -218,4 +218,11 @@ class StoryText {
 
   /// The recorded voice, or null until it is recorded.
   final String? audio;
+}
+
+/// A picture of the stories file for one gender: a plain path, the same for
+/// a boy and a girl, or `{"boy": "...", "girl": "..."}`.
+String? _imageFrom(Object? json, ChildGender gender) {
+  if (json is! Map<String, dynamic>) return json as String?;
+  return json[gender.name] as String?;
 }

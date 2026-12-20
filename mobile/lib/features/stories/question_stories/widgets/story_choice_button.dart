@@ -27,6 +27,8 @@ class StoryChoiceButton extends StatelessWidget {
   static const double _edgeHeight = 6;
   static const double _minHeight = 64;
   static const double _padding = 12;
+  // Narrower at the sides of a word under a picture, so it stays big.
+  static const double _wordSidePadding = 6;
   // The picture fills the top of the button edge to edge (width / height).
   static const double _imageAspectRatio = 1.2;
   static const double _fontSize = 20;
@@ -82,6 +84,9 @@ class StoryChoiceButton extends StatelessWidget {
                             Image.asset(
                               path,
                               fit: BoxFit.cover,
+                              // A taller picture loses its bottom, never
+                              // the top of the head.
+                              alignment: Alignment.topCenter,
                               errorBuilder: (context, error, stackTrace) =>
                                   const Icon(
                                     Icons.image_not_supported_outlined,
@@ -100,7 +105,10 @@ class StoryChoiceButton extends StatelessWidget {
                       ),
                     ),
                   Padding(
-                    padding: const EdgeInsets.all(_padding),
+                    padding: EdgeInsets.symmetric(
+                      vertical: _padding,
+                      horizontal: path == null ? _padding : _wordSidePadding,
+                    ),
                     child: path == null
                         ? _textRow(context)
                         : _shortWord(context),
@@ -120,16 +128,24 @@ class StoryChoiceButton extends StatelessWidget {
       ?.copyWith(color: StoriesColors.text, fontSize: _fontSize);
 
   // Under a picture the choice is narrow. With a big text size a word would
-  // break letter by letter, so it stays on one line and shrinks to fit.
+  // break letter by letter, so it stays on one line and shrinks to fit. The
+  // empty text keeps the full line height, so the choices stay equally tall.
   Widget _shortWord(BuildContext context) {
-    return FittedBox(
-      fit: BoxFit.scaleDown,
-      child: Text(
-        label,
-        maxLines: 1,
-        textAlign: TextAlign.center,
-        style: _labelStyle(context),
-      ),
+    final style = _labelStyle(context);
+    return Stack(
+      alignment: Alignment.center,
+      children: [
+        Text('', style: style),
+        FittedBox(
+          fit: BoxFit.scaleDown,
+          child: Text(
+            label,
+            maxLines: 1,
+            textAlign: TextAlign.center,
+            style: style,
+          ),
+        ),
+      ],
     );
   }
 

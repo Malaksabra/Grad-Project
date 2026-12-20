@@ -26,70 +26,133 @@
       "status": "ready",
       "pages": [
         {
-          "image": "assets/stories/sharing/p1.jpeg",
-          "question": "صاحبي حاسس بإيه؟",
+          "image": {
+            "boy": "assets/stories/sharing/scenes/boy/p1.jpeg",
+            "girl": "assets/stories/sharing/scenes/girl/p1_girl.jpeg"
+          },
+          "question": {
+            "boy": "صاحبي حاسس بإيه؟",
+            "girl": "صاحبتي حاسة بإيه؟"
+          },
           "choices": [
             {
-              "label": "زعلان",
-              "image": "assets/emotions/sad.jpeg",
+              "label": {
+                "boy": "زعلان",
+                "girl": "زعلانة"
+              },
+              "image": {
+                "boy": "assets/stories/emotions/boy/sad_boy.jpeg",
+                "girl": "assets/stories/emotions/girl/sad_girl.jpeg"
+              },
               "correct": true
             },
             {
-              "label": "فرحان",
-              "image": "assets/emotions/happy.jpeg",
+              "label": {
+                "boy": "فرحان",
+                "girl": "فرحانة"
+              },
+              "image": {
+                "boy": "assets/stories/emotions/boy/happy_boy.jpeg",
+                "girl": "assets/stories/emotions/girl/happy_girl.jpeg"
+              },
               "correct": false
             },
             {
-              "label": "خايف",
-              "image": "assets/emotions/scared.jpeg",
+              "label": {
+                "boy": "خايف",
+                "girl": "خايفة"
+              },
+              "image": {
+                "boy": "assets/stories/emotions/boy/scared_boy.jpeg",
+                "girl": "assets/stories/emotions/girl/scared_girl.jpeg"
+              },
               "correct": false
             }
           ],
-          "storyLine": "أنا معايا ألوان كتير، وصاحبي معاه ولا لون، وهو زعلان."
+          "storyLine": {
+            "boy": "أنا معايا ألوان كتير، وصاحبي معاه ولا لون، وهو زعلان.",
+            "girl": "أنا معايا ألوان كتير، وصاحبتي معاها ولا لون، وهي زعلانة."
+          }
         },
         {
-          "image": "assets/stories/sharing/p2.jpeg",
+          "image": {
+            "boy": "assets/stories/sharing/scenes/boy/p2.jpeg",
+            "girl": "assets/stories/sharing/scenes/girl/p2_girl.jpeg"
+          },
           "question": "أنا أعمل إيه؟",
           "choices": [
             {
-              "label": "أديه لون",
-              "image": null,
+              "label": {
+                "boy": "أديه لون",
+                "girl": "أديها لون"
+              },
+              "image": {
+                "boy": "assets/stories/sharing/choices/boy/c_give_color_boy.jpeg",
+                "girl": "assets/stories/sharing/choices/girl/c_give_color_girl.jpeg"
+              },
               "correct": true
             },
             {
               "label": "أخبّي الألوان",
-              "image": null,
+              "image": {
+                "boy": "assets/stories/sharing/choices/boy/c_hide_colors_boy.jpeg",
+                "girl": "assets/stories/sharing/choices/girl/c_hide_colors_girl.jpeg"
+              },
               "correct": false
             },
             {
               "label": "أمشي",
-              "image": null,
+              "image": {
+                "boy": "assets/stories/sharing/choices/boy/c_walk_away_boy.jpeg",
+                "girl": "assets/stories/sharing/choices/girl/c_walk_away_girl.jpeg"
+              },
               "correct": false
             }
           ],
-          "storyLine": "أنا ادّيت صاحبي لون وقلت له: اتفضل. وهو قال لي: شكراً."
+          "storyLine": {
+            "boy": "أنا ادّيت صاحبي لون وقلت له: اتفضل. وهو قال لي: شكراً.",
+            "girl": "أنا ادّيت صاحبتي لون وقلت لها: اتفضلي. وهي قالت لي: شكراً."
+          }
         },
         {
-          "image": "assets/stories/sharing/p3.jpeg",
-          "question": "أنا وصاحبي حاسين بإيه؟",
+          "image": {
+            "boy": "assets/stories/sharing/scenes/boy/p3.jpeg",
+            "girl": "assets/stories/sharing/scenes/girl/p3_girl.jpeg"
+          },
+          "question": {
+            "boy": "أنا وصاحبي حاسين بإيه؟",
+            "girl": "أنا وصاحبتي حاسين بإيه؟"
+          },
           "choices": [
             {
               "label": "فرحانين",
-              "image": "assets/emotions/happy.jpeg",
+              "image": {
+                "boy": "assets/stories/sharing/choices/boy/c_both_happy_boy.jpeg",
+                "girl": "assets/stories/sharing/choices/girl/c_both_happy_girl.jpeg"
+              },
               "correct": true
             },
             {
               "label": "زعلانين",
-              "image": "assets/emotions/sad.jpeg",
+              "image": {
+                "boy": "assets/stories/sharing/choices/boy/c_both_sad_boy.jpeg",
+                "girl": "assets/stories/sharing/choices/girl/c_both_sad_girl.jpeg"
+              },
               "correct": false
             },
             {
               "label": "غضبانين",
-              "image": "assets/emotions/angry.jpeg",
+              "image": {
+                "boy": "assets/stories/sharing/choices/boy/c_both_angry_boy.jpeg",
+                "girl": "assets/stories/sharing/choices/girl/c_both_angry_girl.jpeg"
+              },
               "correct": false
             }
           ],
-          "storyLine": "لما شاركت، أنا وصاحبي فرحنا سوا."
+          "storyLine": {
+            "boy": "لما شاركت، أنا وصاحبي فرحنا سوا.",
+            "girl": "لما شاركت، أنا وصاحبتي فرحنا سوا."
+          }
         }
       ]
     },
@@ -100,94 +163,175 @@
       "status": "ready",
       "pages": [
         {
-          "image": "assets/stories/feelings/f1.jpeg",
-          "question": "إيه اللي حصل للعبة صاحبي؟",
+          "image": {
+            "boy": "assets/stories/feelings/scenes/boy/f1.jpeg",
+            "girl": "assets/stories/feelings/scenes/girl/f1_girl.jpeg"
+          },
+          "question": {
+            "boy": "إيه اللي حصل للعبة صاحبي؟",
+            "girl": "إيه اللي حصل للعبة صاحبتي؟"
+          },
           "choices": [
             {
               "label": "اتكسرت",
-              "image": null,
+              "image": "assets/stories/feelings/choices/c_broke.jpeg",
               "correct": true
             },
             {
-              "label": "ضاعت",
-              "image": null,
+              "label": "اتوسّخت",
+              "image": "assets/stories/feelings/choices/c_dirty.jpeg",
               "correct": false
             },
             {
               "label": "اتغسلت",
-              "image": null,
+              "image": "assets/stories/feelings/choices/c_washed.jpeg",
               "correct": false
             }
           ],
-          "storyLine": "لعبة صاحبي اتكسرت."
+          "storyLine": {
+            "boy": "لعبة صاحبي اتكسرت.",
+            "girl": "لعبة صاحبتي اتكسرت."
+          }
         },
         {
-          "image": "assets/stories/feelings/f2.jpeg",
-          "question": "صاحبي حاسس بإيه؟",
+          "image": {
+            "boy": "assets/stories/feelings/scenes/boy/f2.jpeg",
+            "girl": "assets/stories/feelings/scenes/girl/f2_girl.jpeg"
+          },
+          "question": {
+            "boy": "صاحبي حاسس بإيه؟",
+            "girl": "صاحبتي حاسة بإيه؟"
+          },
           "choices": [
             {
-              "label": "زعلان",
-              "image": "assets/emotions/sad.jpeg",
+              "label": {
+                "boy": "زعلان",
+                "girl": "زعلانة"
+              },
+              "image": {
+                "boy": "assets/stories/emotions/boy/sad_boy.jpeg",
+                "girl": "assets/stories/emotions/girl/sad_girl.jpeg"
+              },
               "correct": true
             },
             {
-              "label": "فرحان",
-              "image": "assets/emotions/happy.jpeg",
+              "label": {
+                "boy": "فرحان",
+                "girl": "فرحانة"
+              },
+              "image": {
+                "boy": "assets/stories/emotions/boy/happy_boy.jpeg",
+                "girl": "assets/stories/emotions/girl/happy_girl.jpeg"
+              },
               "correct": false
             },
             {
-              "label": "خايف",
-              "image": "assets/emotions/scared.jpeg",
+              "label": {
+                "boy": "خايف",
+                "girl": "خايفة"
+              },
+              "image": {
+                "boy": "assets/stories/emotions/boy/scared_boy.jpeg",
+                "girl": "assets/stories/emotions/girl/scared_girl.jpeg"
+              },
               "correct": false
             }
           ],
-          "storyLine": "صاحبي زعلان، وشه حزين وبيعيّط."
+          "storyLine": {
+            "boy": "صاحبي زعلان، وشه حزين وبيعيّط.",
+            "girl": "صاحبتي زعلانة، وشها حزين وبتعيّط."
+          }
         },
         {
-          "image": "assets/stories/feelings/f3.jpeg",
+          "image": {
+            "boy": "assets/stories/feelings/scenes/boy/f3.jpeg",
+            "girl": "assets/stories/feelings/scenes/girl/f3_girl.jpeg"
+          },
           "question": "أنا أعمل إيه؟",
           "choices": [
             {
-              "label": "أسأله: مالك؟",
-              "image": null,
+              "label": {
+                "boy": "أسأله: مالك؟",
+                "girl": "أسألها: مالِك؟"
+              },
+              "image": {
+                "boy": "assets/stories/feelings/choices/boy/c_ask_boy.jpeg",
+                "girl": "assets/stories/feelings/choices/girl/c_ask_girl.jpeg"
+              },
               "correct": true
             },
             {
-              "label": "أضحك عليه",
-              "image": null,
+              "label": {
+                "boy": "أضحك عليه",
+                "girl": "أضحك عليها"
+              },
+              "image": {
+                "boy": "assets/stories/feelings/choices/boy/c_laugh_boy.jpeg",
+                "girl": "assets/stories/feelings/choices/girl/c_laugh_girl.jpeg"
+              },
               "correct": false
             },
             {
               "label": "أمشي",
-              "image": null,
+              "image": {
+                "boy": "assets/stories/feelings/choices/boy/c_walk_away_boy.jpeg",
+                "girl": "assets/stories/feelings/choices/girl/c_walk_away_girl.jpeg"
+              },
               "correct": false
             }
           ],
-          "storyLine": "أنا بصيت على صاحبي وسألته بلطف: مالك؟ وقلت له: أنا معاك."
+          "storyLine": {
+            "boy": "أنا بصيت على صاحبي وسألته بلطف: مالك؟ وقلت له: أنا معاك.",
+            "girl": "أنا بصيت على صاحبتي وسألتها بلطف: مالِك؟ وقلت لها: أنا معاكي."
+          }
         },
         {
-          "image": "assets/stories/feelings/f4.jpeg",
-          "question": "صاحبي حاسس بإيه دلوقتي؟",
+          "image": {
+            "boy": "assets/stories/feelings/scenes/boy/f4.jpeg",
+            "girl": "assets/stories/feelings/scenes/girl/f4_girl.jpeg"
+          },
+          "question": {
+            "boy": "صاحبي حاسس بإيه دلوقتي؟",
+            "girl": "صاحبتي حاسة بإيه دلوقتي؟"
+          },
           "choices": [
             {
-              "label": "مبسوط",
-              "image": "assets/emotions/happy.jpeg",
+              "label": {
+                "boy": "مبسوط",
+                "girl": "مبسوطة"
+              },
+              "image": {
+                "boy": "assets/stories/emotions/boy/happy_boy.jpeg",
+                "girl": "assets/stories/emotions/girl/happy_girl.jpeg"
+              },
               "correct": true
             },
             {
-              "label": "زعلان",
-              "image": "assets/emotions/sad.jpeg",
+              "label": {
+                "boy": "زعلان",
+                "girl": "زعلانة"
+              },
+              "image": {
+                "boy": "assets/stories/emotions/boy/sad_boy.jpeg",
+                "girl": "assets/stories/emotions/girl/sad_girl.jpeg"
+              },
               "correct": false
             },
             {
-              "label": "خايف",
-              "image": "assets/emotions/scared.jpeg",
+              "label": {
+                "boy": "خايف",
+                "girl": "خايفة"
+              },
+              "image": {
+                "boy": "assets/stories/emotions/boy/scared_boy.jpeg",
+                "girl": "assets/stories/emotions/girl/scared_girl.jpeg"
+              },
               "correct": false
             }
           ],
           "storyLine": {
             "boy": "صاحبي حس بتحسن، وأنا كمان فرحان.",
-            "girl": "صاحبي حس بتحسن، وأنا كمان فرحانة."
+            "girl": "صاحبتي حست بتحسن، وأنا كمان فرحانة."
           }
         }
       ]

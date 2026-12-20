@@ -17,6 +17,8 @@ class StoryChoices extends StatelessWidget {
   final ValueChanged<int> onChoose;
 
   static const double _gap = 16;
+  // Smaller between pictures, to leave them more room.
+  static const double _pictureGap = 10;
 
   bool get _hasPictures =>
       session.currentPage.choices.any((choice) => choice.imagePath != null);
@@ -34,7 +36,7 @@ class StoryChoices extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           for (var index = 0; index < buttons.length; index++) ...[
-            if (index > 0) const SizedBox(width: _gap),
+            if (index > 0) const SizedBox(width: _pictureGap),
             Expanded(child: buttons[index]),
           ],
         ],
