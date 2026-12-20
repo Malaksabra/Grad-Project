@@ -1,3 +1,5 @@
+import 'logic/monthly_report.dart';
+
 /// All the Arabic texts of the follow-up feature, in one place.
 class FollowUpTexts {
   const FollowUpTexts._();
@@ -12,8 +14,52 @@ class FollowUpTexts {
   static const String noSessionsYet = 'لسه مفيش تقييمات جلسات';
   static const String previousSessions = 'التقييمات اللي فاتت';
   static const String reportTitle = 'التقرير الشهري';
-  static const String reportComingSoon =
-      'التقرير هيظهر هنا قريب، وهيجمع شغل طفلك في البيت مع تقييمات الجلسات.';
+  static const String previousMonth = 'الشهر اللي فات';
+  static const String nextMonth = 'الشهر اللي بعده';
+  static const String reportLoading = 'بنجهّز التقرير…';
+  static const String noActivityThisMonth = 'مفيش نشاط متسجّل في الشهر ده.';
+  static const String starsThisMonth = 'النجوم في الشهر ده';
+  static const String firstMonth = 'ده أول شهر، فمفيش شهر قبله نقارن بيه.';
+  static const String noImprovedSections =
+      'مفيش قسم اتحسّن عن الشهر اللي فات.';
+  static const String noPracticeInSection = 'لسه متمرّنش هنا الشهر ده';
+
+  static const List<String> _months = [
+    'يناير',
+    'فبراير',
+    'مارس',
+    'أبريل',
+    'مايو',
+    'يونيو',
+    'يوليو',
+    'أغسطس',
+    'سبتمبر',
+    'أكتوبر',
+    'نوفمبر',
+    'ديسمبر',
+  ];
+
+  /// Like "ديسمبر 2026".
+  static String monthTitle(DateTime month) =>
+      '${_months[month.month - 1]} ${month.year}';
+
+  static String previousStarsLine(int stars) => 'الشهر اللي فات: $stars';
+
+  static String improvedLine(List<String> sections) =>
+      'اتحسّن في: ${sections.join('، ')}';
+
+  static String sectionStars(int stars) => 'النجوم: $stars';
+
+  /// Like "صح من أول مرة: 75%".
+  static String rateLine(String label, double rate) =>
+      '$label: ${(rate * 100).round()}%';
+
+  static String trendLabel(SectionTrend trend) => switch (trend) {
+    SectionTrend.improved => 'اتحسّن',
+    SectionTrend.same => 'زي ما هو',
+    SectionTrend.declined => 'أقل من اللي فات',
+    SectionTrend.noComparison => '',
+  };
 
   static const String formTitle = 'تقييم الجلسة';
   static const String editFormTitle = 'تعديل تقييم الجلسة';
