@@ -45,6 +45,9 @@ dependencies:
   crypto: ^3.0.8
   local_auth_android: ^1.0.52
   local_auth_darwin: ^1.6.0
+  flutter_local_notifications: ^22.3.3
+  timezone: ^0.11.2
+  flutter_timezone: ^5.1.1
 dev_dependencies:
   flutter_test:
     sdk: flutter

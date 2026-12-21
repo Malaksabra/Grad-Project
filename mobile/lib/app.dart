@@ -9,6 +9,7 @@ import 'features/child_profile/data/child_profile_storage.dart';
 import 'features/child_profile/data/shared_preferences_child_profile_storage.dart';
 // التعديل: استيراد شاشة الطفل
 import 'features/Home/child_dashboard_screen.dart';
+import 'features/notifications/notification_tap_router.dart';
 import 'features/parent_lock/parent_lock.dart';
 
 class App extends StatelessWidget {
@@ -26,6 +27,8 @@ class App extends StatelessWidget {
     return ParentLockScope(
       services: parentLockServices,
       child: MaterialApp(
+        // Lets a tapped notification open the parents' pages.
+        navigatorKey: NotificationTapRouter.navigatorKey,
         debugShowCheckedModeBanner: false,
         title: AppConstants.appName,
         theme: AppTheme.light,
