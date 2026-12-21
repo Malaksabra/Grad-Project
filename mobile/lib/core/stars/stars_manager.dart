@@ -1,7 +1,26 @@
+import 'dart:convert';
+
 import 'package:flutter/foundation.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 enum StarUnitType { routine, selfReliance, signSituation, story, game }
+
+/// One star the child earned: the day and the kind of unit. The monthly
+/// report counts them per month and per section (requirements 11.1, 11.2).
+class StarRecord {
+  const StarRecord({required this.day, required this.type});
+
+  factory StarRecord.fromJson(Map<String, dynamic> json) => StarRecord(
+    day: json['day'] as String,
+    type: StarUnitType.values.byName(json['type'] as String),
+  );
+
+  /// The day as text, like "2026-12-17".
+  final String day;
+  final StarUnitType type;
+
+  Map<String, dynamic> toJson() => {'day': day, 'type': type.name};
+}
 
 class StarsManager extends ChangeNotifier {
   StarsManager._();
@@ -11,6 +30,7 @@ class StarsManager extends ChangeNotifier {
   static const String _totalStarsKey = 'stars_total_v1';
   static const String _claimedDateKey = 'stars_claimed_date_v1';
   static const String _claimedUnitsKey = 'stars_claimed_units_v1';
+  static const String _logKey = 'stars_log_v1';
 
   int _totalStars = 0;
   String _trackedDate = _todayKey();
@@ -143,8 +163,27 @@ class StarsManager extends ChangeNotifier {
     await prefs.setInt(_totalStarsKey, _totalStars);
     await prefs.setString(_claimedDateKey, _trackedDate);
     await prefs.setStringList(_claimedUnitsKey, _claimedToday.toList());
+    await prefs.setStringList(_logKey, [
+      ...?prefs.getStringList(_logKey),
+      jsonEncode(StarRecord(day: _trackedDate, type: type).toJson()),
+    ]);
 
     notifyListeners();
     return true;
+  }
+
+  /// Every star earned since the log started, oldest first. Gives an empty
+  /// list if it cannot be read, so the report still opens (requirement 18.1).
+  Future<List<StarRecord>> readLog() async {
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      return [
+        for (final raw in prefs.getStringList(_logKey) ?? const <String>[])
+          StarRecord.fromJson(jsonDecode(raw) as Map<String, dynamic>),
+      ];
+    } on Object catch (error) {
+      debugPrint('Stars log could not be read: $error');
+      return [];
+    }
   }
 }

@@ -6,6 +6,7 @@ import '../follow_up_texts.dart';
 import '../logic/session_evaluations.dart';
 import '../models/session_evaluation.dart';
 import '../widgets/follow_up_panel.dart';
+import '../widgets/monthly_report_view.dart';
 import '../widgets/questionnaire_panel.dart';
 import 'session_evaluation_screen.dart';
 
@@ -187,17 +188,17 @@ class _RatingLine extends StatelessWidget {
   }
 }
 
-// The report is not generated yet, so this panel only explains what will
-// appear here later.
+// The basic monthly report (requirement 11.2). The AI report (11.3) will
+// be added here later.
 class _ReportPanel extends StatelessWidget {
   const _ReportPanel();
 
   @override
   Widget build(BuildContext context) {
-    return const FollowUpPanel(
+    return FollowUpPanel(
       icon: Icons.bar_chart_rounded,
       title: FollowUpTexts.reportTitle,
-      child: FollowUpMutedText(FollowUpTexts.reportComingSoon),
+      child: MonthlyReportView(),
     );
   }
 }

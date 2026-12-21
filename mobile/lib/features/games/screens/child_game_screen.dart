@@ -3,10 +3,12 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:grad_project/core/stars/stars_manager.dart';
 
+import '../data/game_results_storage.dart';
 import '../data/games_plan_storage.dart';
 import '../games_colors.dart';
 import '../games_styles.dart';
 import '../games_texts.dart';
+import '../logic/day_key.dart';
 import '../logic/games_settings.dart';
 import '../models/game_kind.dart';
 import '../widgets/child_done_view.dart';
@@ -113,10 +115,14 @@ class ChildPlaySession extends StatefulWidget {
     super.key,
     required this.settings,
     required this.game,
+    this.results = const SharedPreferencesGameResultsStorage(),
   });
 
   final GamesSettings settings;
   final GameKind game;
+
+  /// Where each finished level is recorded for the monthly report.
+  final GameResultsStorage results;
 
   @override
   State<ChildPlaySession> createState() => _ChildPlaySessionState();
@@ -155,8 +161,17 @@ class _ChildPlaySessionState extends State<ChildPlaySession>
     super.dispose();
   }
 
-  // A star only for a win. StarsManager gives one star per level a day.
+  // Every finished level is recorded. A star only for a win: StarsManager
+  // gives one star per level a day.
   void _onFinished(bool won) {
+    widget.results.add(
+      GameResultRecord(
+        day: dayKey(DateTime.now()),
+        game: widget.game.name,
+        level: _level,
+        won: won,
+      ),
+    );
     if (!won) return;
     StarsManager.instance.awardStarForUnit(
       type: StarUnitType.game,

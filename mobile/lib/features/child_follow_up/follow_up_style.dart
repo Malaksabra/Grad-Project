@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../Home/home_style.dart';
+import 'logic/monthly_report.dart';
 import 'models/home_questionnaire.dart';
 import 'models/session_evaluation.dart';
 
@@ -50,5 +51,21 @@ class FollowUpStyle {
     HomeChange.better => ratingColor(SkillRating.improved),
     HomeChange.same => ratingColor(SkillRating.same),
     HomeChange.worse => ratingColor(SkillRating.needsMoreWork),
+  };
+
+  static const Color star = Color(0xFFF2B01E);
+
+  static IconData trendIcon(SectionTrend trend) => switch (trend) {
+    SectionTrend.improved => Icons.trending_up_rounded,
+    SectionTrend.same => Icons.trending_flat_rounded,
+    SectionTrend.declined => Icons.trending_down_rounded,
+    SectionTrend.noComparison => Icons.remove_rounded,
+  };
+
+  static Color trendColor(SectionTrend trend) => switch (trend) {
+    SectionTrend.improved => const Color(0xFF2E9E5B),
+    SectionTrend.same => const Color(0xFF6B7280),
+    SectionTrend.declined => const Color(0xFFD9822B),
+    SectionTrend.noComparison => const Color(0xFF6B7280),
   };
 }
