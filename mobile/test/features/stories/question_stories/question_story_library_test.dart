@@ -122,20 +122,58 @@ void main() {
       }
     });
 
-    // Catches a mistyped path before the child sees a broken picture.
-    test('points every picture to a file that exists', () {
-      final library = _loadLibrary();
+    // Catches a mistyped path before the child sees a broken picture, and a
+    // folder that pubspec.yaml does not ship with the app.
+    for (final gender in ChildGender.values) {
+      test('points every ${gender.name} picture to a shipped file', () {
+        final pubspec = File('pubspec.yaml').readAsStringSync();
 
-      for (final page in _allPages(library)) {
-        final paths = [
-          page.imagePath,
-          for (final choice in page.choices) ?choice.imagePath,
-        ];
-        for (final path in paths) {
-          expect(File(path).existsSync(), isTrue, reason: path);
+        for (final page in _allPages(_loadLibrary(gender: gender))) {
+          final paths = [
+            page.imagePath,
+            for (final choice in page.choices) choice.imagePath!,
+          ];
+          for (final path in paths) {
+            final folder = path.substring(0, path.lastIndexOf('/') + 1);
+            expect(File(path).existsSync(), isTrue, reason: path);
+            expect(pubspec, contains('- $folder'), reason: path);
+          }
+        }
+      });
+    }
+
+    test('shows a boy in the boy story and a girl in the girl story', () {
+      for (final gender in ChildGender.values) {
+        for (final page in _allPages(_loadLibrary(gender: gender))) {
+          expect(page.imagePath, contains('/${gender.name}/'));
         }
       }
     });
+
+    // The friend in the girl's pictures is a girl.
+    test('a girl talks about her friend as a girl (3.2)', () {
+      for (final page in _allPages(_loadLibrary(gender: ChildGender.girl))) {
+        expect(page.question, isNot(contains('صاحبي')));
+        expect(page.storyLine, isNot(contains('صاحبي')));
+      }
+    });
+
+    // The friend's toy is torn, as in its picture, for a boy and a girl.
+    for (final gender in ChildGender.values) {
+      test('the ${gender.name} story says the toy is torn, not broken', () {
+        final library = _loadLibrary(gender: gender);
+        final page = library.storyById('feelings')!.pages.first;
+
+        expect(page.choices.firstWhere((c) => c.isCorrect).label, 'اتقطعت');
+        expect(page.storyLine, contains('اتقطعت'));
+        for (final anyPage in _allPages(library)) {
+          for (final choice in anyPage.choices) {
+            expect(choice.label, isNot(contains('اتكسر')));
+          }
+          expect(anyPage.storyLine ?? '', isNot(contains('اتكسر')));
+        }
+      });
+    }
   });
 
   group('boy and girl wording (3.2)', () {

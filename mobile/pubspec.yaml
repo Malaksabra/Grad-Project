@@ -75,9 +75,17 @@ flutter:
     - assets/images/daily_routines/
     - assets/images/games/
     - assets/data/
-    - assets/stories/sharing/
-    - assets/stories/feelings/
-    - assets/emotions/
+    - assets/stories/emotions/boy/
+    - assets/stories/emotions/girl/
+    - assets/stories/sharing/scenes/boy/
+    - assets/stories/sharing/scenes/girl/
+    - assets/stories/sharing/choices/boy/
+    - assets/stories/sharing/choices/girl/
+    - assets/stories/feelings/scenes/boy/
+    - assets/stories/feelings/scenes/girl/
+    - assets/stories/feelings/choices/
+    - assets/stories/feelings/choices/boy/
+    - assets/stories/feelings/choices/girl/
     - assets/audio/speech/
 
   fonts:
