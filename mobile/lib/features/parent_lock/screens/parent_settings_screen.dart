@@ -2,6 +2,8 @@ import 'package:flutter/material.dart';
 
 import '../../child_profile/child_profile_texts.dart';
 import '../../child_profile/widgets/child_profile_tile.dart';
+import '../../notifications/notification_texts.dart';
+import '../../notifications/widgets/notifications_settings_tile.dart';
 
 import '../logic/parent_lock_controller.dart';
 import '../models/linked_account.dart';
@@ -64,6 +66,9 @@ class _ParentSettingsScreenState extends State<ParentSettingsScreen> {
           const Divider(),
           const _SectionTitle(ParentLockTexts.accountSection),
           _AccountTile(controller: controller),
+          const Divider(),
+          const _SectionTitle(NotificationTexts.settingsSection),
+          const NotificationsSettingsTile(),
           const Divider(),
           const _SectionTitle(ParentLockTexts.dataSection),
           const _WipeDataTile(),
