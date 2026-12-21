@@ -11,6 +11,7 @@ import 'features/child_profile/data/shared_preferences_child_profile_storage.dar
 import 'features/Home/child_dashboard_screen.dart';
 import 'features/notifications/notification_tap_router.dart';
 import 'features/parent_lock/parent_lock.dart';
+import 'features/parents_tour/then_parents_tour.dart';
 
 class App extends StatelessWidget {
   const App({super.key, this.parentLockServices, this.childProfileStorage});
@@ -41,12 +42,16 @@ class App extends StatelessWidget {
         ],
         // The parents make a PIN before anything else, then answer the
         // questions about their child, then may answer the first
-        // questionnaire, then the child's page opens.
+        // questionnaire, then see a short tour of the app, then the child's
+        // page opens.
         home: ParentLockGate(
           child: ChildProfileGate(
             storage:
                 childProfileStorage ?? SharedPreferencesChildProfileStorage(),
-            afterSetup: (onDone) => QuestionnaireInviteScreen(onDone: onDone),
+            afterSetup: (onDone) => ThenParentsTour(
+              before: (next) => QuestionnaireInviteScreen(onDone: next),
+              onDone: onDone,
+            ),
             child: const ChildDashboardScreen(),
           ),
         ),

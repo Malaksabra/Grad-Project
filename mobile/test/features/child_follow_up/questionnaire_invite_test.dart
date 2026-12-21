@@ -13,6 +13,8 @@ import 'package:grad_project/features/child_profile/current_child.dart';
 import 'package:grad_project/features/child_profile/data/child_profile_storage.dart';
 import 'package:grad_project/features/parent_lock/data/fresh_install_guard.dart';
 import 'package:grad_project/features/parent_lock/parent_lock.dart';
+import 'package:grad_project/features/parents_tour/parents_tour_texts.dart';
+import 'package:grad_project/features/parents_tour/screens/parents_tour_screen.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../parent_lock/parent_lock_fakes.dart';
@@ -58,11 +60,19 @@ void main() {
     return storage;
   }
 
+  // The parents' tour comes after the invitation on the first launch.
+  Future<void> skipTour(WidgetTester tester) async {
+    expect(find.byType(ParentsTourScreen), findsOneWidget);
+    await tester.tap(find.text(ParentsTourTexts.skip));
+    await tester.pumpAndSettle();
+  }
+
   testWidgets('"later" opens the app without any answers', (tester) async {
     await pumpUntilInvite(tester);
 
     await tester.tap(find.text(QuestionnaireTexts.inviteLater));
     await tester.pumpAndSettle();
+    await skipTour(tester);
 
     expect(find.byType(ChildDashboardScreen), findsOneWidget);
     expect(saved.questionnaires, isEmpty);
@@ -78,6 +88,7 @@ void main() {
     await tester.binding.handlePopRoute();
     await tester.pumpAndSettle();
     expect(find.byType(QuestionnaireInviteScreen), findsNothing);
+    await skipTour(tester);
     expect(find.byType(ChildDashboardScreen), findsOneWidget);
   });
 
