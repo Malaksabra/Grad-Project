@@ -12,6 +12,7 @@ import '../../stories/question_stories/question_stories_texts.dart';
 import '../../stories/question_stories/question_story_launcher.dart';
 import '../social_situations_colors.dart';
 import '../social_situations_texts.dart';
+import '../story_art.dart';
 import '../widgets/activity_card.dart';
 
 /// Home screen of the social situations section.
@@ -179,7 +180,7 @@ class _SocialSituationsScreenState extends State<SocialSituationsScreen> {
             for (final story in stories)
               ActivityCard(
                 title: story.title,
-                icon: _cardImage(story.cardImage),
+                icon: _cardImage(story),
                 backgroundColor: SocialSituationsColors.background,
                 edgeColor: SocialSituationsColors.edge,
                 textColor: SocialSituationsColors.text,
@@ -191,12 +192,16 @@ class _SocialSituationsScreenState extends State<SocialSituationsScreen> {
     );
   }
 
-  Widget _cardImage(String? path) {
+  Widget _cardImage(QuestionStory story) {
+    final art = storyArt[story.id];
+    if (art != null) return SectionArt(art);
+
     const fallback = Icon(
       Icons.auto_stories_rounded,
       color: SocialSituationsColors.text,
       size: 56,
     );
+    final path = story.cardImage;
     if (path == null) return fallback;
     return Image.asset(
       path,

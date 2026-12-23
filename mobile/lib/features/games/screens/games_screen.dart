@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../../../core/theme/app_colors.dart';
+import '../../../shared/widgets/parent_card.dart';
 import '../../../shared/widgets/section_art.dart';
 import '../../../shared/widgets/section_hero.dart';
 import '../../../shared/widgets/section_top_bar.dart';
@@ -13,7 +14,6 @@ import '../logic/games_settings.dart';
 import '../models/game_kind.dart';
 import '../widgets/games_image.dart';
 import '../widgets/parent_plan_panel.dart';
-import '../widgets/thick_box.dart';
 import 'game_launcher.dart';
 import 'levels_screen.dart';
 
@@ -133,6 +133,7 @@ class _GamesScreenState extends State<GamesScreen> {
   }
 }
 
+/// One game the parent can try: its whole picture and its name.
 class _ActivityCard extends StatelessWidget {
   const _ActivityCard({
     required this.title,
@@ -144,52 +145,36 @@ class _ActivityCard extends StatelessWidget {
   final String imagePath;
   final VoidCallback onTap;
 
+  static const double _pictureSize = 92;
+
   @override
   Widget build(BuildContext context) {
     return Semantics(
       button: true,
       label: title,
       excludeSemantics: true,
-      child: GestureDetector(
+      child: ParentCard(
         onTap: onTap,
-        child: ThickBox(
-          fill: Colors.white,
-          border: GamesColors.edge,
-          radius: BorderRadius.circular(30),
-          bottom: 6,
-          padding: const EdgeInsets.all(10),
-          child: Column(
-            children: [
-              ClipRRect(
-                borderRadius: BorderRadius.circular(22),
-                child: AspectRatio(
-                  aspectRatio: 2 / 1,
-                  child: GamesImage(imagePath),
-                ),
+        padding: const EdgeInsets.all(12),
+        child: Row(
+          children: [
+            SizedBox.square(
+              dimension: _pictureSize,
+              child: WholeGamesImage(imagePath),
+            ),
+            const SizedBox(width: 14),
+            Expanded(
+              child: Text(
+                title,
+                style: GamesStyles.display(size: 19, color: AppColors.text),
               ),
-              const SizedBox(height: 10),
-              Row(
-                children: [
-                  const SizedBox(width: 6),
-                  Expanded(
-                    child: Text(
-                      title,
-                      style: GamesStyles.display(
-                        size: 19,
-                        color: GamesColors.text,
-                      ),
-                    ),
-                  ),
-                  const Icon(
-                    Icons.play_circle_fill_rounded,
-                    size: 38,
-                    color: AppColors.primary,
-                  ),
-                  const SizedBox(width: 4),
-                ],
-              ),
-            ],
-          ),
+            ),
+            const Icon(
+              Icons.play_circle_fill_rounded,
+              size: 40,
+              color: AppColors.primary,
+            ),
+          ],
         ),
       ),
     );

@@ -194,6 +194,7 @@ class _MemoryGameScreenState extends State<MemoryGameScreen>
         );
         return FilledGrid(
           columns: columns,
+          maxCellRatio: 1.2,
           itemCount: cards.length,
           gap: _gap,
           itemBuilder: (context, i) => _CardView(
@@ -220,15 +221,12 @@ class _CardView extends StatelessWidget {
     return GestureDetector(
       onTap: card.isMatched ? null : onTap,
       child: ThickBox(
-        fill: shown ? GamesColors.background : Colors.white,
+        fill: Colors.white,
         border: shown ? GamesColors.text : GamesColors.edge,
         radius: BorderRadius.circular(24),
         padding: const EdgeInsets.all(6),
         child: shown
-            ? ClipRRect(
-                borderRadius: BorderRadius.circular(16),
-                child: SizedBox.expand(child: GamesImage(card.image)),
-              )
+            ? WholeGamesImage(card.image)
             : const Center(
                 child: GameIcon(
                   GamesImages.question,

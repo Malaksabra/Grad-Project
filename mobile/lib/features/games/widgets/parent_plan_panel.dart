@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../../../core/theme/app_colors.dart';
 import 'package:flutter/services.dart';
 
+import '../../../shared/widgets/parent_card.dart';
 import '../games_colors.dart';
 import '../games_styles.dart';
 import '../games_texts.dart';
@@ -10,115 +11,247 @@ import '../logic/games_settings.dart';
 import '../models/game_kind.dart';
 import '../models/game_level.dart';
 import 'game_button.dart';
-import 'games_panel.dart';
 import 'thick_box.dart';
+
+/// The parts of the plan, one line each.
+enum _PlanPart { weeklyGame, extraGame, todayTime, nextWeek }
 
 /// The parent's controls on the games list page: this week's game and its
 /// level, an extra game, today's play time, and next week's game.
-class ParentPlanPanel extends StatelessWidget {
+///
+/// Each part is one line with what is chosen now. Tapping a line opens its
+/// choices and closes the others, so the page never shows too much at once.
+class ParentPlanPanel extends StatefulWidget {
   const ParentPlanPanel({super.key, required this.settings});
 
   final GamesSettings settings;
 
   @override
+  State<ParentPlanPanel> createState() => _ParentPlanPanelState();
+}
+
+class _ParentPlanPanelState extends State<ParentPlanPanel> {
+  _PlanPart? _open;
+
+  void _toggle(_PlanPart part) =>
+      setState(() => _open = _open == part ? null : part);
+
+  @override
   Widget build(BuildContext context) {
+    final settings = widget.settings;
     return ListenableBuilder(
       listenable: settings,
       builder: (context, _) {
         final weekly = settings.weeklyGame;
         final extra = settings.extraGame;
         final next = settings.nextWeekGame;
-        return GamesPanel(
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              Text(GamesTexts.planTitle, style: GamesStyles.display(size: 21)),
-              const SizedBox(height: 10),
+        String withLevel(GameKind game) =>
+            '${game.title}، ${GamesTexts.levelTitle(settings.levelOf(game))}';
 
-              // This week's game: fixed, only the level changes.
-              const _Label(GamesTexts.weeklyGameLabel),
-              _GameName(weekly.title),
-              _LevelChips(
-                game: weekly,
-                level: settings.levelOf(weekly),
-                onChanged: (level) => settings.setLevel(weekly, level),
-              ),
-              const _Note(GamesTexts.weeklyGameNote),
-              const _Divider(),
-
-              // The extra game for the rest of the week.
-              const _Label(GamesTexts.extraGameLabel),
-              if (extra == null) ...[
-                const _Note(GamesTexts.extraGameNote),
-                _Chips(
-                  children: [
-                    for (final game in GameKind.values)
-                      if (game != weekly)
-                        _Chip(
-                          text: game.title,
-                          selected: false,
-                          onTap: () => settings.setExtraGame(game),
-                        ),
-                  ],
-                ),
-              ] else ...[
-                _GameName(extra.title),
-                _LevelChips(
-                  game: extra,
-                  level: settings.levelOf(extra),
-                  onChanged: (level) => settings.setLevel(extra, level),
-                ),
-                const SizedBox(height: 8),
-                Align(
-                  alignment: AlignmentDirectional.centerStart,
-                  child: GameButton(
-                    GamesTexts.closeExtraGame,
-                    onTap: () => settings.setExtraGame(null),
-                  ),
-                ),
-              ],
-              const _Divider(),
-
-              // Today's play time.
-              const _Label(GamesTexts.todayTimeLabel),
-              Text(
-                GamesTexts.todayTimeSummary(
-                  formatTime(settings.remainingSeconds),
-                  formatTime(settings.dailyLimitSeconds),
-                ),
-                style: GamesStyles.body(
-                  size: 16,
-                  weight: FontWeight.w500,
-                  color: GamesColors.ink,
-                ),
-              ),
-              const SizedBox(height: 8),
-              _AddMinutes(settings: settings),
-              const _Note(GamesTexts.addTimeNote),
-              const _Divider(),
-
-              // Next week's game.
-              const _Label(GamesTexts.nextWeekGameLabel),
-              _Chips(
+        return Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Text(GamesTexts.planTitle, style: GamesStyles.display(size: 21)),
+            const SizedBox(height: 10),
+            ParentCard(
+              padding: EdgeInsets.zero,
+              child: Column(
                 children: [
-                  for (final game in GameKind.values)
-                    _Chip(
-                      text: game.title,
-                      selected: game == next,
-                      onTap: () => settings.chooseNextWeekGame(game),
+                  // This week's game: fixed, only the level changes.
+                  _PlanRow(
+                    icon: Icons.star_outline_rounded,
+                    title: GamesTexts.weeklyGameLabel,
+                    value: withLevel(weekly),
+                    isOpen: _open == _PlanPart.weeklyGame,
+                    onTap: () => _toggle(_PlanPart.weeklyGame),
+                    children: [
+                      _LevelChips(
+                        game: weekly,
+                        level: settings.levelOf(weekly),
+                        onChanged: (level) => settings.setLevel(weekly, level),
+                      ),
+                      const _Note(GamesTexts.weeklyGameNote),
+                    ],
+                  ),
+                  const Divider(height: 1),
+
+                  // The extra game for the rest of the week.
+                  _PlanRow(
+                    icon: Icons.add_circle_outline_rounded,
+                    title: GamesTexts.extraGameLabel,
+                    value: extra == null
+                        ? GamesTexts.noExtraGame
+                        : withLevel(extra),
+                    isOpen: _open == _PlanPart.extraGame,
+                    onTap: () => _toggle(_PlanPart.extraGame),
+                    children: [
+                      if (extra == null) ...[
+                        _Chips(
+                          children: [
+                            for (final game in GameKind.values)
+                              if (game != weekly)
+                                _Chip(
+                                  text: game.title,
+                                  selected: false,
+                                  onTap: () => settings.setExtraGame(game),
+                                ),
+                          ],
+                        ),
+                        const _Note(GamesTexts.extraGameNote),
+                      ] else ...[
+                        _LevelChips(
+                          game: extra,
+                          level: settings.levelOf(extra),
+                          onChanged: (level) => settings.setLevel(extra, level),
+                        ),
+                        const SizedBox(height: 12),
+                        OutlinedButton(
+                          onPressed: () => settings.setExtraGame(null),
+                          child: const Text(GamesTexts.closeExtraGame),
+                        ),
+                      ],
+                    ],
+                  ),
+                  const Divider(height: 1),
+
+                  // Today's play time.
+                  _PlanRow(
+                    icon: Icons.timer_outlined,
+                    title: GamesTexts.todayTimeLabel,
+                    value: GamesTexts.todayTimeSummary(
+                      formatTime(settings.remainingSeconds),
+                      formatTime(settings.dailyLimitSeconds),
                     ),
+                    isOpen: _open == _PlanPart.todayTime,
+                    onTap: () => _toggle(_PlanPart.todayTime),
+                    children: [
+                      _AddMinutes(settings: settings),
+                      const _Note(GamesTexts.addTimeNote),
+                    ],
+                  ),
+                  const Divider(height: 1),
+
+                  // Next week's game.
+                  _PlanRow(
+                    icon: Icons.event_outlined,
+                    title: GamesTexts.nextWeekGameLabel,
+                    value: next?.title ?? GamesTexts.nextWeekNotChosen,
+                    isOpen: _open == _PlanPart.nextWeek,
+                    onTap: () => _toggle(_PlanPart.nextWeek),
+                    children: [
+                      _Chips(
+                        children: [
+                          for (final game in GameKind.values)
+                            _Chip(
+                              text: game.title,
+                              selected: game == next,
+                              onTap: () => settings.chooseNextWeekGame(game),
+                            ),
+                        ],
+                      ),
+                      if (next == null)
+                        _Note(
+                          GamesTexts.nextWeekAutomatic(
+                            settings.automaticNextWeekGame.title,
+                          ),
+                        ),
+                    ],
+                  ),
                 ],
               ),
-              if (next == null)
-                _Note(
-                  GamesTexts.nextWeekAutomatic(
-                    settings.automaticNextWeekGame.title,
-                  ),
-                ),
-            ],
-          ),
+            ),
+          ],
         );
       },
+    );
+  }
+}
+
+/// One line of the plan: an icon, a title, and what is chosen now. Its
+/// choices show under it while it is open.
+class _PlanRow extends StatelessWidget {
+  const _PlanRow({
+    required this.icon,
+    required this.title,
+    required this.value,
+    required this.isOpen,
+    required this.onTap,
+    required this.children,
+  });
+
+  final IconData icon;
+  final String title;
+  final String value;
+  final bool isOpen;
+  final VoidCallback onTap;
+  final List<Widget> children;
+
+  static const Duration _duration = Duration(milliseconds: 200);
+
+  @override
+  Widget build(BuildContext context) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Semantics(
+          button: true,
+          expanded: isOpen,
+          child: InkWell(
+            onTap: onTap,
+            child: Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+              child: Row(
+                children: [
+                  SoftIconBox(
+                    size: 44,
+                    child: Icon(icon, size: 24, color: AppColors.primary),
+                  ),
+                  const SizedBox(width: 14),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          title,
+                          style: GamesStyles.body(
+                            size: 16.5,
+                            weight: FontWeight.w600,
+                            color: AppColors.text,
+                          ),
+                        ),
+                        Text(
+                          value,
+                          style: GamesStyles.body(
+                            size: 14.5,
+                            color: AppColors.mutedText,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                  const SizedBox(width: 8),
+                  AnimatedRotation(
+                    turns: isOpen ? 0.5 : 0,
+                    duration: _duration,
+                    child: const Icon(
+                      Icons.expand_more_rounded,
+                      color: AppColors.primary,
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ),
+        ),
+        if (isOpen)
+          Padding(
+            padding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: children,
+            ),
+          ),
+      ],
     );
   }
 }
@@ -235,37 +368,6 @@ class _AddMinutesState extends State<_AddMinutes> {
   }
 }
 
-class _Label extends StatelessWidget {
-  const _Label(this.text);
-
-  final String text;
-
-  @override
-  Widget build(BuildContext context) => Text(
-    text,
-    style: GamesStyles.body(
-      size: 15.2,
-      weight: FontWeight.w600,
-      color: GamesColors.inkSoft,
-    ),
-  );
-}
-
-class _GameName extends StatelessWidget {
-  const _GameName(this.text);
-
-  final String text;
-
-  @override
-  Widget build(BuildContext context) => Padding(
-    padding: const EdgeInsets.only(bottom: 6),
-    child: Text(
-      text,
-      style: GamesStyles.display(size: 20, color: GamesColors.text),
-    ),
-  );
-}
-
 class _Note extends StatelessWidget {
   const _Note(this.text);
 
@@ -278,16 +380,6 @@ class _Note extends StatelessWidget {
       text,
       style: GamesStyles.body(size: 13.6, color: GamesColors.inkSoft),
     ),
-  );
-}
-
-class _Divider extends StatelessWidget {
-  const _Divider();
-
-  @override
-  Widget build(BuildContext context) => const Padding(
-    padding: EdgeInsets.symmetric(vertical: 8),
-    child: Divider(height: 1, color: GamesColors.line),
   );
 }
 
@@ -308,7 +400,7 @@ class _LevelChips extends StatelessWidget {
       children: [
         for (var i = 0; i < game.levelCount; i++)
           _Chip(
-            text: GamesTexts.levelTitle(i),
+            text: GamesTexts.levelNames[i],
             semanticLabel: '${game.title} ${GamesTexts.levelChipLabel(i)}',
             selected: i == level,
             onTap: () => onChanged(i),

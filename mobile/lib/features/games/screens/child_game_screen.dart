@@ -276,12 +276,9 @@ class _ChildGameCard extends StatelessWidget {
           padding: const EdgeInsets.all(10),
           child: Column(
             children: [
-              ClipRRect(
-                borderRadius: BorderRadius.circular(22),
-                child: AspectRatio(
-                  aspectRatio: 2 / 1,
-                  child: GamesImage(game.image),
-                ),
+              AspectRatio(
+                aspectRatio: 5 / 4,
+                child: WholeGamesImage(game.image),
               ),
               const SizedBox(height: 10),
               Row(

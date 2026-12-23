@@ -12,6 +12,7 @@ class FilledGrid extends StatelessWidget {
     required this.itemCount,
     required this.itemBuilder,
     this.gap = 10,
+    this.maxCellRatio,
   });
 
   final int columns;
@@ -21,14 +22,31 @@ class FilledGrid extends StatelessWidget {
   /// The space between two neighbor items.
   final double gap;
 
+  /// How tall a cell may get for its width. The rows then stay in the middle
+  /// of the space. Leave empty to always fill the space.
+  final double? maxCellRatio;
+
   @override
   Widget build(BuildContext context) {
     final rows = (itemCount / columns).ceil();
-    return Column(
+    final grid = Column(
       children: [
         for (var row = 0; row < rows; row++)
           Expanded(child: _buildRow(context, row)),
       ],
+    );
+    final ratio = maxCellRatio;
+    if (ratio == null) return grid;
+    return LayoutBuilder(
+      builder: (context, box) => Center(
+        child: SizedBox(
+          height: math.min(
+            box.maxHeight,
+            box.maxWidth / columns * ratio * rows,
+          ),
+          child: grid,
+        ),
+      ),
     );
   }
 

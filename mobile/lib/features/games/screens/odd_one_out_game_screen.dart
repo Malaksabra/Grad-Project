@@ -193,6 +193,7 @@ class _OddOneOutGameScreenState extends State<OddOneOutGameScreen>
       feedback: _feedback,
       board: FilledGrid(
         columns: 2,
+        maxCellRatio: 1.2,
         itemCount: items.length,
         itemBuilder: (context, i) => _ItemView(
           key: ValueKey('item_$i'),
@@ -229,10 +230,7 @@ class _ItemView extends StatelessWidget {
           border: item.isCorrectPick ? GamesColors.correct : GamesColors.edge,
           radius: BorderRadius.circular(24),
           padding: const EdgeInsets.all(6),
-          child: ClipRRect(
-            borderRadius: BorderRadius.circular(16),
-            child: SizedBox.expand(child: GamesImage(item.image)),
-          ),
+          child: WholeGamesImage(item.image),
         ),
       ),
     );

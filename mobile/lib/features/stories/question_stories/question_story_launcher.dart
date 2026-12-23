@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import 'logic/story_progress_tracker.dart';
+import '../../social_situations/story_art.dart';
 import 'models/question_story_models.dart';
 import 'screens/coming_soon_screen.dart';
 import 'screens/question_story_screen.dart';
@@ -21,8 +22,11 @@ class QuestionStoryLauncher {
     if (!story.isReady) {
       await Navigator.of(context).push(
         MaterialPageRoute<void>(
-          builder: (_) =>
-              ComingSoonScreen(title: story.title, imagePath: story.cardImage),
+          builder: (_) => ComingSoonScreen(
+            title: story.title,
+            imagePath: story.cardImage,
+            art: storyArt[story.id],
+          ),
         ),
       );
       return;

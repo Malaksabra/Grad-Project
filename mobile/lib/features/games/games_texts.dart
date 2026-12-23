@@ -70,6 +70,7 @@ class GamesTexts {
   static const String homeReminderTitle = 'لسه مختارتوش لعبة الأسبوع الجاي';
   static const String homeChooseGame = 'اختاروا اللعبة';
   static const String nextWeekGameLabel = 'لعبة الأسبوع الجاي';
+  static const String nextWeekNotChosen = 'لسه مختارتوش';
   static String nextWeekAutomatic(String game) =>
       'لو مختارتوش، هتبقى $game تلقائي يوم السبت.';
   static const String tryGamesTitle = 'جرّبوا الألعاب';

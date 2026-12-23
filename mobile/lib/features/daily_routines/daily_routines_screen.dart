@@ -70,8 +70,7 @@ class _DailyRoutinesScreenState extends State<DailyRoutinesScreen> {
                           Expanded(
                             child: _RoutineCard(
                               title: 'الروتين اليومي',
-                              imagePath:
-                                  'assets/images/daily_routines/image3.png',
+                              art: SectionArtKind.daySteps,
                               onTap: () async {
                                 await Navigator.push(
                                   context,
@@ -88,8 +87,7 @@ class _DailyRoutinesScreenState extends State<DailyRoutinesScreen> {
                           Expanded(
                             child: _RoutineCard(
                               title: 'الاعتماد على النفس',
-                              imagePath:
-                                  'assets/images/daily_routines/image4.jpg',
+                              art: SectionArtKind.selfReliance,
                               onTap: () {
                                 Navigator.push(
                                   context,
@@ -118,21 +116,20 @@ class _DailyRoutinesScreenState extends State<DailyRoutinesScreen> {
 class _RoutineCard extends StatelessWidget {
   const _RoutineCard({
     required this.title,
-    required this.imagePath,
+    required this.art,
     required this.onTap,
   });
 
   final String title;
-  final String imagePath;
+  final SectionArtKind art;
   final VoidCallback onTap;
 
   @override
   Widget build(BuildContext context) {
     return ActivityCard(
       title: title,
-      icon: Image.asset(imagePath, fit: BoxFit.contain),
+      icon: SectionArt(art),
       backgroundColor: AppColors.card,
-      panelColor: AppColors.card,
       edgeColor: AppColors.cardEdge,
       textColor: AppColors.primaryDark,
       onTap: onTap,

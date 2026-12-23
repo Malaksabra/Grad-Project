@@ -80,6 +80,11 @@ void main() {
       return storage;
     }
 
+    Future<void> openPart(WidgetTester tester, String label) async {
+      await tester.tap(find.text(label));
+      await tester.pumpAndSettle();
+    }
+
     testWidgets('shows this week\'s game and today\'s time', (tester) async {
       await pumpPlan(tester);
 
@@ -88,14 +93,27 @@ void main() {
         find.text(GamesTexts.todayTimeSummary('15:00', '15:00')),
         findsOneWidget,
       );
-      expect(
-        find.text(GamesTexts.nextWeekAutomatic(GamesTexts.puzzleTitle)),
-        findsOneWidget,
+      final automatic = find.text(
+        GamesTexts.nextWeekAutomatic(GamesTexts.puzzleTitle),
       );
+      expect(automatic, findsNothing);
+      await openPart(tester, GamesTexts.nextWeekGameLabel);
+      expect(automatic, findsOneWidget);
+    });
+
+    testWidgets('opening a part closes the one before it', (tester) async {
+      await pumpPlan(tester);
+
+      await openPart(tester, GamesTexts.weeklyGameLabel);
+      expect(find.text(GamesTexts.weeklyGameNote), findsOneWidget);
+      await openPart(tester, GamesTexts.extraGameLabel);
+      expect(find.text(GamesTexts.weeklyGameNote), findsNothing);
+      expect(find.text(GamesTexts.extraGameNote), findsOneWidget);
     });
 
     testWidgets('changes the level of this week\'s game', (tester) async {
       final storage = await pumpPlan(tester);
+      await openPart(tester, GamesTexts.weeklyGameLabel);
 
       await tester.tap(
         find.bySemanticsLabel(
@@ -109,6 +127,7 @@ void main() {
 
     testWidgets('adds the minutes the parent types, for today', (tester) async {
       final storage = await pumpPlan(tester);
+      await openPart(tester, GamesTexts.todayTimeLabel);
 
       final field = find.byKey(const ValueKey('add_minutes_field'));
       // In the middle of the page, away from the top bar.
@@ -127,6 +146,7 @@ void main() {
 
     testWidgets('refuses more than 15 minutes in a day', (tester) async {
       final storage = await pumpPlan(tester);
+      await openPart(tester, GamesTexts.todayTimeLabel);
 
       final field = find.byKey(const ValueKey('add_minutes_field'));
       // In the middle of the page, away from the top bar.
@@ -149,8 +169,8 @@ void main() {
 
     testWidgets('opens and closes an extra game', (tester) async {
       final storage = await pumpPlan(tester);
+      await openPart(tester, GamesTexts.extraGameLabel);
 
-      // The extra game choices come first among the puzzle names.
       await tester.tap(find.bySemanticsLabel(GamesTexts.puzzleTitle).first);
       await tester.pumpAndSettle();
       expect(storage.saved!.extraGame, GameKind.puzzle);
@@ -162,9 +182,10 @@ void main() {
 
     testWidgets('chooses next week\'s game', (tester) async {
       final storage = await pumpPlan(tester);
+      await openPart(tester, GamesTexts.nextWeekGameLabel);
 
-      // Next week's choices come after the extra game choices.
-      await tester.tap(find.bySemanticsLabel(GamesTexts.oddOneOutTitle).at(1));
+      // The first is a choice of the open part, before the games list.
+      await tester.tap(find.bySemanticsLabel(GamesTexts.oddOneOutTitle).first);
       await tester.pumpAndSettle();
 
       expect(storage.saved!.nextWeekGame, GameKind.oddOneOut);

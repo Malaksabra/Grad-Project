@@ -12,7 +12,6 @@ class ActivityCard extends StatelessWidget {
     required this.edgeColor,
     required this.textColor,
     required this.onTap,
-    this.panelColor = AppColors.primarySoft,
   });
 
   final String title;
@@ -21,9 +20,6 @@ class ActivityCard extends StatelessWidget {
   final Color edgeColor;
   final Color textColor;
   final VoidCallback onTap;
-
-  /// Behind the picture. White for a picture that has a white background.
-  final Color panelColor;
 
   static const double _radius = 28;
   static const double _panelRadius = 20;
@@ -60,7 +56,7 @@ class ActivityCard extends StatelessWidget {
                     width: double.infinity,
                     padding: const EdgeInsets.all(_padding),
                     decoration: BoxDecoration(
-                      color: panelColor,
+                      color: AppColors.primarySoft,
                       borderRadius: BorderRadius.circular(_panelRadius),
                     ),
                     child: Center(child: icon),
