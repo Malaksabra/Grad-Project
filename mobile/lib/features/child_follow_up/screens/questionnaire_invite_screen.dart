@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 
+import '../../child_profile/character/child_friend.dart';
+import '../../child_profile/character/child_pose.dart';
 import '../../Home/home_style.dart';
 import '../follow_up_style.dart';
 import '../logic/home_questionnaires.dart';
@@ -54,7 +56,9 @@ class _QuestionnaireInviteScreenState extends State<QuestionnaireInviteScreen> {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                Image.asset(HomeAssets.bear, height: 130),
+                const Center(
+                  child: ChildFriend(height: 170, pose: ChildPose.waving),
+                ),
                 const SizedBox(height: 20),
                 Text(
                   QuestionnaireTexts.inviteTitle.current,

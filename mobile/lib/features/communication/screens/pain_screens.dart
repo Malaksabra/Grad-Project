@@ -1,5 +1,8 @@
 import 'package:flutter/material.dart';
 
+import '../../../core/theme/app_colors.dart';
+import '../../../shared/widgets/parent_card.dart';
+
 import '../communication_colors.dart';
 import '../communication_texts.dart';
 import '../services/speech_service.dart';
@@ -172,62 +175,64 @@ class PainBodyMap extends StatelessWidget {
           ).textTheme.titleMedium?.copyWith(color: CommunicationColors.text),
         ),
         const SizedBox(height: _gap),
-        Center(
-          child: ConstrainedBox(
-            constraints: const BoxConstraints(maxWidth: _maxFigureWidth),
-            child: AspectRatio(
-              aspectRatio: _canvasWidth / _canvasHeight,
-              child: FittedBox(
-                child: SizedBox(
-                  width: _canvasWidth,
-                  height: _canvasHeight,
-                  child: Stack(
-                    children: [
-                      // Legs.
-                      _piece(
-                        context,
-                        zone: BodyZone.legs,
-                        rect: const Rect.fromLTWH(52, 226, 44, 112),
-                        radius: 22,
-                        child: _emoji(BodyZone.legs),
-                      ),
-                      _piece(
-                        context,
-                        zone: BodyZone.legs,
-                        rect: const Rect.fromLTWH(104, 226, 44, 112),
-                        radius: 22,
-                        child: _emoji(BodyZone.legs),
-                      ),
-                      // Arms.
-                      _piece(
-                        context,
-                        zone: BodyZone.arms,
-                        rect: const Rect.fromLTWH(4, 104, 40, 112),
-                        child: _emoji(BodyZone.arms),
-                      ),
-                      _piece(
-                        context,
-                        zone: BodyZone.arms,
-                        rect: const Rect.fromLTWH(156, 104, 40, 112),
-                        child: _emoji(BodyZone.arms),
-                      ),
-                      // Belly and back.
-                      _piece(
-                        context,
-                        zone: BodyZone.torso,
-                        rect: const Rect.fromLTWH(50, 98, 100, 128),
-                        radius: 30,
-                        child: _emoji(BodyZone.torso),
-                      ),
-                      // Head with a simple face.
-                      _piece(
-                        context,
-                        zone: BodyZone.head,
-                        rect: const Rect.fromLTWH(55, 0, 90, 90),
-                        isCircle: true,
-                        child: const _Face(),
-                      ),
-                    ],
+        ParentCard(
+          child: Center(
+            child: ConstrainedBox(
+              constraints: const BoxConstraints(maxWidth: _maxFigureWidth),
+              child: AspectRatio(
+                aspectRatio: _canvasWidth / _canvasHeight,
+                child: FittedBox(
+                  child: SizedBox(
+                    width: _canvasWidth,
+                    height: _canvasHeight,
+                    child: Stack(
+                      children: [
+                        // Legs.
+                        _piece(
+                          context,
+                          zone: BodyZone.legs,
+                          rect: const Rect.fromLTWH(52, 226, 44, 112),
+                          radius: 22,
+                          child: _emoji(BodyZone.legs),
+                        ),
+                        _piece(
+                          context,
+                          zone: BodyZone.legs,
+                          rect: const Rect.fromLTWH(104, 226, 44, 112),
+                          radius: 22,
+                          child: _emoji(BodyZone.legs),
+                        ),
+                        // Arms.
+                        _piece(
+                          context,
+                          zone: BodyZone.arms,
+                          rect: const Rect.fromLTWH(4, 104, 40, 112),
+                          child: _emoji(BodyZone.arms),
+                        ),
+                        _piece(
+                          context,
+                          zone: BodyZone.arms,
+                          rect: const Rect.fromLTWH(156, 104, 40, 112),
+                          child: _emoji(BodyZone.arms),
+                        ),
+                        // Belly and back.
+                        _piece(
+                          context,
+                          zone: BodyZone.torso,
+                          rect: const Rect.fromLTWH(50, 98, 100, 128),
+                          radius: 30,
+                          child: _emoji(BodyZone.torso),
+                        ),
+                        // Head with a simple face.
+                        _piece(
+                          context,
+                          zone: BodyZone.head,
+                          rect: const Rect.fromLTWH(55, 0, 90, 90),
+                          isCircle: true,
+                          child: const _Face(),
+                        ),
+                      ],
+                    ),
                   ),
                 ),
               ),
@@ -239,7 +244,7 @@ class PainBodyMap extends StatelessWidget {
   }
 }
 
-/// One piece of the body figure: a white shape with a blue outline.
+/// One piece of the body figure: a soft shape with an outline.
 class _BodyPiece extends StatelessWidget {
   const _BodyPiece({
     required this.label,
@@ -256,14 +261,11 @@ class _BodyPiece extends StatelessWidget {
   final Widget? child;
 
   static const double _borderWidth = 3;
-  static const Color _pressColor = Color(0x668FC1EA);
+  static const Color _pressColor = AppColors.primaryRing;
 
   @override
   Widget build(BuildContext context) {
-    const side = BorderSide(
-      color: CommunicationColors.edge,
-      width: _borderWidth,
-    );
+    const side = BorderSide(color: AppColors.primaryRing, width: _borderWidth);
     final ShapeBorder shape = isCircle
         ? const CircleBorder(side: side)
         : RoundedRectangleBorder(
@@ -275,7 +277,7 @@ class _BodyPiece extends StatelessWidget {
       button: true,
       label: label,
       child: Material(
-        color: Colors.white,
+        color: AppColors.primarySoft,
         shape: shape,
         child: InkWell(
           customBorder: shape,
@@ -294,7 +296,7 @@ class _Face extends StatelessWidget {
   const _Face();
 
   static const double _eyeSize = 9;
-  static const Color _color = CommunicationColors.edge;
+  static const Color _color = AppColors.primary;
 
   @override
   Widget build(BuildContext context) {
@@ -406,7 +408,7 @@ class _PainAreaScreenState extends State<PainAreaScreen> {
     return Scaffold(
       appBar: AppBar(
         title: const Text(CommunicationTexts.tellPain),
-        backgroundColor: CommunicationColors.background,
+        backgroundColor: AppColors.background,
         foregroundColor: CommunicationColors.text,
       ),
       body: SafeArea(
@@ -533,10 +535,8 @@ class _PainCard extends StatelessWidget {
         color: isSelected ? CommunicationColors.background : Colors.white,
         borderRadius: borderRadius,
         border: Border.all(
-          color: isSelected
-              ? CommunicationColors.text
-              : CommunicationColors.edge,
-          width: _borderWidth,
+          color: isSelected ? AppColors.primary : CommunicationColors.edge,
+          width: isSelected ? 3 : _borderWidth,
         ),
         // A shadow without blur gives the card its solid bottom edge.
         boxShadow: const [

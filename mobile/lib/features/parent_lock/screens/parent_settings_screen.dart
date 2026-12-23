@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 
+import '../../../core/theme/app_colors.dart';
+import '../../../shared/widgets/parent_card.dart';
 import '../../child_profile/child_profile_texts.dart';
 import '../../child_profile/widgets/child_profile_tile.dart';
 import '../../notifications/notification_texts.dart';
@@ -9,7 +11,6 @@ import '../logic/parent_lock_controller.dart';
 import '../models/linked_account.dart';
 import '../models/unlock_method.dart';
 import '../parent_lock_scope.dart';
-import '../parent_lock_style.dart';
 import '../parent_lock_texts.dart';
 import '../require_parent_unlock.dart';
 import '../widgets/account_offer_view.dart';
@@ -44,36 +45,71 @@ class _ParentSettingsScreenState extends State<ParentSettingsScreen> {
   Widget build(BuildContext context) {
     final controller = ParentLockScope.controllerOf(context);
     return Scaffold(
-      appBar: AppBar(
-        title: const Text(ParentLockTexts.settingsTitle),
-        centerTitle: true,
-      ),
+      appBar: AppBar(title: const Text(ParentLockTexts.settingsTitle)),
       body: ListView(
-        padding: const EdgeInsets.symmetric(vertical: ParentLockStyle.gap),
+        padding: const EdgeInsets.fromLTRB(20, 8, 20, 28),
         children: [
-          const _SectionTitle(ChildProfileTexts.section),
-          const ChildProfileTile(),
-          const Divider(),
-          const _SectionTitle(ParentLockTexts.unlockSection),
-          FutureBuilder<bool>(
-            future: _hasBiometrics,
-            builder: (context, snapshot) => _UnlockMethodTile(
-              controller: controller,
-              hasBiometrics: snapshot.data ?? false,
-            ),
+          const _SettingsGroup(
+            title: ChildProfileTexts.section,
+            children: [ChildProfileTile()],
           ),
-          const _ChangePinTile(),
-          const Divider(),
-          const _SectionTitle(ParentLockTexts.accountSection),
-          _AccountTile(controller: controller),
-          const Divider(),
-          const _SectionTitle(NotificationTexts.settingsSection),
-          const NotificationsSettingsTile(),
-          const Divider(),
-          const _SectionTitle(ParentLockTexts.dataSection),
-          const _WipeDataTile(),
+          _SettingsGroup(
+            title: ParentLockTexts.unlockSection,
+            children: [
+              FutureBuilder<bool>(
+                future: _hasBiometrics,
+                builder: (context, snapshot) => _UnlockMethodTile(
+                  controller: controller,
+                  hasBiometrics: snapshot.data ?? false,
+                ),
+              ),
+              const _ChangePinTile(),
+            ],
+          ),
+          _SettingsGroup(
+            title: ParentLockTexts.accountSection,
+            children: [_AccountTile(controller: controller)],
+          ),
+          const _SettingsGroup(
+            title: NotificationTexts.settingsSection,
+            children: [NotificationsSettingsTile()],
+          ),
+          const _SettingsGroup(
+            title: ParentLockTexts.dataSection,
+            children: [_WipeDataTile()],
+          ),
         ],
       ),
+    );
+  }
+}
+
+/// A title, then its rows together on one white card.
+class _SettingsGroup extends StatelessWidget {
+  const _SettingsGroup({required this.title, required this.children});
+
+  final String title;
+  final List<Widget> children;
+
+  @override
+  Widget build(BuildContext context) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        _SectionTitle(title),
+        ParentCard(
+          padding: const EdgeInsets.symmetric(vertical: 4),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              for (var i = 0; i < children.length; i++) ...[
+                if (i > 0) const Divider(height: 1, indent: 16, endIndent: 16),
+                children[i],
+              ],
+            ],
+          ),
+        ),
+      ],
     );
   }
 }
@@ -87,16 +123,12 @@ class _SectionTitle extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     return Padding(
-      padding: const EdgeInsetsDirectional.fromSTEB(
-        ParentLockStyle.gap,
-        ParentLockStyle.gap,
-        ParentLockStyle.gap,
-        ParentLockStyle.smallGap,
-      ),
+      padding: const EdgeInsetsDirectional.fromSTEB(4, 18, 4, 8),
       child: Text(
         text,
         style: theme.textTheme.titleMedium?.copyWith(
-          color: theme.colorScheme.primary,
+          fontWeight: FontWeight.w600,
+          color: AppColors.text,
         ),
       ),
     );
@@ -285,7 +317,7 @@ class _TileWithButton extends StatelessWidget {
       children: [
         tile,
         Padding(
-          padding: const EdgeInsets.symmetric(horizontal: ParentLockStyle.gap),
+          padding: const EdgeInsets.fromLTRB(16, 0, 16, 14),
           child: button,
         ),
       ],

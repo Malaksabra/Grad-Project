@@ -16,7 +16,7 @@ const int _levelIndex = 0;
 PuzzleGame _expectedGame() {
   final level = PuzzleLevel.all[_levelIndex];
   return PuzzleGame(
-    images: GamesImages.fruits,
+    images: GamesImages.puzzles[_levelIndex],
     rows: level.rows,
     columns: level.columns,
     seconds: level.seconds,

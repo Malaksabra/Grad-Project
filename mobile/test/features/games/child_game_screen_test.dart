@@ -12,6 +12,7 @@ import 'package:grad_project/features/games/screens/game_launcher.dart';
 import 'package:grad_project/features/games/screens/memory_game_screen.dart';
 import 'package:grad_project/features/games/screens/odd_one_out_game_screen.dart';
 import 'package:grad_project/features/games/screens/puzzle_game_screen.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 // 2026-11-07 is a Saturday.
 final DateTime _today = DateTime(2026, 11, 7, 10);
@@ -32,6 +33,8 @@ GamesPlan _plan({
 );
 
 void main() {
+  setUp(() => SharedPreferences.setMockInitialValues({}));
+
   Future<void> pumpChild(
     WidgetTester tester,
     GamesPlanStorage storage, {
@@ -76,6 +79,8 @@ void main() {
     await tester.tap(find.text(GamesTexts.puzzleTitle));
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 500));
+    await tester.tap(find.text(GamesTexts.practicePlay));
+    await tester.pump();
 
     final game = tester.widget<PuzzleGameScreen>(find.byType(PuzzleGameScreen));
     expect(game.levelIndex, 1);
@@ -138,6 +143,8 @@ void main() {
     await tester.tap(find.text(GamesTexts.memoryCardsTitle));
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 500));
+    await tester.tap(find.text(GamesTexts.practicePlay));
+    await tester.pump();
     expect(find.byType(MemoryGameScreen), findsOneWidget);
 
     await tester.pump(const Duration(seconds: 4));
@@ -156,6 +163,8 @@ void main() {
     await tester.tap(find.text(GamesTexts.memoryCardsTitle));
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 500));
+    await tester.tap(find.text(GamesTexts.practicePlay));
+    await tester.pump();
     await tester.pump(const Duration(seconds: 3));
     final before = storage.saved!.usedSeconds;
 
@@ -180,6 +189,8 @@ void main() {
     await tester.tap(find.text(GamesTexts.memoryCardsTitle));
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 500));
+    await tester.tap(find.text(GamesTexts.practicePlay));
+    await tester.pump();
     await tester.tap(find.byKey(const ValueKey('card_0')));
     await tester.pump(const Duration(seconds: 125));
 

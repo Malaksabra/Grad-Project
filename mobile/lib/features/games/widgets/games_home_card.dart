@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 
-import '../../../core/theme/section_colors.dart';
+import '../../../core/theme/app_colors.dart';
+import '../../../shared/widgets/parent_card.dart';
+import '../../../shared/widgets/section_art.dart';
 import '../../Home/home_style.dart';
 import '../games_texts.dart';
 import '../logic/games_settings.dart';
@@ -19,19 +21,17 @@ class GamesHomeCard extends StatelessWidget {
   /// Opens the games section.
   final VoidCallback? onTap;
 
-  static const SectionPalette _colors = SectionColors.play;
-  static const Color _reminderBackground = Color(0xFFFFF3E0);
-  static const Color _reminderBorder = Color(0xFFE8A04C);
-  static const Color _reminderText = Color(0xFF7A4A10);
+  static const double _artBox = 84;
+  static const Color _reminderBackground = AppColors.rewardSoft;
+  static const Color _reminderBorder = AppColors.reward;
+  static const Color _reminderText = AppColors.onReward;
 
   @override
   Widget build(BuildContext context) {
     final textTheme = Theme.of(context).textTheme;
-    final borderRadius = BorderRadius.circular(HomeStyle.cardRadius);
     final body = textTheme.bodyMedium?.copyWith(
       fontFamily: HomeStyle.bodyFont,
-      fontWeight: FontWeight.w600,
-      color: _colors.text,
+      color: AppColors.mutedText,
     );
 
     return ListenableBuilder(
@@ -43,79 +43,76 @@ class GamesHomeCard extends StatelessWidget {
         String withLevel(GameKind game) =>
             '${game.title} (${GamesTexts.levelTitle(settings.levelOf(game))})';
 
-        return Container(
-          padding: const EdgeInsets.only(bottom: HomeStyle.cardDepth),
-          decoration: BoxDecoration(
-            color: _colors.text.withValues(alpha: 0.35),
-            borderRadius: borderRadius,
-          ),
-          child: Material(
-            color: Colors.transparent,
-            borderRadius: borderRadius,
-            clipBehavior: Clip.antiAlias,
-            child: Ink(
-              decoration: BoxDecoration(
-                color: _colors.background,
-                borderRadius: borderRadius,
-              ),
-              child: InkWell(
-                onTap: onTap,
-                child: Padding(
-                  padding: const EdgeInsets.all(16),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.stretch,
-                    children: [
-                      Row(
-                        children: [
-                          Expanded(
-                            child: Text(
-                              GamesTexts.homeCardTitle,
-                              style: textTheme.headlineSmall?.copyWith(
-                                fontFamily: HomeStyle.headingFont,
-                                fontWeight: FontWeight.w700,
-                                color: _colors.text,
-                              ),
-                            ),
-                          ),
-                          Icon(
-                            Icons.chevron_left,
-                            color: _colors.text,
-                            size: 32,
-                          ),
-                        ],
-                      ),
-                      Text(
-                        GamesTexts.homeWeeklyGame(withLevel(weekly)),
-                        style: body,
-                      ),
-                      if (extra != null)
-                        Text(
-                          GamesTexts.homeExtraGame(withLevel(extra)),
-                          style: body,
-                        ),
-                      Text(
-                        GamesTexts.homeTimeLeft(
-                          formatTime(settings.remainingSeconds),
-                        ),
-                        style: body,
-                      ),
-                      if (next != null)
-                        Text(
-                          GamesTexts.homeNextWeekGame(next.title),
-                          style: body,
-                        )
-                      else ...[
-                        const SizedBox(height: 10),
-                        _Reminder(
-                          automaticGame: settings.automaticNextWeekGame.title,
-                          onTap: onTap,
-                        ),
-                      ],
-                    ],
+        return ParentCard(
+          onTap: onTap,
+          padding: const EdgeInsets.all(14),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Row(
+                children: [
+                  const SoftIconBox(
+                    size: _artBox,
+                    child: SectionArt(SectionArtKind.games, size: _artBox - 20),
                   ),
-                ),
+                  const SizedBox(width: 14),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          GamesTexts.homeCardTitle,
+                          style: textTheme.titleLarge?.copyWith(
+                            fontSize: 19,
+                            height: 1.3,
+                            color: AppColors.text,
+                          ),
+                        ),
+                        Text(
+                          GamesTexts.homeWeeklyGame(withLevel(weekly)),
+                          style: body,
+                        ),
+                        if (extra != null)
+                          Text(
+                            GamesTexts.homeExtraGame(withLevel(extra)),
+                            style: body,
+                          ),
+                      ],
+                    ),
+                  ),
+                  const SizedBox(width: 6),
+                  const Icon(
+                    Icons.chevron_left_rounded,
+                    color: AppColors.primary,
+                  ),
+                ],
               ),
-            ),
+              const Padding(
+                padding: EdgeInsets.symmetric(vertical: 12),
+                child: Divider(height: 1),
+              ),
+              _InfoLine(
+                icon: Icons.timer_outlined,
+                text: GamesTexts.homeTimeLeft(
+                  formatTime(settings.remainingSeconds),
+                ),
+                style: body,
+              ),
+              if (next != null) ...[
+                const SizedBox(height: 8),
+                _InfoLine(
+                  icon: Icons.event_outlined,
+                  text: GamesTexts.homeNextWeekGame(next.title),
+                  style: body,
+                ),
+              ] else ...[
+                const SizedBox(height: 12),
+                GamesNextWeekReminder(
+                  automaticGame: settings.automaticNextWeekGame.title,
+                  onTap: onTap,
+                ),
+              ],
+            ],
           ),
         );
       },
@@ -123,9 +120,36 @@ class GamesHomeCard extends StatelessWidget {
   }
 }
 
+class _InfoLine extends StatelessWidget {
+  const _InfoLine({
+    required this.icon,
+    required this.text,
+    required this.style,
+  });
+
+  final IconData icon;
+  final String text;
+  final TextStyle? style;
+
+  @override
+  Widget build(BuildContext context) {
+    return Row(
+      children: [
+        Icon(icon, size: 20, color: AppColors.primary),
+        const SizedBox(width: 8),
+        Expanded(child: Text(text, style: style)),
+      ],
+    );
+  }
+}
+
 /// "لسه مختارتوش لعبة الأسبوع الجاي" with the game used on Saturday.
-class _Reminder extends StatelessWidget {
-  const _Reminder({required this.automaticGame, this.onTap});
+class GamesNextWeekReminder extends StatelessWidget {
+  const GamesNextWeekReminder({
+    super.key,
+    required this.automaticGame,
+    this.onTap,
+  });
 
   final String automaticGame;
   final VoidCallback? onTap;
@@ -142,35 +166,47 @@ class _Reminder extends StatelessWidget {
       decoration: BoxDecoration(
         color: GamesHomeCard._reminderBackground,
         borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: GamesHomeCard._reminderBorder, width: 2),
       ),
-      child: Row(
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          const Icon(
-            Icons.notifications_active_rounded,
-            color: GamesHomeCard._reminderBorder,
-          ),
-          const SizedBox(width: 10),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  GamesTexts.homeReminderTitle,
-                  style: style?.copyWith(fontWeight: FontWeight.w700),
-                ),
-                Text(GamesTexts.nextWeekAutomatic(automaticGame), style: style),
-              ],
-            ),
-          ),
-          if (onTap != null)
-            TextButton(
-              onPressed: onTap,
-              child: Text(
-                GamesTexts.homeChooseGame,
-                style: style?.copyWith(fontWeight: FontWeight.w700),
+          Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              const Icon(
+                Icons.notifications_active_rounded,
+                color: GamesHomeCard._reminderBorder,
               ),
+              const SizedBox(width: 10),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      GamesTexts.homeReminderTitle,
+                      style: style?.copyWith(fontWeight: FontWeight.w600),
+                    ),
+                    Text(
+                      GamesTexts.nextWeekAutomatic(automaticGame),
+                      style: style,
+                    ),
+                  ],
+                ),
+              ),
+            ],
+          ),
+          if (onTap != null) ...[
+            const SizedBox(height: 10),
+            FilledButton(
+              onPressed: onTap,
+              style: FilledButton.styleFrom(
+                backgroundColor: AppColors.secondary,
+                foregroundColor: AppColors.text,
+                minimumSize: const Size(64, 48),
+              ),
+              child: const Text(GamesTexts.homeChooseGame),
             ),
+          ],
         ],
       ),
     );

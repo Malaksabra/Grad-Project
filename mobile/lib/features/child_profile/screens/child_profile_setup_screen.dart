@@ -1,6 +1,9 @@
 import 'package:flutter/material.dart';
 
+import '../../../core/theme/app_colors.dart';
 import '../../Home/home_style.dart';
+import '../character/child_friend.dart';
+import '../character/child_pose.dart';
 import '../child_profile_texts.dart';
 import '../data/child_profile_storage.dart';
 import '../models/child_profile.dart';
@@ -82,7 +85,6 @@ class _ChildProfileSetupScreenState extends State<ChildProfileSetupScreen> {
       appBar: widget.isEditing
           ? AppBar(
               title: const Text(ChildProfileTexts.editTitle),
-              centerTitle: true,
               backgroundColor: HomeStyle.screenBackground,
               foregroundColor: HomeStyle.primaryText,
             )
@@ -93,15 +95,11 @@ class _ChildProfileSetupScreenState extends State<ChildProfileSetupScreen> {
           children: [
             _StepBar(step: step, total: _stepCount),
             const SizedBox(height: 24),
-            Center(
-              child: Image.asset(HomeAssets.bear, width: 110, height: 110),
-            ),
-            const SizedBox(height: 8),
             if (!widget.isEditing)
               Text(
                 ChildProfileTexts.welcome,
                 textAlign: TextAlign.center,
-                style: _bodyStyle(context, color: HomeStyle.welcomeAccent),
+                style: _bodyStyle(context, color: AppColors.primary),
               ),
             const SizedBox(height: 20),
             AnimatedSwitcher(
@@ -131,9 +129,8 @@ class _ChildProfileSetupScreenState extends State<ChildProfileSetupScreen> {
           children: [
             Expanded(
               child: _GenderCard(
-                emoji: '👦',
+                gender: ChildGender.boy,
                 label: ChildProfileTexts.boy,
-                colors: HomeStyle.communication,
                 isSelected: _gender == ChildGender.boy,
                 onTap: () => _pickGender(ChildGender.boy),
               ),
@@ -141,9 +138,8 @@ class _ChildProfileSetupScreenState extends State<ChildProfileSetupScreen> {
             const SizedBox(width: 16),
             Expanded(
               child: _GenderCard(
-                emoji: '👧',
+                gender: ChildGender.girl,
                 label: ChildProfileTexts.girl,
-                colors: HomeStyle.socialSituations,
                 isSelected: _gender == ChildGender.girl,
                 onTap: () => _pickGender(ChildGender.girl),
               ),
@@ -159,7 +155,7 @@ class _ChildProfileSetupScreenState extends State<ChildProfileSetupScreen> {
           ),
           child: Row(
             children: [
-              const Icon(Icons.cake_outlined, color: HomeStyle.welcomeAccent),
+              const Icon(Icons.cake_outlined, color: AppColors.onReward),
               const SizedBox(width: 10),
               Expanded(
                 child: Text(
@@ -179,6 +175,15 @@ class _ChildProfileSetupScreenState extends State<ChildProfileSetupScreen> {
       key: const ValueKey('name'),
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
+        // The one they picked says hello.
+        Center(
+          child: ChildFriend(
+            height: 170,
+            gender: _gender,
+            pose: ChildPose.waving,
+          ),
+        ),
+        const SizedBox(height: 12),
         Row(
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
@@ -231,10 +236,7 @@ class _ChildProfileSetupScreenState extends State<ChildProfileSetupScreen> {
             ),
             focusedBorder: OutlineInputBorder(
               borderRadius: BorderRadius.circular(20),
-              borderSide: BorderSide(
-                color: HomeStyle.communication.accent,
-                width: 2,
-              ),
+              borderSide: BorderSide(color: AppColors.primary, width: 2),
             ),
           ),
         ),
@@ -244,7 +246,7 @@ class _ChildProfileSetupScreenState extends State<ChildProfileSetupScreen> {
           child: FilledButton(
             onPressed: _isSaving ? null : () => _finish(withName: true),
             style: FilledButton.styleFrom(
-              backgroundColor: HomeStyle.dailyRoutine.accent,
+              backgroundColor: AppColors.primary,
               shape: RoundedRectangleBorder(
                 borderRadius: BorderRadius.circular(20),
               ),
@@ -301,7 +303,7 @@ class _StepBar extends StatelessWidget {
   final int step;
   final int total;
 
-  static const double _height = 12;
+  static const double _height = 8;
 
   @override
   Widget build(BuildContext context) {
@@ -327,7 +329,7 @@ class _StepBar extends StatelessWidget {
                   height: _height,
                   decoration: BoxDecoration(
                     color: index <= step
-                        ? HomeStyle.dailyRoutine.accent
+                        ? AppColors.primary
                         : HomeStyle.badgeBorder,
                     borderRadius: BorderRadius.circular(_height),
                   ),
@@ -364,18 +366,19 @@ class _Heading extends StatelessWidget {
 
 class _GenderCard extends StatelessWidget {
   const _GenderCard({
-    required this.emoji,
+    required this.gender,
     required this.label,
-    required this.colors,
     required this.isSelected,
     required this.onTap,
   });
 
-  final String emoji;
+  final ChildGender gender;
   final String label;
-  final HomeSectionColors colors;
   final bool isSelected;
   final VoidCallback onTap;
+
+  static const double _circleSize = 124;
+  static const double _friendHeight = 188;
 
   @override
   Widget build(BuildContext context) {
@@ -384,30 +387,35 @@ class _GenderCard extends StatelessWidget {
       selected: isSelected,
       label: label,
       child: Material(
-        color: colors.background,
+        color: Colors.white,
         shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(HomeStyle.cardRadius),
           side: BorderSide(
-            color: isSelected ? colors.accent : Colors.transparent,
-            width: 3,
+            color: isSelected ? AppColors.primary : AppColors.line,
+            width: isSelected ? 3 : 1.5,
           ),
         ),
         child: InkWell(
           onTap: onTap,
           borderRadius: BorderRadius.circular(HomeStyle.cardRadius),
           child: Padding(
-            padding: const EdgeInsets.symmetric(vertical: 24),
+            padding: const EdgeInsets.symmetric(vertical: 16),
             child: Column(
               children: [
-                Container(
-                  width: 84,
-                  height: 84,
+                Stack(
                   alignment: Alignment.center,
-                  decoration: const BoxDecoration(
-                    color: HomeStyle.iconCircle,
-                    shape: BoxShape.circle,
-                  ),
-                  child: Text(emoji, style: const TextStyle(fontSize: 48)),
+                  children: [
+                    const SizedBox.square(
+                      dimension: _circleSize,
+                      child: DecoratedBox(
+                        decoration: BoxDecoration(
+                          color: AppColors.primarySoft,
+                          shape: BoxShape.circle,
+                        ),
+                      ),
+                    ),
+                    ChildFriend(height: _friendHeight, gender: gender),
+                  ],
                 ),
                 const SizedBox(height: 12),
                 Text(
@@ -416,7 +424,7 @@ class _GenderCard extends StatelessWidget {
                     fontFamily: HomeStyle.headingFont,
                     fontSize: 24,
                     fontWeight: FontWeight.w700,
-                    color: colors.title,
+                    color: AppColors.primaryDark,
                   ),
                 ),
               ],

@@ -1,19 +1,20 @@
 import 'package:flutter/material.dart';
 
+import '../../../core/theme/app_colors.dart';
+import '../../../shared/widgets/parent_card.dart';
+import '../../../shared/widgets/section_art.dart';
+import '../../../shared/widgets/section_hero.dart';
 import '../../../shared/widgets/section_top_bar.dart';
-
 import '../data/games_plan_storage.dart';
+import '../data/practice_storage.dart';
 import '../games_colors.dart';
-import '../games_images.dart';
 import '../games_styles.dart';
 import '../games_texts.dart';
 import '../logic/games_settings.dart';
 import '../models/game_kind.dart';
-import '../widgets/game_icon.dart';
+import '../practice/game_with_practice.dart';
 import '../widgets/games_image.dart';
 import '../widgets/parent_plan_panel.dart';
-import '../widgets/thick_box.dart';
-import 'game_launcher.dart';
 import 'levels_screen.dart';
 
 /// The parent's games section: the child's plan (this week's game, an extra
@@ -83,7 +84,11 @@ class _GamesScreenState extends State<GamesScreen> {
   void _openGame(GameKind game, int levelIndex) {
     Navigator.of(context).push(
       MaterialPageRoute<void>(
-        builder: (_) => buildGameScreen(game, levelIndex),
+        builder: (_) => GameWithPractice(
+          game: game,
+          levelIndex: levelIndex,
+          player: GamePlayer.parent,
+        ),
       ),
     );
   }
@@ -98,7 +103,11 @@ class _GamesScreenState extends State<GamesScreen> {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              const _SectionHeader(),
+              const SectionHero(
+                title: GamesTexts.sectionTitle,
+                subtitle: GamesTexts.sectionSubtitle,
+                art: SectionArt(SectionArtKind.games),
+              ),
               const SizedBox(height: 16),
               ParentPlanPanel(settings: _settings),
               const SizedBox(height: 18),
@@ -128,53 +137,7 @@ class _GamesScreenState extends State<GamesScreen> {
   }
 }
 
-class _SectionHeader extends StatelessWidget {
-  const _SectionHeader();
-
-  @override
-  Widget build(BuildContext context) {
-    return ThickBox(
-      fill: GamesColors.background,
-      border: GamesColors.edge,
-      radius: BorderRadius.circular(30),
-      side: 0,
-      top: 0,
-      bottom: 6,
-      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
-      child: Row(
-        children: [
-          Container(
-            width: 64,
-            height: 64,
-            alignment: Alignment.center,
-            decoration: const BoxDecoration(
-              color: Colors.white,
-              shape: BoxShape.circle,
-            ),
-            child: const GameIcon(GamesImages.controller, size: 38),
-          ),
-          const SizedBox(width: 14),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  GamesTexts.sectionTitle,
-                  style: GamesStyles.display(size: 24, color: GamesColors.text),
-                ),
-                Text(
-                  GamesTexts.sectionSubtitle,
-                  style: GamesStyles.body(size: 15.2, color: GamesColors.text),
-                ),
-              ],
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-}
-
+/// One game the parent can try: its whole picture and its name.
 class _ActivityCard extends StatelessWidget {
   const _ActivityCard({
     required this.title,
@@ -186,43 +149,36 @@ class _ActivityCard extends StatelessWidget {
   final String imagePath;
   final VoidCallback onTap;
 
+  static const double _pictureSize = 92;
+
   @override
   Widget build(BuildContext context) {
     return Semantics(
       button: true,
       label: title,
       excludeSemantics: true,
-      child: GestureDetector(
+      child: ParentCard(
         onTap: onTap,
-        child: ThickBox(
-          fill: GamesColors.background,
-          border: GamesColors.edge,
-          radius: BorderRadius.circular(30),
-          side: 0,
-          top: 0,
-          bottom: 6,
-          padding: const EdgeInsets.all(10),
-          child: Column(
-            children: [
-              ClipRRect(
-                borderRadius: BorderRadius.circular(22),
-                child: AspectRatio(
-                  aspectRatio: 2 / 1,
-                  child: GamesImage(imagePath),
-                ),
-              ),
-              const SizedBox(height: 10),
-              Text(
+        padding: const EdgeInsets.all(12),
+        child: Row(
+          children: [
+            SizedBox.square(
+              dimension: _pictureSize,
+              child: WholeGamesImage(imagePath),
+            ),
+            const SizedBox(width: 14),
+            Expanded(
+              child: Text(
                 title,
-                textAlign: TextAlign.center,
-                style: GamesStyles.body(
-                  size: 17.6,
-                  weight: FontWeight.w500,
-                  color: GamesColors.text,
-                ),
+                style: GamesStyles.display(size: 19, color: AppColors.text),
               ),
-            ],
-          ),
+            ),
+            const Icon(
+              Icons.play_circle_fill_rounded,
+              size: 40,
+              color: AppColors.primary,
+            ),
+          ],
         ),
       ),
     );

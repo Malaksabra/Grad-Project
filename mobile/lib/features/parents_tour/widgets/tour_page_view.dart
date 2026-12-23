@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 
+import '../../child_profile/character/child_friend.dart';
+import '../../child_profile/character/child_pose.dart';
 import '../../Home/home_style.dart';
 import '../models/tour_page.dart';
 import '../parents_tour_style.dart';
@@ -54,9 +56,11 @@ class _TourPicture extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return switch (page.picture) {
-      TourImage(:final asset) => Image.asset(
-        asset,
-        height: ParentsTourStyle.pictureHeight,
+      TourMascot() => const Center(
+        child: ChildFriend(
+          height: ParentsTourStyle.pictureHeight,
+          pose: ChildPose.waving,
+        ),
       ),
       TourIcon(:final icon) => _RoundFrame(
         child: Icon(

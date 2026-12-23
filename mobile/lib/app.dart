@@ -10,11 +10,17 @@ import 'features/child_profile/data/shared_preferences_child_profile_storage.dar
 // التعديل: استيراد شاشة الطفل
 import 'features/Home/child_dashboard_screen.dart';
 import 'features/notifications/notification_tap_router.dart';
+import 'features/opening/opening_gate.dart';
 import 'features/parent_lock/parent_lock.dart';
 import 'features/parents_tour/then_parents_tour.dart';
 
 class App extends StatelessWidget {
-  const App({super.key, this.parentLockServices, this.childProfileStorage});
+  const App({
+    super.key,
+    this.parentLockServices,
+    this.childProfileStorage,
+    this.onOpened,
+  });
 
   /// Leave empty to use the phone. Tests pass fakes here.
   final ParentLockServices? parentLockServices;
@@ -22,8 +28,14 @@ class App extends StatelessWidget {
   /// Leave empty to use the phone. Tests pass an in-memory one here.
   final ChildProfileStorage? childProfileStorage;
 
+  /// Runs once, when the opening scene is over.
+  final VoidCallback? onOpened;
+
   @override
   Widget build(BuildContext context) {
+    final profileStorage =
+        childProfileStorage ?? SharedPreferencesChildProfileStorage();
+
     // Above MaterialApp, so every page can ask for the parents' lock.
     return ParentLockScope(
       services: parentLockServices,
@@ -40,19 +52,22 @@ class App extends StatelessWidget {
           GlobalWidgetsLocalizations.delegate,
           GlobalCupertinoLocalizations.delegate,
         ],
-        // The parents make a PIN before anything else, then answer the
-        // questions about their child, then may answer the first
-        // questionnaire, then see a short tour of the app, then the child's
-        // page opens.
-        home: ParentLockGate(
-          child: ChildProfileGate(
-            storage:
-                childProfileStorage ?? SharedPreferencesChildProfileStorage(),
-            afterSetup: (onDone) => ThenParentsTour(
-              before: (next) => QuestionnaireInviteScreen(onDone: next),
-              onDone: onDone,
+        // The opening scene plays first. Then the parents make a PIN, answer
+        // the questions about their child, may answer the first
+        // questionnaire and see a short tour of the app. After that the
+        // child's page opens. All but the scene happens only once.
+        home: OpeningGate(
+          storage: profileStorage,
+          onFinished: onOpened,
+          child: ParentLockGate(
+            child: ChildProfileGate(
+              storage: profileStorage,
+              afterSetup: (onDone) => ThenParentsTour(
+                before: (next) => QuestionnaireInviteScreen(onDone: next),
+                onDone: onDone,
+              ),
+              child: const ChildDashboardScreen(),
             ),
-            child: const ChildDashboardScreen(),
           ),
         ),
       ),

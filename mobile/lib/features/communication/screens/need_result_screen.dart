@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 
+import '../../../core/theme/app_colors.dart';
+
 import '../../../core/feedback/reaction_overlay.dart';
 import '../communication_colors.dart';
 import '../communication_models.dart';
@@ -64,7 +66,7 @@ class _NeedResultScreenState extends State<NeedResultScreen> {
     return Scaffold(
       appBar: AppBar(
         title: const Text(CommunicationTexts.whatIWant),
-        backgroundColor: CommunicationColors.background,
+        backgroundColor: AppColors.background,
         foregroundColor: CommunicationColors.text,
       ),
       body: Stack(
@@ -84,7 +86,7 @@ class _NeedResultScreenState extends State<NeedResultScreen> {
                     const SizedBox(height: _gap),
                     DecoratedBox(
                       decoration: BoxDecoration(
-                        color: CommunicationColors.background,
+                        color: Colors.white,
                         borderRadius: BorderRadius.circular(_bubbleRadius),
                         border: Border.all(
                           color: CommunicationColors.edge,

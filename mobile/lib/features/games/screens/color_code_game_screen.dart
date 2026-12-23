@@ -10,6 +10,7 @@ import '../games_texts.dart';
 import '../logic/color_code_game.dart';
 import '../models/color_code_level.dart';
 import '../widgets/clock_pauses_in_background.dart';
+import '../widgets/code_row.dart';
 import '../widgets/end_panel.dart';
 import '../widgets/game_button.dart';
 import '../widgets/game_play_layout.dart';
@@ -168,12 +169,12 @@ class _ColorCodeGameScreenState extends State<ColorCodeGameScreen>
           if (status == ColorCodeStatus.outOfGuesses)
             _CodeReveal(code: _game.code)
           else
-            const _Legend(),
+            const CodeLegend(),
           const SizedBox(height: 8),
           Expanded(child: _buildRows()),
           if (playing) ...[
             const SizedBox(height: 10),
-            _Palette(
+            CodePalette(
               colorCount: _game.colorCount,
               onTap: (color) => _act(() => _game.addColor(color)),
             ),
@@ -219,7 +220,7 @@ class _ColorCodeGameScreenState extends State<ColorCodeGameScreen>
           // scroll so the row being filled is always in view.
           final rowHeight = max(box.maxHeight / _game.attempts, 38.0);
           final scrolls = rowHeight * _game.attempts > box.maxHeight + 0.5;
-          final byWidth = (box.maxWidth - 40) / _game.codeLength - _CodeRow.gap;
+          final byWidth = (box.maxWidth - 40) / _game.codeLength - CodeRow.gap;
           final dot = min(min(rowHeight * 0.82, byWidth), 48.0);
           if (scrolls) {
             WidgetsBinding.instance.addPostFrameCallback((_) {
@@ -238,14 +239,14 @@ class _ColorCodeGameScreenState extends State<ColorCodeGameScreen>
                 SizedBox(
                   height: rowHeight,
                   child: i < current
-                      ? _CodeRow(
+                      ? CodeRow(
                           number: i + 1,
                           dot: dot,
                           colors: _game.guesses[i].colors,
                           hints: _game.guesses[i].hints,
                           length: _game.codeLength,
                         )
-                      : _CodeRow(
+                      : CodeRow(
                           number: i + 1,
                           dot: dot,
                           colors: i == current ? _game.row : const [],
@@ -263,194 +264,6 @@ class _ColorCodeGameScreenState extends State<ColorCodeGameScreen>
               : rows;
         },
       ),
-    );
-  }
-}
-
-/// One row of colors with its number, and a hint under each color once the
-/// row was checked.
-class _CodeRow extends StatelessWidget {
-  const _CodeRow({
-    required this.number,
-    required this.dot,
-    required this.colors,
-    required this.length,
-    this.hints,
-    this.isCurrent = false,
-    this.onRemove,
-  });
-
-  static const double gap = 8;
-
-  final int number;
-  final double dot;
-  final List<int> colors;
-  final int length;
-  final List<Hint>? hints;
-  final bool isCurrent;
-  final ValueChanged<int>? onRemove;
-
-  @override
-  Widget build(BuildContext context) {
-    return Container(
-      decoration: isCurrent
-          ? BoxDecoration(
-              color: GamesColors.background,
-              borderRadius: BorderRadius.circular(999),
-            )
-          : null,
-      child: Row(
-        mainAxisAlignment: MainAxisAlignment.center,
-        children: [
-          SizedBox(
-            width: 32,
-            child: Text(
-              '$number',
-              textAlign: TextAlign.center,
-              style: GamesStyles.display(
-                size: 15,
-                color: isCurrent ? GamesColors.text : GamesColors.inkSoft,
-              ),
-            ),
-          ),
-          for (var place = 0; place < length; place++)
-            Padding(
-              padding: const EdgeInsets.symmetric(horizontal: gap / 2),
-              child: _Dot(
-                key: isCurrent ? ValueKey('slot_$place') : null,
-                size: dot,
-                color: place < colors.length ? colors[place] : null,
-                hint: hints?[place],
-                isCurrent: isCurrent,
-                onTap: onRemove != null && place < colors.length
-                    ? () => onRemove!(place)
-                    : null,
-              ),
-            ),
-        ],
-      ),
-    );
-  }
-}
-
-/// A place of a row: empty, or filled with a color, with a small hint badge.
-class _Dot extends StatelessWidget {
-  const _Dot({
-    super.key,
-    required this.size,
-    this.color,
-    this.hint,
-    this.isCurrent = false,
-    this.onTap,
-  });
-
-  final double size;
-  final int? color;
-  final Hint? hint;
-  final bool isCurrent;
-  final VoidCallback? onTap;
-
-  @override
-  Widget build(BuildContext context) {
-    final filled = color;
-    final badge = hint;
-    return GestureDetector(
-      onTap: onTap,
-      child: SizedBox.square(
-        dimension: size,
-        child: Stack(
-          clipBehavior: Clip.none,
-          children: [
-            Container(
-              decoration: BoxDecoration(
-                shape: BoxShape.circle,
-                color: filled == null
-                    ? Colors.white
-                    : GamesColors.codeColors[filled],
-                border: Border.all(
-                  color: isCurrent ? GamesColors.edge : GamesColors.line,
-                  width: 2,
-                ),
-              ),
-            ),
-            if (badge != null)
-              PositionedDirectional(
-                end: -size * 0.12,
-                bottom: -size * 0.12,
-                child: _HintBadge(hint: badge, size: size * 0.5),
-              ),
-          ],
-        ),
-      ),
-    );
-  }
-}
-
-class _HintBadge extends StatelessWidget {
-  const _HintBadge({required this.hint, required this.size});
-
-  final Hint hint;
-  final double size;
-
-  @override
-  Widget build(BuildContext context) {
-    final (icon, color, label) = switch (hint) {
-      Hint.right => (
-        Icons.check_rounded,
-        GamesColors.correct,
-        GamesTexts.hintRight,
-      ),
-      Hint.elsewhere => (
-        Icons.sync_alt_rounded,
-        GamesColors.hintElsewhere,
-        GamesTexts.hintElsewhere,
-      ),
-      Hint.missing => (
-        Icons.close_rounded,
-        GamesColors.inkSoft,
-        GamesTexts.hintMissing,
-      ),
-    };
-    return Semantics(
-      label: label,
-      child: Container(
-        width: size,
-        height: size,
-        decoration: BoxDecoration(
-          color: color,
-          shape: BoxShape.circle,
-          border: Border.all(color: Colors.white, width: 2),
-        ),
-        child: Icon(icon, size: size * 0.7, color: Colors.white),
-      ),
-    );
-  }
-}
-
-/// What the three hints mean, so the child and the parent can look back.
-class _Legend extends StatelessWidget {
-  const _Legend();
-
-  @override
-  Widget build(BuildContext context) {
-    final style = GamesStyles.body(size: 13.6, color: GamesColors.inkSoft);
-    Widget item(Hint hint, String text) => Row(
-      mainAxisSize: MainAxisSize.min,
-      children: [
-        _HintBadge(hint: hint, size: 22),
-        const SizedBox(width: 4),
-        Text(text, style: style),
-      ],
-    );
-    return Wrap(
-      alignment: WrapAlignment.center,
-      spacing: 12,
-      runSpacing: 4,
-      children: [
-        item(Hint.right, GamesTexts.hintRight),
-        item(Hint.elsewhere, GamesTexts.hintElsewhere),
-        item(Hint.missing, GamesTexts.hintMissing),
-      ],
     );
   }
 }
@@ -483,61 +296,12 @@ class _CodeReveal extends StatelessWidget {
               for (final color in code)
                 Padding(
                   padding: const EdgeInsets.symmetric(horizontal: 3),
-                  child: _Dot(size: 26, color: color),
+                  child: CodeDot(size: 26, color: color),
                 ),
             ],
           ),
         ),
       ],
-    );
-  }
-}
-
-/// The colors the child can choose from.
-class _Palette extends StatelessWidget {
-  const _Palette({required this.colorCount, required this.onTap});
-
-  final int colorCount;
-  final ValueChanged<int> onTap;
-
-  static const double _gap = 8;
-
-  @override
-  Widget build(BuildContext context) {
-    return LayoutBuilder(
-      builder: (context, box) {
-        // All the colors fit on one line.
-        final size = min(
-          48.0,
-          (box.maxWidth - _gap * (colorCount - 1)) / colorCount,
-        );
-        return Row(
-          mainAxisAlignment: MainAxisAlignment.center,
-          children: [
-            for (var color = 0; color < colorCount; color++) ...[
-              if (color > 0) const SizedBox(width: _gap),
-              Semantics(
-                button: true,
-                label: GamesTexts.colorNames[color],
-                excludeSemantics: true,
-                child: GestureDetector(
-                  key: ValueKey('color_$color'),
-                  onTap: () => onTap(color),
-                  child: Container(
-                    width: size,
-                    height: size,
-                    decoration: BoxDecoration(
-                      shape: BoxShape.circle,
-                      color: GamesColors.codeColors[color],
-                      border: Border.all(color: GamesColors.edge, width: 3),
-                    ),
-                  ),
-                ),
-              ),
-            ],
-          ],
-        );
-      },
     );
   }
 }

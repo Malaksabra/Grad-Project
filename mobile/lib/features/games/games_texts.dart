@@ -70,6 +70,7 @@ class GamesTexts {
   static const String homeReminderTitle = 'لسه مختارتوش لعبة الأسبوع الجاي';
   static const String homeChooseGame = 'اختاروا اللعبة';
   static const String nextWeekGameLabel = 'لعبة الأسبوع الجاي';
+  static const String nextWeekNotChosen = 'لسه مختارتوش';
   static String nextWeekAutomatic(String game) =>
       'لو مختارتوش، هتبقى $game تلقائي يوم السبت.';
   static const String tryGamesTitle = 'جرّبوا الألعاب';
@@ -112,6 +113,14 @@ class GamesTexts {
   static const String oddGuide = 'ندوّر على الصورة المختلفة ونضغط عليها.';
   static const String oddGameTitle = 'مين المختلف؟';
   static String roundOf(int round, int rounds) => 'الجولة $round من $rounds';
+
+  // "How do we play?", before every game. Only the button is written on the
+  // page; the rest is for the screen reader.
+  static const String practicePlay = 'يلا نلعب';
+  static const String practiceWatch = 'نتفرّج الأول';
+  static const String practiceTry = 'دورنا نجرّب';
+  static const String practiceHelp = 'إزاي نلعب';
+  static const String practiceAgain = 'نشوف تاني';
 
   // End of the game.
   static const String won = 'خلصت! برافو';

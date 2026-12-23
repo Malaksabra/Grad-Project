@@ -3,12 +3,14 @@ import 'package:flutter/material.dart';
 import '../../../core/feedback/reaction_overlay.dart';
 import '../games_colors.dart';
 import '../games_styles.dart';
+import '../practice/practice_help.dart';
+import '../practice/practice_help_button.dart';
 import 'games_page.dart';
 import 'games_panel.dart';
 import 'guide_row.dart';
 import 'time_bar.dart';
 
-/// The page every game uses while it is played: the top bar, the teddy guide,
+/// The page every game uses while it is played: the top bar, the guide,
 /// and one panel that takes all the rest of the screen. The [board] fills the
 /// space inside the panel, and the [result] covers it when the round is over.
 class GamePlayLayout extends StatelessWidget {
@@ -28,7 +30,7 @@ class GamePlayLayout extends StatelessWidget {
   /// The title in the top bar.
   final String pageTitle;
 
-  /// What the teddy says.
+  /// What the guide says.
   final String guide;
 
   /// The title inside the panel.
@@ -59,9 +61,17 @@ class GamePlayLayout extends StatelessWidget {
   Widget build(BuildContext context) {
     final fraction = timeFraction;
     final end = result;
+    final help = PracticeHelp.maybeOf(context);
 
     return GamesPage(
       title: pageTitle,
+      trailing: help == null
+          ? null
+          : PracticeHelpButton(
+              key: help.buttonKey,
+              game: help.game,
+              onTap: help.open,
+            ),
       child: Padding(
         padding: const EdgeInsets.fromLTRB(16, 6, 16, 16),
         child: Column(

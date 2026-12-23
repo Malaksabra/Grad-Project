@@ -123,6 +123,8 @@ void main() {
     expect(find.byKey(const ValueKey('card_back')), findsNWidgets(4));
 
     await tester.pump(const Duration(milliseconds: 700));
+    // The cards take a moment to turn.
+    await tester.pump(const Duration(milliseconds: 400));
     expect(find.byKey(const ValueKey('card_back')), findsNWidgets(6));
 
     // The "try again" bubble goes away by itself.
@@ -144,6 +146,8 @@ void main() {
     await _tapCard(tester, wrong[1]);
     await _tapCard(tester, third);
 
+    // The cards take a moment to turn.
+    await tester.pump(const Duration(milliseconds: 400));
     // The third tap was ignored, so only two cards are open.
     expect(find.byKey(const ValueKey('card_back')), findsNWidgets(4));
 

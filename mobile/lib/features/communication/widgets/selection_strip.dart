@@ -1,5 +1,8 @@
 import 'package:flutter/material.dart';
 
+import '../../../core/theme/app_colors.dart';
+import '../../../shared/widgets/parent_card.dart';
+
 import '../communication_colors.dart';
 import '../communication_models.dart';
 import '../communication_texts.dart';
@@ -21,7 +24,6 @@ class SelectionStrip extends StatelessWidget {
   final VoidCallback onPoliteToggled;
 
   static const double _radius = 24;
-  static const double _borderWidth = 2;
   static const double _padding = 12;
   static const double _gap = 12;
   static const double _baseSlotHeight = 96;
@@ -35,7 +37,8 @@ class SelectionStrip extends StatelessWidget {
       decoration: BoxDecoration(
         color: Colors.white,
         borderRadius: BorderRadius.circular(_radius),
-        border: Border.all(color: CommunicationColors.edge, width: _borderWidth),
+        border: Border.all(color: AppColors.line),
+        boxShadow: ParentCard.shadow,
       ),
       child: Padding(
         padding: const EdgeInsets.all(_padding),
@@ -44,9 +47,9 @@ class SelectionStrip extends StatelessWidget {
             if (lead != null) ...[
               Text(
                 lead.current,
-                style: Theme.of(
-                  context,
-                ).textTheme.titleLarge?.copyWith(color: CommunicationColors.text),
+                style: Theme.of(context).textTheme.titleLarge?.copyWith(
+                  color: CommunicationColors.text,
+                ),
               ),
               const SizedBox(width: _gap),
             ],
@@ -57,9 +60,9 @@ class SelectionStrip extends StatelessWidget {
               const SizedBox(width: _gap),
               Text(
                 category.tail,
-                style: Theme.of(
-                  context,
-                ).textTheme.titleMedium?.copyWith(color: CommunicationColors.text),
+                style: Theme.of(context).textTheme.titleMedium?.copyWith(
+                  color: CommunicationColors.text,
+                ),
               ),
             ],
             if (category.canSayPlease) ...[
@@ -96,7 +99,7 @@ class _PickedCardSlot extends StatelessWidget {
       height: height,
       alignment: Alignment.center,
       decoration: BoxDecoration(
-        color: CommunicationColors.background,
+        color: AppColors.background,
         borderRadius: BorderRadius.circular(_radius),
       ),
       child: pickedItem == null

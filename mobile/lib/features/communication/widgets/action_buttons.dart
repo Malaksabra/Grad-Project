@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../../../core/theme/app_colors.dart';
 import '../communication_colors.dart';
 import '../communication_texts.dart';
 
@@ -9,28 +10,21 @@ class PrimaryActionButton extends StatelessWidget {
     super.key,
     required this.label,
     required this.onPressed,
-    this.hue = CommunicationHue.blue,
   });
 
   final String label;
   final VoidCallback? onPressed;
-  final CommunicationHue hue;
 
   static const double _height = 56;
-  static const double _disabledAlpha = 0.45;
 
   @override
   Widget build(BuildContext context) {
     return FilledButton(
       onPressed: onPressed,
       style: FilledButton.styleFrom(
-        backgroundColor: hue.text,
-        foregroundColor: Colors.white,
-        disabledBackgroundColor: hue.text.withValues(alpha: _disabledAlpha),
-        disabledForegroundColor: Colors.white,
+        disabledBackgroundColor: AppColors.track,
+        disabledForegroundColor: AppColors.disabledText,
         minimumSize: const Size(0, _height),
-        shape: const StadiumBorder(),
-        textStyle: Theme.of(context).textTheme.titleMedium,
       ),
       child: Text(label),
     );
@@ -44,7 +38,6 @@ class SoundButton extends StatelessWidget {
   final VoidCallback? onPressed;
 
   static const double _height = 56;
-  static const double _borderWidth = 2;
 
   @override
   Widget build(BuildContext context) {
@@ -53,13 +46,8 @@ class SoundButton extends StatelessWidget {
       icon: const Icon(Icons.volume_up_rounded),
       label: const Text(CommunicationTexts.sound),
       style: OutlinedButton.styleFrom(
-        foregroundColor: CommunicationColors.text,
         minimumSize: const Size(0, _height),
-        shape: const StadiumBorder(),
-        side: const BorderSide(
-          color: CommunicationColors.edge,
-          width: _borderWidth,
-        ),
+        padding: const EdgeInsets.symmetric(horizontal: 12),
       ),
     );
   }
@@ -71,19 +59,24 @@ class CategoryChip extends StatelessWidget {
     super.key,
     required this.title,
     required this.emoji,
+    this.icon,
     required this.isSelected,
     required this.onTap,
   });
 
   final String title;
   final String emoji;
+
+  /// Shown instead of the emoji, when given.
+  final IconData? icon;
   final bool isSelected;
   final VoidCallback onTap;
 
-  static const double _borderWidth = 2;
+  static const double _borderWidth = 1.5;
   static const double _minHeight = 48;
   static const double _horizontalPadding = 14;
   static const double _spacing = 6;
+  static const double _iconSize = 20;
 
   @override
   Widget build(BuildContext context) {
@@ -91,10 +84,10 @@ class CategoryChip extends StatelessWidget {
     final textColor = isSelected ? Colors.white : CommunicationColors.text;
 
     return Material(
-      color: isSelected ? CommunicationColors.text : Colors.white,
+      color: isSelected ? AppColors.primary : Colors.white,
       shape: shape.copyWith(
-        side: const BorderSide(
-          color: CommunicationColors.edge,
+        side: BorderSide(
+          color: isSelected ? AppColors.primary : AppColors.primaryRing,
           width: _borderWidth,
         ),
       ),
@@ -108,7 +101,14 @@ class CategoryChip extends StatelessWidget {
             child: Row(
               mainAxisSize: MainAxisSize.min,
               children: [
-                Text(emoji),
+                if (icon != null)
+                  Icon(
+                    icon,
+                    size: _iconSize,
+                    color: isSelected ? Colors.white : AppColors.primary,
+                  )
+                else
+                  Text(emoji),
                 const SizedBox(width: _spacing),
                 Text(
                   title,

@@ -3,14 +3,17 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:grad_project/core/stars/stars_manager.dart';
 
+import '../../../core/theme/app_colors.dart';
 import '../data/game_results_storage.dart';
 import '../data/games_plan_storage.dart';
+import '../data/practice_storage.dart';
 import '../games_colors.dart';
 import '../games_styles.dart';
 import '../games_texts.dart';
 import '../logic/day_key.dart';
 import '../logic/games_settings.dart';
 import '../models/game_kind.dart';
+import '../practice/game_with_practice.dart';
 import '../widgets/child_done_view.dart';
 import '../widgets/clock_pauses_in_background.dart';
 import '../widgets/games_image.dart';
@@ -18,7 +21,6 @@ import '../widgets/games_page.dart';
 import '../widgets/guide_row.dart';
 import '../widgets/thick_box.dart';
 import '../widgets/time_label.dart';
-import 'game_launcher.dart';
 
 /// What the child sees when opening the games: this week's game, and the
 /// extra game if the parent opened one, each at the level the parent set.
@@ -76,7 +78,7 @@ class _ChildGameScreenState extends State<ChildGameScreen> {
 
   @override
   Widget build(BuildContext context) {
-    if (!_isLoaded) return const Scaffold(backgroundColor: Colors.white);
+    if (!_isLoaded) return const Scaffold();
     return ListenableBuilder(
       listenable: _settings,
       builder: (context, _) {
@@ -133,6 +135,9 @@ class _ChildPlaySessionState extends State<ChildPlaySession>
   Timer? _clock;
   late final int _level;
 
+  /// A level left in the middle earlier today.
+  late final Map<String, Object?>? _savedProgress;
+
   @override
   Timer? get clock => _clock;
 
@@ -142,7 +147,7 @@ class _ChildPlaySessionState extends State<ChildPlaySession>
     // The level stays the same for the whole visit, even if the parent
     // changes it meanwhile.
     _level = widget.settings.levelOf(widget.game);
-    startClock();
+    _savedProgress = widget.settings.progressOf(widget.game, _level);
   }
 
   // Today's play time is not counted while the app is in the background.
@@ -186,7 +191,6 @@ class _ChildPlaySessionState extends State<ChildPlaySession>
       builder: (context, child) {
         if (widget.settings.isTimeUp) return const ChildDoneView();
         return Scaffold(
-          backgroundColor: Colors.white,
           body: Column(
             children: [
               Expanded(
@@ -210,12 +214,17 @@ class _ChildPlaySessionState extends State<ChildPlaySession>
         );
       },
       // Built once, so the game keeps its state while the time changes.
-      child: buildGameScreen(
-        widget.game,
-        _level,
+      child: GameWithPractice(
+        game: widget.game,
+        levelIndex: _level,
+        player: GamePlayer.child,
+        // Learning how to play does not use today's time: the clock starts
+        // with the real game, and waits while the practice is open again.
+        onGameStart: startClock,
+        onHelpChanged: pauseForHelp,
         onFinished: _onFinished,
         // A level left in the middle earlier today continues where it was.
-        savedProgress: widget.settings.progressOf(widget.game, _level),
+        savedProgress: _savedProgress,
         onProgress: (snapshot) =>
             widget.settings.saveProgress(widget.game, _level, snapshot),
       ),
@@ -233,7 +242,7 @@ class _TimeLeftBar extends StatelessWidget {
   Widget build(BuildContext context) {
     final style = GamesStyles.display(size: 18, color: GamesColors.text);
     return ThickBox(
-      fill: GamesColors.background,
+      fill: Colors.white,
       border: GamesColors.edge,
       radius: BorderRadius.circular(999),
       bottom: 4,
@@ -268,32 +277,49 @@ class _ChildGameCard extends StatelessWidget {
       child: GestureDetector(
         onTap: onTap,
         child: ThickBox(
-          fill: GamesColors.background,
+          fill: Colors.white,
           border: GamesColors.edge,
           radius: BorderRadius.circular(30),
-          side: 0,
-          top: 0,
           bottom: 6,
           padding: const EdgeInsets.all(10),
           child: Column(
             children: [
-              ClipRRect(
-                borderRadius: BorderRadius.circular(22),
-                child: AspectRatio(
-                  aspectRatio: 2 / 1,
-                  child: GamesImage(game.image),
-                ),
+              AspectRatio(
+                aspectRatio: 5 / 4,
+                child: WholeGamesImage(game.image),
               ),
-              const SizedBox(height: 8),
-              Text(
-                game.title,
-                textAlign: TextAlign.center,
-                style: GamesStyles.display(size: 20, color: GamesColors.text),
-              ),
-              Text(
-                GamesTexts.levelTitle(level),
-                textAlign: TextAlign.center,
-                style: GamesStyles.body(size: 15.2, color: GamesColors.text),
+              const SizedBox(height: 10),
+              Row(
+                children: [
+                  const SizedBox(width: 6),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          game.title,
+                          style: GamesStyles.display(
+                            size: 21,
+                            color: GamesColors.text,
+                          ),
+                        ),
+                        Text(
+                          GamesTexts.levelTitle(level),
+                          style: GamesStyles.body(
+                            size: 15.2,
+                            color: GamesColors.inkSoft,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                  const Icon(
+                    Icons.play_circle_fill_rounded,
+                    size: 56,
+                    color: AppColors.primary,
+                  ),
+                  const SizedBox(width: 4),
+                ],
               ),
             ],
           ),

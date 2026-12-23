@@ -40,8 +40,8 @@ class QuestionStoryTopBar extends StatelessWidget {
             child: StoryProgressDots(
               count: pageCount,
               currentIndex: currentIndex,
-              activeColor: StoriesColors.edge,
-              inactiveColor: StoriesColors.edge.withValues(
+              activeColor: StoriesColors.main,
+              inactiveColor: StoriesColors.main.withValues(
                 alpha: _inactiveDotAlpha,
               ),
             ),

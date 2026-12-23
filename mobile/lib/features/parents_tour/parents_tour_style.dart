@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../../core/theme/app_colors.dart';
 import '../Home/home_style.dart';
 
 /// Colors and sizes of the parents' tour. It uses the parents' home colors,
@@ -10,14 +11,14 @@ class ParentsTourStyle {
   static const Color background = HomeStyle.screenBackground;
   static const Color title = HomeStyle.primaryText;
   static const Color body = HomeStyle.primaryText;
-  static const Color accent = HomeStyle.welcomeAccent;
-  static const Color iconCircle = HomeStyle.welcomeGradientStart;
+  static const Color accent = AppColors.primary;
+  static const Color iconCircle = AppColors.card;
   static const Color inactiveDot = HomeStyle.badgeBorder;
 
   static const double padding = 24;
   static const double spacing = 16;
-  static const double pictureHeight = 140;
-  static const double iconCircleSize = 140;
+  static const double pictureHeight = 170;
+  static const double iconCircleSize = 170;
   static const double iconSize = 72;
   static const double dotSize = 10;
   static const double activeDotWidth = 26;
@@ -38,34 +39,34 @@ class ParentsTourStyle {
   static const List<({Color color, Color background, IconData icon})>
   childPageCircles = [
     (
-      color: Color(0xFF2E7D32),
-      background: Color(0xFFC8E6C9),
-      icon: Icons.wb_sunny_rounded,
+      color: SectionHue.communicationInk,
+      background: SectionHue.communicationFill,
+      icon: Icons.chat_bubble_outline_rounded,
     ),
     (
-      color: Color(0xFF1565C0),
-      background: Color(0xFFBBDEFB),
+      color: SectionHue.dailyRoutineInk,
+      background: SectionHue.dailyRoutineFill,
+      icon: Icons.schedule_rounded,
+    ),
+    (
+      color: SectionHue.selfRelianceInk,
+      background: SectionHue.selfRelianceFill,
       icon: Icons.checkroom_rounded,
     ),
     (
-      color: Color(0xFF7C3AED),
-      background: Color(0xFFDDD6FE),
-      icon: Icons.sports_esports_rounded,
-    ),
-    (
-      color: Color(0xFFE65100),
-      background: Color(0xFFFFCC80),
-      icon: Icons.record_voice_over_rounded,
-    ),
-    (
-      color: Color(0xFF6A1B9A),
-      background: Color(0xFFE1BEE7),
-      icon: Icons.waving_hand_rounded,
-    ),
-    (
-      color: Color(0xFFC2185B),
-      background: Color(0xFFF8BBD0),
+      color: SectionHue.storiesInk,
+      background: SectionHue.storiesFill,
       icon: Icons.menu_book_rounded,
+    ),
+    (
+      color: SectionHue.signsInk,
+      background: SectionHue.signsFill,
+      icon: Icons.sentiment_satisfied_alt_rounded,
+    ),
+    (
+      color: SectionHue.gamesInk,
+      background: SectionHue.gamesFill,
+      icon: Icons.sports_esports_outlined,
     ),
   ];
 }

@@ -14,7 +14,7 @@ import '../widgets/clock_pauses_in_background.dart';
 import '../widgets/end_panel.dart';
 import '../widgets/filled_grid.dart';
 import '../widgets/game_play_layout.dart';
-import '../widgets/games_image.dart';
+import '../widgets/puzzle_piece_view.dart';
 import '../widgets/time_label.dart';
 
 /// The puzzle game page. The rules live in [PuzzleGame]. This screen owns the
@@ -23,7 +23,7 @@ class PuzzleGameScreen extends StatefulWidget {
   const PuzzleGameScreen({
     super.key,
     required this.levelIndex,
-    this.images = GamesImages.fruits,
+    this.images,
     this.random,
     this.onFinished,
     this.savedProgress,
@@ -34,7 +34,8 @@ class PuzzleGameScreen extends StatefulWidget {
   final int levelIndex;
 
   /// The pictures the puzzle is made from. One of them is picked each round.
-  final List<String> images;
+  /// If null, the pictures of the level.
+  final List<String>? images;
 
   /// For tests only: makes the shuffle repeatable.
   final Random? random;
@@ -76,7 +77,7 @@ class _PuzzleGameScreenState extends State<PuzzleGameScreen>
     super.initState();
     _level = PuzzleLevel.all[widget.levelIndex];
     _game = PuzzleGame(
-      images: widget.images,
+      images: widget.images ?? GamesImages.puzzles[widget.levelIndex],
       rows: _level.rows,
       columns: _level.columns,
       seconds: _level.seconds,
@@ -175,23 +176,28 @@ class _PuzzleGameScreenState extends State<PuzzleGameScreen>
       // pieces are always laid from left to right.
       board: Directionality(
         textDirection: TextDirection.ltr,
-        child: FilledGrid(
-          columns: _game.columns,
-          itemCount: _game.pieceCount,
-          gap: 6,
-          itemBuilder: (context, position) {
-            final piece = _game.pieceAt(position);
-            return _PuzzlePiece(
-              key: ValueKey('piece_$position'),
-              image: _game.image,
-              row: piece ~/ _game.columns,
-              column: piece % _game.columns,
-              rows: _game.rows,
+        child: Center(
+          child: AspectRatio(
+            aspectRatio: GamesImages.puzzleRatio,
+            child: FilledGrid(
               columns: _game.columns,
-              isSelected: _game.selectedPosition == position,
-              onTap: () => _onPieceTap(position),
-            );
-          },
+              itemCount: _game.pieceCount,
+              gap: 6,
+              itemBuilder: (context, position) {
+                final piece = _game.pieceAt(position);
+                return PuzzlePieceView(
+                  key: ValueKey('piece_$position'),
+                  image: _game.image,
+                  row: piece ~/ _game.columns,
+                  column: piece % _game.columns,
+                  rows: _game.rows,
+                  columns: _game.columns,
+                  isSelected: _game.selectedPosition == position,
+                  onTap: () => _onPieceTap(position),
+                );
+              },
+            ),
+          ),
         ),
       ),
       // When the child wins, the finished picture stays fully visible and the
@@ -205,74 +211,6 @@ class _PuzzleGameScreenState extends State<PuzzleGameScreen>
               onPlayAgain: _newRound,
               onExit: () => Navigator.of(context).maybePop(),
             ),
-    );
-  }
-}
-
-/// One piece of the picture. It draws the part of the whole picture that
-/// belongs to ([row], [column]).
-class _PuzzlePiece extends StatelessWidget {
-  const _PuzzlePiece({
-    super.key,
-    required this.image,
-    required this.row,
-    required this.column,
-    required this.rows,
-    required this.columns,
-    required this.isSelected,
-    required this.onTap,
-  });
-
-  final String image;
-  final int row;
-  final int column;
-  final int rows;
-  final int columns;
-  final bool isSelected;
-  final VoidCallback onTap;
-
-  // The border has the same width when chosen, so the picture does not move.
-  static const double _border = 4;
-
-  @override
-  Widget build(BuildContext context) {
-    return GestureDetector(
-      onTap: onTap,
-      child: Container(
-        decoration: BoxDecoration(
-          borderRadius: BorderRadius.circular(18),
-          border: Border.all(
-            color: isSelected ? GamesColors.text : GamesColors.edge,
-            width: _border,
-          ),
-        ),
-        child: ClipRRect(
-          borderRadius: BorderRadius.circular(14),
-          child: LayoutBuilder(
-            builder: (context, box) {
-              final width = box.maxWidth;
-              final height = box.maxHeight;
-              // The whole picture is drawn at the size of all the pieces
-              // together, then moved so this piece's part shows.
-              return OverflowBox(
-                alignment: Alignment.topLeft,
-                minWidth: width * columns,
-                maxWidth: width * columns,
-                minHeight: height * rows,
-                maxHeight: height * rows,
-                child: Transform.translate(
-                  offset: Offset(-column * width, -row * height),
-                  child: SizedBox(
-                    width: width * columns,
-                    height: height * rows,
-                    child: GamesImage(image),
-                  ),
-                ),
-              );
-            },
-          ),
-        ),
-      ),
     );
   }
 }

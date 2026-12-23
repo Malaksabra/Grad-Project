@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../../../core/theme/app_colors.dart';
 import '../games_colors.dart';
 import '../games_styles.dart';
 import '../games_texts.dart';
@@ -118,7 +119,7 @@ class _LevelOption extends StatelessWidget {
         onTap: onPlay,
         child: ThickBox(
           fill: selected ? GamesColors.background : Colors.white,
-          border: selected ? GamesColors.edge : GamesColors.line,
+          border: selected ? AppColors.primary : GamesColors.edge,
           radius: BorderRadius.circular(30),
           padding: const EdgeInsets.all(14),
           child: Column(
@@ -181,7 +182,7 @@ class _LevelOption extends StatelessWidget {
                   Icon(
                     Icons.play_circle_fill_rounded,
                     size: 40,
-                    color: selected ? GamesColors.text : GamesColors.edge,
+                    color: AppColors.primary,
                   ),
                 ],
               ),
@@ -222,8 +223,8 @@ class _ChooseButton extends StatelessWidget {
       child: GestureDetector(
         onTap: onTap,
         child: ThickBox(
-          fill: selected ? GamesColors.text : Colors.white,
-          border: selected ? GamesColors.text : GamesColors.edge,
+          fill: selected ? AppColors.primary : Colors.white,
+          border: selected ? AppColors.primary : AppColors.primaryRing,
           radius: BorderRadius.circular(999),
           bottom: 4,
           constraints: const BoxConstraints(minHeight: 46),

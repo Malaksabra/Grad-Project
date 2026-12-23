@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../../../../shared/widgets/section_art.dart';
 import '../../stories_colors.dart';
 import '../../stories_texts.dart';
 import '../../widgets/story_navigation_button.dart';
@@ -8,10 +9,18 @@ import '../../widgets/story_navigation_button.dart';
 /// clear back button (requirement 9.2). It gives no stars and saves no
 /// progress.
 class ComingSoonScreen extends StatelessWidget {
-  const ComingSoonScreen({super.key, required this.title, this.imagePath});
+  const ComingSoonScreen({
+    super.key,
+    required this.title,
+    this.imagePath,
+    this.art,
+  });
 
   final String title;
   final String? imagePath;
+
+  /// The drawing of the story's card, shown instead of [imagePath].
+  final SectionArtKind? art;
 
   static const double _screenPadding = 24;
   static const double _gap = 20;
@@ -21,6 +30,7 @@ class ComingSoonScreen extends StatelessWidget {
   Widget build(BuildContext context) {
     final textTheme = Theme.of(context).textTheme;
     final path = imagePath;
+    final drawing = art;
     return Scaffold(
       body: SafeArea(
         child: Center(
@@ -32,18 +42,20 @@ class ComingSoonScreen extends StatelessWidget {
               children: [
                 SizedBox.square(
                   dimension: _imageSize,
-                  child: path == null
+                  child: drawing != null
+                      ? Center(child: SectionArt(drawing))
+                      : path == null
                       ? const Icon(
                           Icons.auto_stories_rounded,
                           size: _imageSize / 2,
-                          color: StoriesColors.edge,
+                          color: StoriesColors.main,
                         )
                       : Image.asset(
                           path,
                           errorBuilder: (context, error, stackTrace) =>
                               const Icon(
                                 Icons.image_not_supported_outlined,
-                                color: StoriesColors.edge,
+                                color: StoriesColors.main,
                               ),
                         ),
                 ),
@@ -60,7 +72,7 @@ class ComingSoonScreen extends StatelessWidget {
                   StoriesTexts.comingSoonTitle,
                   textAlign: TextAlign.center,
                   style: textTheme.headlineMedium?.copyWith(
-                    color: StoriesColors.edge,
+                    color: StoriesColors.main,
                   ),
                 ),
                 const SizedBox(height: _gap / 2),
@@ -74,9 +86,9 @@ class ComingSoonScreen extends StatelessWidget {
                 const SizedBox(height: _gap * 2),
                 StoryNavigationButton(
                   label: StoriesTexts.back,
-                  backgroundColor: StoriesColors.background,
-                  edgeColor: StoriesColors.edge,
-                  textColor: StoriesColors.text,
+                  backgroundColor: StoriesColors.main,
+                  edgeColor: StoriesColors.mainEdge,
+                  textColor: StoriesColors.onMain,
                   onPressed: () => Navigator.of(context).pop(),
                 ),
               ],

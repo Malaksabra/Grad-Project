@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 
+import '../../../core/theme/app_colors.dart';
+import '../../../shared/widgets/parent_card.dart';
 import '../../Home/home_style.dart';
 import '../follow_up_style.dart';
 import '../logic/home_questionnaires.dart';
@@ -39,8 +41,6 @@ class _QuestionnaireReminderState extends State<QuestionnaireReminder> {
 
   @override
   Widget build(BuildContext context) {
-    const colors = FollowUpStyle.card;
-
     return ListenableBuilder(
       listenable: _saved,
       builder: (context, _) {
@@ -54,38 +54,39 @@ class _QuestionnaireReminderState extends State<QuestionnaireReminder> {
 
         return Padding(
           padding: const EdgeInsets.only(bottom: HomeStyle.cardSpacing),
-          child: Material(
-            color: colors.background,
-            borderRadius: BorderRadius.circular(FollowUpStyle.radius),
-            clipBehavior: Clip.antiAlias,
-            child: InkWell(
-              onTap: () => _open(month),
-              child: Padding(
-                padding: const EdgeInsets.all(FollowUpStyle.padding),
-                child: Row(
-                  children: [
-                    Icon(Icons.checklist_rounded, color: colors.accent),
-                    const SizedBox(width: FollowUpStyle.spacing),
-                    Expanded(
-                      child: Text(
-                        isFirstTime
-                            ? QuestionnaireTexts.reminder.current
-                            : QuestionnaireTexts.monthReminder(
-                                MaterialLocalizations.of(
-                                  context,
-                                ).formatMonthYear(month),
-                              ),
-                        style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                          fontFamily: HomeStyle.bodyFont,
-                          fontWeight: FontWeight.w600,
-                          color: colors.title,
-                        ),
-                      ),
-                    ),
-                    Icon(Icons.chevron_right_rounded, color: colors.title),
-                  ],
+          child: ParentCard(
+            onTap: () => _open(month),
+            child: Row(
+              children: [
+                const SoftIconBox(
+                  size: 44,
+                  child: Icon(
+                    Icons.checklist_rounded,
+                    color: AppColors.primary,
+                  ),
                 ),
-              ),
+                const SizedBox(width: FollowUpStyle.spacing),
+                Expanded(
+                  child: Text(
+                    isFirstTime
+                        ? QuestionnaireTexts.reminder.current
+                        : QuestionnaireTexts.monthReminder(
+                            MaterialLocalizations.of(
+                              context,
+                            ).formatMonthYear(month),
+                          ),
+                    style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+                      fontFamily: HomeStyle.bodyFont,
+                      fontWeight: FontWeight.w600,
+                      color: AppColors.text,
+                    ),
+                  ),
+                ),
+                const Icon(
+                  Icons.chevron_left_rounded,
+                  color: AppColors.primary,
+                ),
+              ],
             ),
           ),
         );

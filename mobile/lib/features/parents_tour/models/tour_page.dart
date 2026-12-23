@@ -22,11 +22,9 @@ sealed class TourPicture {
   const TourPicture();
 }
 
-/// A picture from the app's assets.
-class TourImage extends TourPicture {
-  const TourImage(this.asset);
-
-  final String asset;
+/// The app's friend, the turtle.
+class TourMascot extends TourPicture {
+  const TourMascot();
 }
 
 /// An icon in a round frame.

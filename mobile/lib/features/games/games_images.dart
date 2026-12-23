@@ -9,7 +9,7 @@ class GamesImages {
   static const String memoryCards = '$_folder/Memory.jpeg';
 
   // The pictures of the other two games on the games list page.
-  static const String puzzleCards = '$_folder/Puzzle.jpeg';
+  static const String puzzleCards = '$_folder/puzzle_cards.png';
   static const String oddOneOutCards = '$_folder/OddOneOut.jpeg';
   static const String circuitCards = '$_folder/Circuit.gif';
   static const String colorCodeCards = '$_folder/ColorCode.png';
@@ -39,4 +39,31 @@ class GamesImages {
     '$_folder/eggplant.jpeg',
     '$_folder/cucumber.jpeg',
   ];
+
+  // The pictures of the puzzle, one list for each level. The easy ones are
+  // one big thing whose parts all look different; the hard ones are full of
+  // small details.
+  static const List<List<String>> puzzles = [
+    [
+      '$_folder/puzzle_house.png',
+      '$_folder/puzzle_cat.png',
+      '$_folder/puzzle_car.png',
+    ],
+    [
+      '$_folder/puzzle_plane.png',
+      '$_folder/puzzle_boat.png',
+      '$_folder/puzzle_rocket.png',
+    ],
+    [
+      '$_folder/puzzle_train.png',
+      '$_folder/puzzle_turtle.png',
+      '$_folder/puzzle_bus.png',
+    ],
+  ];
+
+  /// The picture the child tries on before the puzzle.
+  static const String practicePuzzle = '$_folder/puzzle_house.png';
+
+  /// Width by height of the puzzle pictures, so they are never cut.
+  static const double puzzleRatio = 4 / 5;
 }

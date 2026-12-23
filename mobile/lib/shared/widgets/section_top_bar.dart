@@ -1,5 +1,8 @@
 import 'package:flutter/material.dart';
 
+import '../../core/theme/app_colors.dart';
+import '../../core/theme/app_fonts.dart';
+
 /// Top bar for section pages: back-to-home button.
 class SectionTopBar extends StatelessWidget {
   const SectionTopBar({super.key, required this.onBack, this.title});
@@ -10,26 +13,39 @@ class SectionTopBar extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
       child: Row(
         children: [
           // First child = right side in RTL.
-          IconButton(
-            icon: const Icon(
-              Icons.arrow_forward_ios_rounded,
-              color: Color(0xFF1E2A44),
+          SizedBox(
+            width: 48,
+            height: 48,
+            child: IconButton(
+              tooltip: MaterialLocalizations.of(context).backButtonTooltip,
+              style: IconButton.styleFrom(
+                backgroundColor: Colors.white,
+                side: const BorderSide(color: AppColors.line),
+              ),
+              // Flips by itself, so "back" points to the right in Arabic.
+              icon: const Icon(
+                Icons.arrow_back,
+                size: 24,
+                color: AppColors.text,
+              ),
+              onPressed: onBack,
             ),
-            onPressed: onBack,
           ),
+          const SizedBox(width: 12),
           Expanded(
-            child: Center(
-              child: Text(
-                title ?? '',
-                style: const TextStyle(
-                  fontSize: 20,
-                  fontWeight: FontWeight.bold,
-                  color: Color(0xFF1E2A44),
-                ),
+            child: Text(
+              title ?? '',
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: const TextStyle(
+                fontFamily: AppFonts.display,
+                fontSize: 22,
+                fontWeight: FontWeight.w700,
+                color: AppColors.text,
               ),
             ),
           ),
@@ -55,7 +71,7 @@ class SectionAppBar extends StatelessWidget implements PreferredSizeWidget {
     return MediaQuery.withClampedTextScaling(
       maxScaleFactor: 1.2,
       child: Material(
-        color: Colors.white,
+        color: AppColors.background,
         child: SafeArea(
           bottom: false,
           child: SectionTopBar(onBack: onBack, title: title),

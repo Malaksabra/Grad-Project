@@ -1,7 +1,10 @@
 import 'package:flutter/material.dart';
+import '../../core/theme/app_colors.dart';
 import 'package:grad_project/core/stars/stars_manager.dart';
 import 'routine_model.dart';
 import 'self_reliance_active_screen.dart';
+import 'widgets/routine_page.dart';
+import 'widgets/routine_parts.dart';
 
 class SelfRelianceCategoriesScreen extends StatefulWidget {
   const SelfRelianceCategoriesScreen({super.key});
@@ -13,9 +16,7 @@ class SelfRelianceCategoriesScreen extends StatefulWidget {
 
 class _SelfRelianceCategoriesScreenState
     extends State<SelfRelianceCategoriesScreen> {
-  static const Color mintContainerColor = Color(0xFFE3F6E8);
-  static const Color mintBorderColor = Color(0xFF4CBB7F);
-  static const Color darkTextColor = Color(0xFF1B4D2E);
+  static const double _baseCardHeight = 210;
 
   String? getBestRoutineImage(String routineId) {
     switch (routineId) {
@@ -38,221 +39,127 @@ class _SelfRelianceCategoriesScreenState
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      backgroundColor: Colors.white,
-      body: SafeArea(
-        child: Column(
-          children: [
-            Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
-              child: Row(
-                children: [
-                  // زر الرجوع على اليمين
-                  IconButton(
-                    icon: const Icon(
-                      Icons.arrow_forward_ios_rounded,
-                      color: Color(0xFF1E2A44),
-                    ),
-                    onPressed: () => Navigator.pop(context),
-                  ),
-                  const Expanded(
-                    child: Center(
-                      child: Text(
-                        'أعتمد على نفسي',
-                        style: TextStyle(
-                          fontSize: 22,
-                          fontWeight: FontWeight.bold,
-                          color: Color(0xFF1E2A44),
+    return RoutinePage(
+      title: 'أعتمد على نفسي',
+      onBack: () => Navigator.pop(context),
+      guidance: 'يلا نختار حاجة نعملها خطوة بخطوة لوحدنا.',
+      onListen: () {},
+      children: [
+        const RoutineHeading('نعمل إيه؟'),
+        GridView.builder(
+          shrinkWrap: true,
+          physics: const NeverScrollableScrollPhysics(),
+          gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
+            crossAxisCount: 2,
+            crossAxisSpacing: 14,
+            mainAxisSpacing: 18,
+            // Grows with the text size, so the titles always fit.
+            mainAxisExtent: MediaQuery.textScalerOf(
+              context,
+            ).scale(_baseCardHeight),
+          ),
+          itemCount: morningRoutinesData.length,
+          itemBuilder: (context, index) {
+            final routine = morningRoutinesData[index];
+            return _SkillCard(
+              routine: routine,
+              imagePath: getBestRoutineImage(routine.id),
+              onTap: () => _open(routine),
+            );
+          },
+        ),
+      ],
+    );
+  }
+
+  Future<void> _open(RoutineData routine) async {
+    final completed = await Navigator.push<bool>(
+      context,
+      MaterialPageRoute(
+        builder: (_) => SelfRelianceActiveScreen(routine: routine),
+      ),
+    );
+    if (completed == true) {
+      await StarsManager.instance.awardStarForUnit(
+        type: StarUnitType.selfReliance,
+        unitId: routine.id,
+      );
+    }
+  }
+}
+
+/// One activity: its own picture, its name, and how many steps it has.
+class _SkillCard extends StatelessWidget {
+  const _SkillCard({
+    required this.routine,
+    required this.imagePath,
+    required this.onTap,
+  });
+
+  final RoutineData routine;
+  final String? imagePath;
+  final VoidCallback onTap;
+
+  static const double _radius = 28;
+  static const double _edgeHeight = 5;
+
+  @override
+  Widget build(BuildContext context) {
+    final corners = BorderRadius.circular(_radius);
+    final fallback = Icon(routine.icon, size: 56, color: AppColors.primary);
+    final path = imagePath;
+
+    return DecoratedBox(
+      decoration: BoxDecoration(
+        color: AppColors.card,
+        borderRadius: corners,
+        border: Border.all(color: AppColors.cardEdge, width: 1.5),
+        boxShadow: const [
+          BoxShadow(color: AppColors.cardEdge, offset: Offset(0, _edgeHeight)),
+        ],
+      ),
+      child: Material(
+        type: MaterialType.transparency,
+        child: InkWell(
+          borderRadius: corners,
+          onTap: onTap,
+          child: Padding(
+            padding: const EdgeInsets.all(12),
+            child: Column(
+              children: [
+                Expanded(
+                  child: path == null
+                      ? fallback
+                      : Image.asset(
+                          path,
+                          fit: BoxFit.contain,
+                          errorBuilder: (_, _, _) => fallback,
                         ),
-                      ),
-                    ),
-                  ),
-                ],
-              ),
-            ),
-            const Divider(height: 1),
-
-            Expanded(
-              child: SingleChildScrollView(
-                padding: const EdgeInsets.all(16),
-                child: Column(
-                  children: [
-                    Container(
-                      padding: const EdgeInsets.all(16),
-                      decoration: BoxDecoration(
-                        color: Colors.white,
-                        borderRadius: BorderRadius.circular(24),
-                        border: Border.all(color: mintBorderColor, width: 2),
-                        boxShadow: [
-                          BoxShadow(
-                            color: Colors.black.withOpacity(0.04),
-                            blurRadius: 8,
-                            offset: const Offset(0, 3),
-                          ),
-                        ],
-                      ),
-                      child: Row(
-                        children: [
-                          Container(
-                            decoration: const BoxDecoration(
-                              color: mintContainerColor,
-                              shape: BoxShape.circle,
-                            ),
-                            child: IconButton(
-                              icon: const Icon(
-                                Icons.volume_up_rounded,
-                                color: mintBorderColor,
-                              ),
-                              onPressed: () {},
-                            ),
-                          ),
-                          const SizedBox(width: 12),
-                          const Expanded(
-                            child: Text(
-                              'يلا نختار حاجة نعملها خطوة بخطوة لوحدنا.',
-                              style: TextStyle(
-                                fontSize: 15,
-                                fontWeight: FontWeight.bold,
-                                color: darkTextColor,
-                              ),
-                            ),
-                          ),
-                          const CircleAvatar(
-                            backgroundColor: Color(0xFFFFE0B2),
-                            child: Text('🐻', style: TextStyle(fontSize: 20)),
-                          ),
-                        ],
-                      ),
-                    ),
-                    const SizedBox(height: 20),
-
-                    Container(
-                      padding: const EdgeInsets.all(16),
-                      decoration: BoxDecoration(
-                        color: mintContainerColor,
-                        borderRadius: BorderRadius.circular(28),
-                        border: Border.all(color: mintBorderColor, width: 2),
-                      ),
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          const Padding(
-                            padding: EdgeInsets.only(bottom: 16, right: 4),
-                            child: Text(
-                              'نعمل إيه؟',
-                              style: TextStyle(
-                                fontSize: 20,
-                                fontWeight: FontWeight.bold,
-                                color: darkTextColor,
-                              ),
-                            ),
-                          ),
-                          GridView.builder(
-                            shrinkWrap: true,
-                            physics: const NeverScrollableScrollPhysics(),
-                            gridDelegate:
-                            const SliverGridDelegateWithFixedCrossAxisCount(
-                              crossAxisCount: 2,
-                              crossAxisSpacing: 14,
-                              mainAxisSpacing: 14,
-                              childAspectRatio: 0.92,
-                            ),
-                            itemCount: morningRoutinesData.length,
-                            itemBuilder: (context, index) {
-                              final routine = morningRoutinesData[index];
-                              final String? cardImage = getBestRoutineImage(
-                                routine.id,
-                              );
-
-                              return GestureDetector(
-                                onTap: () async {
-                                  final completed = await Navigator.push<bool>(
-                                    context,
-                                    MaterialPageRoute(
-                                      builder: (_) => SelfRelianceActiveScreen(
-                                        routine: routine,
-                                      ),
-                                    ),
-                                  );
-                                  if (completed == true) {
-                                    await StarsManager.instance.awardStarForUnit(
-                                      type: StarUnitType.selfReliance,
-                                      unitId: routine.id,
-                                    );
-                                  }
-                                },
-                                child: Container(
-                                  decoration: BoxDecoration(
-                                    color: Colors.white,
-                                    borderRadius: BorderRadius.circular(22),
-                                    border: Border.all(
-                                      color: const Color(0xFFD0E8D7),
-                                      width: 1.5,
-                                    ),
-                                    boxShadow: [
-                                      BoxShadow(
-                                        color: Colors.black.withOpacity(0.05),
-                                        blurRadius: 8,
-                                        spreadRadius: 1,
-                                        offset: const Offset(0, 4),
-                                      ),
-                                    ],
-                                  ),
-                                  padding: const EdgeInsets.all(12),
-                                  child: Column(
-                                    mainAxisAlignment: MainAxisAlignment.center,
-                                    children: [
-                                      Expanded(
-                                        child: cardImage != null
-                                            ? Image.asset(
-                                          cardImage,
-                                          fit: BoxFit.contain,
-                                          errorBuilder: (_, __, ___) =>
-                                              Icon(
-                                                routine.icon,
-                                                size: 50,
-                                                color: mintBorderColor,
-                                              ),
-                                        )
-                                            : Icon(
-                                          routine.icon,
-                                          size: 50,
-                                          color: mintBorderColor,
-                                        ),
-                                      ),
-                                      const SizedBox(height: 8),
-                                      Text(
-                                        routine.title,
-                                        textAlign: TextAlign.center,
-                                        style: const TextStyle(
-                                          fontSize: 16,
-                                          fontWeight: FontWeight.bold,
-                                          color: darkTextColor,
-                                        ),
-                                      ),
-                                      const SizedBox(height: 4),
-                                      Text(
-                                        '${routine.steps.length} خطوات',
-                                        style: const TextStyle(
-                                          fontSize: 13,
-                                          color: Colors.grey,
-                                          fontWeight: FontWeight.w600,
-                                        ),
-                                      ),
-                                    ],
-                                  ),
-                                ),
-                              );
-                            },
-                          ),
-                        ],
-                      ),
-                    ),
-                  ],
                 ),
-              ),
+                const SizedBox(height: 8),
+                Text(
+                  routine.title,
+                  textAlign: TextAlign.center,
+                  maxLines: 2,
+                  overflow: TextOverflow.ellipsis,
+                  style: const TextStyle(
+                    fontSize: 17,
+                    fontWeight: FontWeight.w600,
+                    color: AppColors.primaryDark,
+                  ),
+                ),
+                const SizedBox(height: 2),
+                Text(
+                  '${routine.steps.length} خطوات',
+                  style: const TextStyle(
+                    fontSize: 14,
+                    fontWeight: FontWeight.w500,
+                    color: AppColors.mutedText,
+                  ),
+                ),
+              ],
             ),
-          ],
+          ),
         ),
       ),
     );

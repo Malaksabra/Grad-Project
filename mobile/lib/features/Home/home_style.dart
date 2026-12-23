@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 
+import '../../core/theme/app_colors.dart';
+
 class HomeSectionColors {
   const HomeSectionColors({
     required this.background,
@@ -15,31 +17,31 @@ class HomeSectionColors {
 class HomeStyle {
   const HomeStyle._();
 
-  static const Color screenBackground = Color(0xFFF3F9FF);
-  static const Color appBarBackground = Colors.white;
-  static const Color primaryText = Color(0xFF1F2A44);
-  static const Color badgeBorder = Color(0xFFD6E8F7);
-  static const Color progressTrack = Colors.white;
+  static const Color screenBackground = AppColors.background;
+  static const Color appBarBackground = AppColors.background;
+  static const Color primaryText = AppColors.text;
+  static const Color badgeBorder = AppColors.line;
+  static const Color progressTrack = AppColors.track;
   static const Color iconCircle = Colors.white;
 
-  static const Color welcomeGradientStart = Color(0xFFFFF3E0);
-  static const Color welcomeGradientEnd = Color(0xFFE8F1FA);
-  static const Color welcomeAccent = Color(0xFFE8A04C);
+  static const Color welcomeGradientStart = AppColors.rewardSoft;
+  static const Color welcomeGradientEnd = AppColors.primarySoft;
+  static const Color welcomeAccent = AppColors.primary;
 
   static const HomeSectionColors communication = HomeSectionColors(
-    background: Color(0xFFE3F1FD),
-    accent: Color(0xFF4DA9E6),
-    title: Color(0xFF1B4B7A),
+    background: AppColors.primarySoft,
+    accent: AppColors.primaryRing,
+    title: AppColors.primaryDark,
   );
   static const HomeSectionColors dailyRoutine = HomeSectionColors(
-    background: Color(0xFFE3F6E9),
-    accent: Color(0xFF46BE7B),
-    title: Color(0xFF1F5C3B),
+    background: AppColors.primarySoft,
+    accent: AppColors.primaryRing,
+    title: AppColors.primaryDark,
   );
   static const HomeSectionColors socialSituations = HomeSectionColors(
-    background: Color(0xFFFFE1EC),
-    accent: Color(0xFFEA79A2),
-    title: Color(0xFF8A1F4A),
+    background: AppColors.primarySoft,
+    accent: AppColors.primaryRing,
+    title: AppColors.primaryDark,
   );
 
   // أسماء الخطوط زي ما هي متسجلة في pubspec.yaml
@@ -58,7 +60,6 @@ class HomeStyle {
 class HomeAssets {
   const HomeAssets._();
 
-  static const String bear = 'assets/images/home/bear.png';
   static const String communication =
       'assets/images/navigation/communication.png';
   static const String routines = 'assets/images/navigation/routines.png';

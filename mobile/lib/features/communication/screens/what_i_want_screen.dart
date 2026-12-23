@@ -1,5 +1,8 @@
 import 'package:flutter/material.dart';
 
+import '../../../core/theme/app_colors.dart';
+import '../../../shared/widgets/guide_bubble.dart';
+
 import '../communication_colors.dart';
 import '../communication_data.dart';
 import '../communication_models.dart';
@@ -9,7 +12,6 @@ import '../services/speech_service.dart';
 import '../widgets/action_buttons.dart';
 import '../widgets/need_card_grid.dart';
 import '../widgets/selection_strip.dart';
-import '../widgets/teddy_guide.dart';
 import 'need_result_screen.dart';
 import 'pain_screens.dart';
 
@@ -82,6 +84,17 @@ class _WhatIWantScreenState extends State<WhatIWantScreen> {
     });
   }
 
+  /// The icon of each category, by its emoji. One without an icon here shows
+  /// its emoji.
+  static const Map<String, IconData> _categoryIcons = {
+    '🍎': Icons.restaurant_rounded,
+    '⚽': Icons.sports_soccer_rounded,
+    '🏠': Icons.place_rounded,
+    '🤗': Icons.favorite_rounded,
+    '🙋': Icons.back_hand_rounded,
+    '🤕': Icons.healing_rounded,
+  };
+
   @override
   Widget build(BuildContext context) {
     final category = _category;
@@ -93,15 +106,16 @@ class _WhatIWantScreenState extends State<WhatIWantScreen> {
     return Scaffold(
       appBar: AppBar(
         title: const Text(CommunicationTexts.whatIWant),
-        backgroundColor: CommunicationColors.background,
+        backgroundColor: AppColors.background,
         foregroundColor: CommunicationColors.text,
       ),
       body: SafeArea(
         child: ListView(
           padding: const EdgeInsets.all(_screenPadding),
           children: [
-            TeddyGuide(
-              message: teddyMessage,
+            GuideBubble(
+              text: teddyMessage,
+              listenTooltip: CommunicationTexts.listen.current,
               onListen: () => _speech.speak(teddyMessage),
             ),
             const SizedBox(height: _gap),
@@ -112,6 +126,7 @@ class _WhatIWantScreenState extends State<WhatIWantScreen> {
                 for (var index = 0; index < needCategories.length; index++)
                   CategoryChip(
                     title: needCategories[index].title,
+                    icon: _categoryIcons[needCategories[index].emoji],
                     emoji: needCategories[index].emoji,
                     isSelected: index == _categoryIndex,
                     onTap: () => _selectCategory(index),

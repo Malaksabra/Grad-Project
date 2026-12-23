@@ -40,10 +40,7 @@ class _ChangePinScreenState extends State<ChangePinScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(
-        title: const Text(ParentLockTexts.changePin),
-        centerTitle: true,
-      ),
+      appBar: AppBar(title: const Text(ParentLockTexts.changePin)),
       body: LockPageBody(
         child: PinCreationView(
           title: ParentLockTexts.newPinTitle,

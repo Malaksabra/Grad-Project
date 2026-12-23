@@ -41,7 +41,6 @@ class QuestionnaireAnswersScreen extends StatelessWidget {
           appBar: AppBar(
             backgroundColor: HomeStyle.appBarBackground,
             scrolledUnderElevation: 0,
-            centerTitle: true,
             title: Text(
               MaterialLocalizations.of(
                 context,

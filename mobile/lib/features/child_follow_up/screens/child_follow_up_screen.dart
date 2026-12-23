@@ -23,7 +23,6 @@ class ChildFollowUpScreen extends StatelessWidget {
       appBar: AppBar(
         backgroundColor: HomeStyle.appBarBackground,
         scrolledUnderElevation: 0,
-        centerTitle: true,
         title: Text(
           FollowUpTexts.pageTitle,
           style: Theme.of(context).textTheme.titleLarge?.copyWith(
