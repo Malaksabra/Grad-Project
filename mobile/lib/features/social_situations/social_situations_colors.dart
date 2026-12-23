@@ -1,11 +1,11 @@
 import 'package:flutter/material.dart';
 
-// Temporary colors of the social situations section.
-// Move them to core/ once the team agrees on the final palette.
+import '../../core/theme/app_colors.dart';
+
 class SocialSituationsColors {
   const SocialSituationsColors._();
 
-  static const Color background = Color(0xFFFFE0EC);
-  static const Color edge = Color(0xFFE8709F);
-  static const Color text = Color(0xFF7A1F44);
+  static const Color background = AppColors.card;
+  static const Color edge = AppColors.cardEdge;
+  static const Color text = AppColors.primaryDark;
 }

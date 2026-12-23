@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 
+import '../../../core/theme/app_colors.dart';
+import '../../../shared/widgets/parent_card.dart';
 import '../../Home/home_style.dart';
 import '../follow_up_style.dart';
 
@@ -23,22 +25,26 @@ class FollowUpPanel extends StatelessWidget {
       decoration: BoxDecoration(
         color: FollowUpStyle.sheetBackground,
         borderRadius: BorderRadius.circular(FollowUpStyle.radius),
-        border: Border.all(color: FollowUpStyle.card.background, width: 2),
+        border: Border.all(color: AppColors.line),
+        boxShadow: ParentCard.shadow,
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           Row(
             children: [
-              Icon(icon, color: FollowUpStyle.card.accent, size: 28),
-              const SizedBox(width: 8),
+              SoftIconBox(
+                size: 44,
+                child: Icon(icon, color: FollowUpStyle.card.accent),
+              ),
+              const SizedBox(width: 12),
               Expanded(
                 child: Text(
                   title,
                   style: Theme.of(context).textTheme.titleLarge?.copyWith(
                     fontFamily: HomeStyle.headingFont,
                     fontWeight: FontWeight.w700,
-                    color: FollowUpStyle.card.title,
+                    color: AppColors.text,
                   ),
                 ),
               ),

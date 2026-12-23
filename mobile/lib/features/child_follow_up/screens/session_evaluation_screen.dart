@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../../../shared/widgets/parent_card.dart';
 import '../../Home/home_style.dart';
 import '../../parent_lock/parent_lock.dart';
 import '../follow_up_style.dart';
@@ -163,7 +164,6 @@ class _SessionEvaluationScreenState extends State<SessionEvaluationScreen> {
       appBar: AppBar(
         backgroundColor: HomeStyle.appBarBackground,
         scrolledUnderElevation: 0,
-        centerTitle: true,
         title: Text(
           _isEditing ? FollowUpTexts.editFormTitle : FollowUpTexts.formTitle,
           style: Theme.of(context).textTheme.titleLarge?.copyWith(
@@ -379,33 +379,32 @@ class _FormSection extends StatelessWidget {
   Widget build(BuildContext context) {
     final textTheme = Theme.of(context).textTheme;
 
-    return Container(
-      margin: const EdgeInsets.only(bottom: FollowUpStyle.spacing),
-      padding: const EdgeInsets.all(FollowUpStyle.padding),
-      decoration: BoxDecoration(
-        color: FollowUpStyle.sheetBackground,
-        borderRadius: BorderRadius.circular(FollowUpStyle.radius),
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          Text(
-            isOptional ? '$title ${FollowUpTexts.optional}' : title,
-            style: textTheme.titleMedium?.copyWith(
-              fontWeight: FontWeight.w700,
-              color: HomeStyle.primaryText,
-            ),
-          ),
-          if (hint case final hint?)
+    return Padding(
+      padding: const EdgeInsets.only(bottom: FollowUpStyle.spacing),
+      // A Material, so the touch effect of the skill rows shows on it.
+      child: ParentCard(
+        padding: const EdgeInsets.all(FollowUpStyle.padding),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
             Text(
-              hint,
-              style: textTheme.bodySmall?.copyWith(
-                color: FollowUpStyle.mutedText,
+              isOptional ? '$title ${FollowUpTexts.optional}' : title,
+              style: textTheme.titleMedium?.copyWith(
+                fontWeight: FontWeight.w700,
+                color: HomeStyle.primaryText,
               ),
             ),
-          const SizedBox(height: 8),
-          child,
-        ],
+            if (hint case final hint?)
+              Text(
+                hint,
+                style: textTheme.bodySmall?.copyWith(
+                  color: FollowUpStyle.mutedText,
+                ),
+              ),
+            const SizedBox(height: 8),
+            child,
+          ],
+        ),
       ),
     );
   }

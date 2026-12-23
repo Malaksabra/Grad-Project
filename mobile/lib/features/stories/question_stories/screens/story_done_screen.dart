@@ -78,13 +78,18 @@ class _StoryDoneScreenState extends State<StoryDoneScreen> {
     );
   }
 
-  Widget _button(String label, VoidCallback onPressed, {IconData? icon}) {
+  Widget _button(
+    String label,
+    VoidCallback onPressed, {
+    IconData? icon,
+    bool isMain = false,
+  }) {
     return StoryNavigationButton(
       label: label,
       icon: icon,
-      backgroundColor: StoriesColors.background,
-      edgeColor: StoriesColors.edge,
-      textColor: StoriesColors.text,
+      backgroundColor: isMain ? StoriesColors.main : StoriesColors.background,
+      edgeColor: isMain ? StoriesColors.mainEdge : StoriesColors.edge,
+      textColor: isMain ? StoriesColors.onMain : StoriesColors.text,
       onPressed: onPressed,
     );
   }
@@ -128,6 +133,7 @@ class _StoryDoneScreenState extends State<StoryDoneScreen> {
                           StoriesTexts.watchMyStory,
                           _watchMyStory,
                           icon: Icons.screen_rotation_rounded,
+                          isMain: true,
                         ),
                         const SizedBox(height: _gap),
                       ],

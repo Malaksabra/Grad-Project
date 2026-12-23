@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+
 import 'package:grad_project/core/stars/stars_manager.dart';
 
 import '../../../../core/audio/audio_service.dart';
@@ -269,9 +270,9 @@ class _QuestionStoryScreenState extends State<QuestionStoryScreen> {
                     label: _session.isLastStep
                         ? StoriesTexts.finish
                         : StoriesTexts.next,
-                    backgroundColor: StoriesColors.background,
-                    edgeColor: StoriesColors.edge,
-                    textColor: StoriesColors.text,
+                    backgroundColor: StoriesColors.main,
+                    edgeColor: StoriesColors.mainEdge,
+                    textColor: StoriesColors.onMain,
                     onPressed: _session.isAnswered ? _goToNext : null,
                   ),
                 ],

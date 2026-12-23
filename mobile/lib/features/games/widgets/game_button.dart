@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../../../core/theme/app_colors.dart';
 import '../games_colors.dart';
 import '../games_styles.dart';
 import 'thick_box.dart';
@@ -32,8 +33,8 @@ class GameButton extends StatelessWidget {
         child: GestureDetector(
           onTap: onTap,
           child: ThickBox(
-            fill: primary ? GamesColors.text : Colors.white,
-            border: primary ? GamesColors.text : GamesColors.edge,
+            fill: primary ? AppColors.primary : Colors.white,
+            border: primary ? AppColors.primaryDark : GamesColors.edge,
             radius: BorderRadius.circular(999),
             constraints: BoxConstraints(minHeight: big ? 60 : 52),
             padding: EdgeInsets.symmetric(horizontal: big ? 30 : 22),
@@ -43,7 +44,7 @@ class GameButton extends StatelessWidget {
                 textAlign: TextAlign.center,
                 style: GamesStyles.body(
                   size: big ? 18.4 : 16.3,
-                  weight: FontWeight.w500,
+                  weight: FontWeight.w600,
                   color: primary ? Colors.white : GamesColors.ink,
                 ),
               ),

@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 
+import '../../core/theme/app_colors.dart';
+
 import '../../core/theme/section_colors.dart';
 
 // Colors of the games section.
@@ -9,32 +11,32 @@ import '../../core/theme/section_colors.dart';
 class GamesColors {
   const GamesColors._();
 
-  // Same as the games tab (purple).
+  // Same as the games tab.
   static Color get background => SectionColors.play.background;
   static Color get text => SectionColors.play.text;
 
-  // The strong purple used for borders, the timer bar and the play icons.
-  static const Color edge = Color(0xFF9B79E0);
+  // The solid edge under the cards and buttons.
+  static const Color edge = AppColors.cardEdge;
 
-  // The faint purple border around the white panels (the edge at 45% opacity).
-  static const Color panelBorder = Color(0x739B79E0);
+  // The thin border around the white panels.
+  static const Color panelBorder = AppColors.line;
 
   // Neutral colors, copied from the prototype.
-  static const Color ink = Color(0xFF22304A);
-  static const Color inkSoft = Color(0xFF5A6A86);
+  static const Color ink = AppColors.text;
+  static const Color inkSoft = AppColors.mutedText;
 
-  // Soft lavender for lines and panel backgrounds.
-  static const Color line = Color(0xFFE6DEF5);
-  static const Color surface = Color(0xFFF6F2FD);
+  // Lines, and the background of the white panels.
+  static const Color line = AppColors.line;
+  static const Color surface = AppColors.card;
 
-  // Covers the board when the round is over (the surface color at 90%).
-  static const Color overlay = Color(0xE6F6F2FD);
+  // Covers the board when the round is over (white at 95%).
+  static const Color overlay = Color(0xF2FFFFFF);
 
   // The border of the right answer.
-  static const Color correct = Color(0xFF4CBB7F);
+  static const Color correct = AppColors.success;
 
   // The star shown when the child wins.
-  static const Color star = Color(0xFFF5C73B);
+  static const Color star = AppColors.reward;
 
   // The "connect the circuit" game: dark calm tiles, grey pipes that glow
   // blue when the power reaches them, and a warm yellow lamp.

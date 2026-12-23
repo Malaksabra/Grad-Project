@@ -59,7 +59,7 @@ void main() {
     await tapNext(tester);
 
     expect(find.byType(Image), findsNothing);
-    expect(find.byIcon(Icons.sports_esports_rounded), findsOneWidget);
+    expect(find.byIcon(Icons.sports_esports_outlined), findsOneWidget);
     expect(find.byIcon(Icons.menu_book_rounded), findsOneWidget);
   });
 

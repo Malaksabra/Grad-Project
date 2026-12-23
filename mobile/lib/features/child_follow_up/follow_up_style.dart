@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 
+import '../../core/theme/app_colors.dart';
+
 import '../Home/home_style.dart';
 import 'logic/monthly_report.dart';
 import 'models/home_questionnaire.dart';
@@ -11,16 +13,16 @@ class FollowUpStyle {
   const FollowUpStyle._();
 
   static const HomeSectionColors card = HomeSectionColors(
-    background: Color(0xFFEDE7FB),
-    accent: Color(0xFF8E6FD8),
-    title: Color(0xFF3F2A78),
+    background: AppColors.primarySoft,
+    accent: AppColors.primary,
+    title: AppColors.primaryDark,
   );
 
   static const Color sheetBackground = Colors.white;
-  static const Color mutedText = Color(0xFF6B7280);
-  static const Color divider = Color(0xFFE5E7EB);
+  static const Color mutedText = AppColors.mutedText;
+  static const Color divider = AppColors.line;
 
-  static const double radius = 20;
+  static const double radius = 24;
   static const double padding = 16;
   static const double spacing = 12;
 
@@ -35,9 +37,9 @@ class FollowUpStyle {
   };
 
   static Color ratingColor(SkillRating rating) => switch (rating) {
-    SkillRating.improved => const Color(0xFF2E9E5B),
-    SkillRating.same => const Color(0xFF6B7280),
-    SkillRating.needsMoreWork => const Color(0xFFD9822B),
+    SkillRating.improved => AppColors.success,
+    SkillRating.same => AppColors.mutedText,
+    SkillRating.needsMoreWork => AppColors.alert,
   };
 
   // The same icons and colors as the specialist's ratings.
@@ -53,7 +55,7 @@ class FollowUpStyle {
     HomeChange.worse => ratingColor(SkillRating.needsMoreWork),
   };
 
-  static const Color star = Color(0xFFF2B01E);
+  static const Color star = AppColors.reward;
 
   static IconData trendIcon(SectionTrend trend) => switch (trend) {
     SectionTrend.improved => Icons.trending_up_rounded,
@@ -63,9 +65,9 @@ class FollowUpStyle {
   };
 
   static Color trendColor(SectionTrend trend) => switch (trend) {
-    SectionTrend.improved => const Color(0xFF2E9E5B),
-    SectionTrend.same => const Color(0xFF6B7280),
-    SectionTrend.declined => const Color(0xFFD9822B),
-    SectionTrend.noComparison => const Color(0xFF6B7280),
+    SectionTrend.improved => AppColors.success,
+    SectionTrend.same => AppColors.mutedText,
+    SectionTrend.declined => AppColors.alert,
+    SectionTrend.noComparison => AppColors.mutedText,
   };
 }

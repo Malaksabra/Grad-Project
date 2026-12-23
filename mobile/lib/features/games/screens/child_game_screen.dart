@@ -1,8 +1,10 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
+
 import 'package:grad_project/core/stars/stars_manager.dart';
 
+import '../../../core/theme/app_colors.dart';
 import '../data/game_results_storage.dart';
 import '../data/games_plan_storage.dart';
 import '../games_colors.dart';
@@ -76,7 +78,7 @@ class _ChildGameScreenState extends State<ChildGameScreen> {
 
   @override
   Widget build(BuildContext context) {
-    if (!_isLoaded) return const Scaffold(backgroundColor: Colors.white);
+    if (!_isLoaded) return const Scaffold();
     return ListenableBuilder(
       listenable: _settings,
       builder: (context, _) {
@@ -186,7 +188,6 @@ class _ChildPlaySessionState extends State<ChildPlaySession>
       builder: (context, child) {
         if (widget.settings.isTimeUp) return const ChildDoneView();
         return Scaffold(
-          backgroundColor: Colors.white,
           body: Column(
             children: [
               Expanded(
@@ -233,7 +234,7 @@ class _TimeLeftBar extends StatelessWidget {
   Widget build(BuildContext context) {
     final style = GamesStyles.display(size: 18, color: GamesColors.text);
     return ThickBox(
-      fill: GamesColors.background,
+      fill: Colors.white,
       border: GamesColors.edge,
       radius: BorderRadius.circular(999),
       bottom: 4,
@@ -268,11 +269,9 @@ class _ChildGameCard extends StatelessWidget {
       child: GestureDetector(
         onTap: onTap,
         child: ThickBox(
-          fill: GamesColors.background,
+          fill: Colors.white,
           border: GamesColors.edge,
           radius: BorderRadius.circular(30),
-          side: 0,
-          top: 0,
           bottom: 6,
           padding: const EdgeInsets.all(10),
           child: Column(
@@ -284,16 +283,38 @@ class _ChildGameCard extends StatelessWidget {
                   child: GamesImage(game.image),
                 ),
               ),
-              const SizedBox(height: 8),
-              Text(
-                game.title,
-                textAlign: TextAlign.center,
-                style: GamesStyles.display(size: 20, color: GamesColors.text),
-              ),
-              Text(
-                GamesTexts.levelTitle(level),
-                textAlign: TextAlign.center,
-                style: GamesStyles.body(size: 15.2, color: GamesColors.text),
+              const SizedBox(height: 10),
+              Row(
+                children: [
+                  const SizedBox(width: 6),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          game.title,
+                          style: GamesStyles.display(
+                            size: 21,
+                            color: GamesColors.text,
+                          ),
+                        ),
+                        Text(
+                          GamesTexts.levelTitle(level),
+                          style: GamesStyles.body(
+                            size: 15.2,
+                            color: GamesColors.inkSoft,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                  const Icon(
+                    Icons.play_circle_fill_rounded,
+                    size: 56,
+                    color: AppColors.primary,
+                  ),
+                  const SizedBox(width: 4),
+                ],
               ),
             ],
           ),

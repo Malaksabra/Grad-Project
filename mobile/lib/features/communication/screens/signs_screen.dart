@@ -4,6 +4,8 @@ import 'package:flutter/material.dart';
 import 'package:grad_project/core/stars/stars_manager.dart';
 
 import '../../../core/feedback/reaction_overlay.dart';
+import '../../../core/theme/app_colors.dart';
+import '../../../shared/widgets/parent_card.dart';
 import '../communication_colors.dart';
 import '../communication_texts.dart';
 import '../logic/sign_progress_tracker.dart';
@@ -37,7 +39,6 @@ class SignsScreen extends StatefulWidget {
 
 class _SignsScreenState extends State<SignsScreen> {
   static const double _stageRadius = 30;
-  static const double _stageBorderAlpha = 0.45;
 
   // Made here only when none is given, so only then is it freed here.
   late final RecordedSpeechService? _ownSpeech = widget.speechService == null
@@ -187,13 +188,13 @@ class _SignsScreenState extends State<SignsScreen> {
   @override
   Widget build(BuildContext context) {
     final message = _teddyMessage;
-    if (!_isReady) return const Scaffold(backgroundColor: Colors.white);
+    if (!_isReady) return const Scaffold();
 
     return Scaffold(
       appBar: AppBar(
         title: const Text(CommunicationTexts.signs),
-        backgroundColor: _hue.background,
-        foregroundColor: _hue.text,
+        backgroundColor: AppColors.background,
+        foregroundColor: AppColors.text,
       ),
       body: Stack(
         children: [
@@ -209,12 +210,10 @@ class _SignsScreenState extends State<SignsScreen> {
                 const SizedBox(height: _gap),
                 DecoratedBox(
                   decoration: BoxDecoration(
-                    color: CommunicationColors.stage,
+                    color: AppColors.card,
                     borderRadius: BorderRadius.circular(_stageRadius),
-                    border: Border.all(
-                      color: _hue.edge.withValues(alpha: _stageBorderAlpha),
-                      width: _borderWidth,
-                    ),
+                    border: Border.all(color: AppColors.line),
+                    boxShadow: ParentCard.shadow,
                   ),
                   child: Padding(
                     padding: const EdgeInsets.all(_gap),
@@ -325,7 +324,6 @@ class _SignsScreenState extends State<SignsScreen> {
               ? CommunicationTexts.finish
               : CommunicationTexts.nextSituation,
           onPressed: _nextSituation,
-          hue: _hue,
         ),
       ],
     );
@@ -346,7 +344,6 @@ class _SignsScreenState extends State<SignsScreen> {
         PrimaryActionButton(
           label: CommunicationTexts.again,
           onPressed: _restart,
-          hue: _hue,
         ),
       ],
     );
@@ -389,7 +386,6 @@ class _WrongReplyOutcome extends StatelessWidget {
               child: PrimaryActionButton(
                 label: CommunicationTexts.tryAgainTogether,
                 onPressed: onTryAgain,
-                hue: _hue,
               ),
             ),
             const SizedBox(width: 8),
@@ -413,7 +409,6 @@ class _StepChips extends StatelessWidget {
     CommunicationTexts.stepUnderstand,
     CommunicationTexts.stepReply,
   ];
-  static const Color _idleEdge = Color(0xFFE2EDF8);
 
   @override
   Widget build(BuildContext context) {
@@ -434,20 +429,20 @@ class _StepChips extends StatelessWidget {
     return DecoratedBox(
       decoration: BoxDecoration(
         color: isDone
-            ? _hue.text
-            : (isCurrent ? _hue.background : Colors.white),
+            ? AppColors.primary
+            : (isCurrent ? AppColors.primarySoft : Colors.white),
         borderRadius: BorderRadius.circular(999),
         border: Border.all(
-          color: isDone ? _hue.text : (isCurrent ? _hue.edge : _idleEdge),
+          color: isDone || isCurrent ? AppColors.primary : AppColors.line,
           width: _borderWidth,
         ),
       ),
       child: Padding(
-        padding: const EdgeInsets.symmetric(vertical: 2, horizontal: 4),
+        padding: const EdgeInsets.symmetric(vertical: 7, horizontal: 4),
         child: Text(
           '${i + 1} ${_labels[i]}',
           textAlign: TextAlign.center,
-          style: Theme.of(context).textTheme.bodySmall?.copyWith(
+          style: Theme.of(context).textTheme.bodyMedium?.copyWith(
             color: isDone ? Colors.white : _hue.text,
             fontWeight: isCurrent ? FontWeight.w600 : FontWeight.w500,
           ),
@@ -471,8 +466,9 @@ class _Panel extends StatelessWidget {
     return ClipRRect(
       borderRadius: radius,
       child: DecoratedBox(
+        // Over the child, so the stage does not cover the line.
+        position: DecorationPosition.foreground,
         decoration: BoxDecoration(
-          color: Colors.white,
           borderRadius: radius,
           border: Border.all(color: _hue.edge, width: _borderWidth),
         ),
@@ -519,7 +515,7 @@ class _Stage extends StatelessWidget {
   Widget build(BuildContext context) {
     return Container(
       constraints: const BoxConstraints(minHeight: _minHeight),
-      color: _hue.background,
+      color: AppColors.primarySoft,
       padding: const EdgeInsets.fromLTRB(12, 16, 12, _gap),
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.end,
@@ -642,12 +638,15 @@ class _ClipState extends State<_Clip> {
             myPose: _frame == _thinkFrame ? SignPose.thinking : SignPose.idle,
           ),
           Padding(
-            padding: const EdgeInsets.fromLTRB(_gap, 0, _gap, _gap),
+            padding: const EdgeInsets.fromLTRB(_gap, _gap, _gap, 0),
             child: Row(
               children: [
                 IconButton.filled(
                   tooltip: tooltip,
-                  style: IconButton.styleFrom(backgroundColor: _hue.text),
+                  style: IconButton.styleFrom(
+                    backgroundColor: AppColors.primary,
+                    fixedSize: const Size.square(48),
+                  ),
                   onPressed: _isPlaying ? _pause : _play,
                   icon: Icon(icon),
                 ),
@@ -659,8 +658,8 @@ class _ClipState extends State<_Clip> {
                       margin: EdgeInsets.only(left: i < _lastFrame ? 6 : 0),
                       decoration: BoxDecoration(
                         color: i <= _frame
-                            ? _hue.edge
-                            : CommunicationColors.stage,
+                            ? AppColors.secondary
+                            : AppColors.track,
                         borderRadius: BorderRadius.circular(99),
                       ),
                     ),
@@ -689,7 +688,7 @@ class _SignHeader extends StatelessWidget {
   Widget build(BuildContext context) {
     return DecoratedBox(
       decoration: BoxDecoration(
-        color: Colors.white,
+        color: AppColors.primarySoft,
         borderRadius: BorderRadius.circular(24),
       ),
       child: Padding(
@@ -789,7 +788,7 @@ class _ChoiceGrid extends StatelessWidget {
         ),
         if (isRight) ...[
           const SizedBox(height: _gap),
-          PrimaryActionButton(label: nextLabel, onPressed: onNext, hue: _hue),
+          PrimaryActionButton(label: nextLabel, onPressed: onNext),
         ],
       ],
     );
@@ -824,10 +823,10 @@ class _SignCard extends StatelessWidget {
       opacity: isFaded ? _fadedOpacity : 1,
       child: DecoratedBox(
         decoration: BoxDecoration(
-          color: isRight ? _hue.background : Colors.white,
+          color: isRight ? AppColors.successSoft : Colors.white,
           borderRadius: borderRadius,
           border: Border.all(
-            color: isRight ? _hue.text : _hue.edge,
+            color: isRight ? AppColors.success : _hue.edge,
             width: _borderWidth,
           ),
           // A shadow without blur gives the card its solid bottom edge.

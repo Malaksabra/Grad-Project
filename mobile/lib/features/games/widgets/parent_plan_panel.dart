@@ -1,4 +1,6 @@
 import 'package:flutter/material.dart';
+
+import '../../../core/theme/app_colors.dart';
 import 'package:flutter/services.dart';
 
 import '../games_colors.dart';
@@ -223,7 +225,7 @@ class _AddMinutesState extends State<_AddMinutes> {
               style: GamesStyles.body(
                 size: 13.6,
                 weight: FontWeight.w600,
-                color: const Color(0xFFC0392B),
+                color: AppColors.alert,
               ),
             ),
           ),
@@ -285,7 +287,7 @@ class _Divider extends StatelessWidget {
   @override
   Widget build(BuildContext context) => const Padding(
     padding: EdgeInsets.symmetric(vertical: 8),
-    child: Divider(height: 1, thickness: 2, color: GamesColors.line),
+    child: Divider(height: 1, color: GamesColors.line),
   );
 }
 
@@ -349,10 +351,12 @@ class _Chip extends StatelessWidget {
       child: GestureDetector(
         onTap: onTap,
         child: ThickBox(
-          fill: selected ? GamesColors.text : Colors.white,
-          border: selected ? GamesColors.text : GamesColors.edge,
+          fill: selected ? AppColors.primary : Colors.white,
+          border: selected ? AppColors.primary : AppColors.primaryRing,
           radius: BorderRadius.circular(999),
-          bottom: 3,
+          top: 1.5,
+          side: 1.5,
+          bottom: 1.5,
           constraints: const BoxConstraints(minHeight: 44),
           padding: const EdgeInsets.symmetric(horizontal: 14),
           child: Row(

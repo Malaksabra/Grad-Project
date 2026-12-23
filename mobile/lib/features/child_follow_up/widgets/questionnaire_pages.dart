@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../../../shared/widgets/parent_card.dart';
 import '../../Home/home_style.dart';
 import '../follow_up_style.dart';
 import '../logic/questionnaire_draft.dart';
@@ -173,25 +174,20 @@ class _QuestionCard extends StatelessWidget {
   Widget build(BuildContext context) {
     return Padding(
       padding: const EdgeInsets.only(bottom: FollowUpStyle.spacing),
-      child: Material(
-        color: FollowUpStyle.sheetBackground,
-        borderRadius: BorderRadius.circular(FollowUpStyle.radius),
-        child: Padding(
-          padding: const EdgeInsets.all(FollowUpStyle.padding),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              Text(
-                title,
-                style: Theme.of(context).textTheme.titleMedium?.copyWith(
-                  fontWeight: FontWeight.w700,
-                  color: HomeStyle.primaryText,
-                ),
+      child: ParentCard(
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Text(
+              title,
+              style: Theme.of(context).textTheme.titleMedium?.copyWith(
+                fontWeight: FontWeight.w700,
+                color: HomeStyle.primaryText,
               ),
-              const SizedBox(height: FollowUpStyle.spacing),
-              child,
-            ],
-          ),
+            ),
+            const SizedBox(height: FollowUpStyle.spacing),
+            child,
+          ],
         ),
       ),
     );

@@ -1,11 +1,16 @@
 import 'package:flutter/material.dart';
 
-// Temporary colors of the stories section (same pink as social situations).
-// Change them when the team decides the stories palette.
+import '../../core/theme/app_colors.dart';
+
 class StoriesColors {
   const StoriesColors._();
 
-  static const Color background = Color(0xFFFFE0EC);
-  static const Color edge = Color(0xFFE8709F);
-  static const Color text = Color(0xFF7A1F44);
+  static const Color background = AppColors.card;
+  static const Color edge = AppColors.cardEdge;
+  static const Color text = AppColors.primaryDark;
+
+  /// Icons, dots and the main button of a page.
+  static const Color main = AppColors.primary;
+  static const Color mainEdge = AppColors.primaryDark;
+  static const Color onMain = Colors.white;
 }

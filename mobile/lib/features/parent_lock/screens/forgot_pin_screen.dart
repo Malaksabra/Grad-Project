@@ -102,10 +102,7 @@ class _ForgotPinScreenState extends State<ForgotPinScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(
-        title: const Text(ParentLockTexts.recoveryTitle),
-        centerTitle: true,
-      ),
+      appBar: AppBar(title: const Text(ParentLockTexts.recoveryTitle)),
       body: LockPageBody(
         child: _isVerified
             ? PinCreationView(

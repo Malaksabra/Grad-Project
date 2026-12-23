@@ -1,15 +1,16 @@
 import 'package:flutter/material.dart';
 
+import '../../../core/theme/app_colors.dart';
+import '../../../shared/widgets/section_art.dart';
+import '../../../shared/widgets/section_hero.dart';
 import '../../../shared/widgets/section_top_bar.dart';
 
 import '../data/games_plan_storage.dart';
 import '../games_colors.dart';
-import '../games_images.dart';
 import '../games_styles.dart';
 import '../games_texts.dart';
 import '../logic/games_settings.dart';
 import '../models/game_kind.dart';
-import '../widgets/game_icon.dart';
 import '../widgets/games_image.dart';
 import '../widgets/parent_plan_panel.dart';
 import '../widgets/thick_box.dart';
@@ -98,7 +99,11 @@ class _GamesScreenState extends State<GamesScreen> {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              const _SectionHeader(),
+              const SectionHero(
+                title: GamesTexts.sectionTitle,
+                subtitle: GamesTexts.sectionSubtitle,
+                art: SectionArt(SectionArtKind.games),
+              ),
               const SizedBox(height: 16),
               ParentPlanPanel(settings: _settings),
               const SizedBox(height: 18),
@@ -128,53 +133,6 @@ class _GamesScreenState extends State<GamesScreen> {
   }
 }
 
-class _SectionHeader extends StatelessWidget {
-  const _SectionHeader();
-
-  @override
-  Widget build(BuildContext context) {
-    return ThickBox(
-      fill: GamesColors.background,
-      border: GamesColors.edge,
-      radius: BorderRadius.circular(30),
-      side: 0,
-      top: 0,
-      bottom: 6,
-      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
-      child: Row(
-        children: [
-          Container(
-            width: 64,
-            height: 64,
-            alignment: Alignment.center,
-            decoration: const BoxDecoration(
-              color: Colors.white,
-              shape: BoxShape.circle,
-            ),
-            child: const GameIcon(GamesImages.controller, size: 38),
-          ),
-          const SizedBox(width: 14),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  GamesTexts.sectionTitle,
-                  style: GamesStyles.display(size: 24, color: GamesColors.text),
-                ),
-                Text(
-                  GamesTexts.sectionSubtitle,
-                  style: GamesStyles.body(size: 15.2, color: GamesColors.text),
-                ),
-              ],
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-}
-
 class _ActivityCard extends StatelessWidget {
   const _ActivityCard({
     required this.title,
@@ -195,11 +153,9 @@ class _ActivityCard extends StatelessWidget {
       child: GestureDetector(
         onTap: onTap,
         child: ThickBox(
-          fill: GamesColors.background,
+          fill: Colors.white,
           border: GamesColors.edge,
           radius: BorderRadius.circular(30),
-          side: 0,
-          top: 0,
           bottom: 6,
           padding: const EdgeInsets.all(10),
           child: Column(
@@ -212,14 +168,25 @@ class _ActivityCard extends StatelessWidget {
                 ),
               ),
               const SizedBox(height: 10),
-              Text(
-                title,
-                textAlign: TextAlign.center,
-                style: GamesStyles.body(
-                  size: 17.6,
-                  weight: FontWeight.w500,
-                  color: GamesColors.text,
-                ),
+              Row(
+                children: [
+                  const SizedBox(width: 6),
+                  Expanded(
+                    child: Text(
+                      title,
+                      style: GamesStyles.display(
+                        size: 19,
+                        color: GamesColors.text,
+                      ),
+                    ),
+                  ),
+                  const Icon(
+                    Icons.play_circle_fill_rounded,
+                    size: 38,
+                    color: AppColors.primary,
+                  ),
+                  const SizedBox(width: 4),
+                ],
               ),
             ],
           ),

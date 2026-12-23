@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 
 import '../../../core/child/child_gender.dart';
+import '../../../shared/widgets/section_art.dart';
+import '../../../shared/widgets/section_hero.dart';
 import '../../../shared/widgets/section_top_bar.dart';
 import '../../child_profile/current_child.dart';
 import '../../stories/question_stories/data/question_story_repository.dart';
@@ -9,10 +11,8 @@ import '../../stories/question_stories/models/question_story_models.dart';
 import '../../stories/question_stories/question_stories_texts.dart';
 import '../../stories/question_stories/question_story_launcher.dart';
 import '../social_situations_colors.dart';
-import '../social_situations_images.dart';
 import '../social_situations_texts.dart';
 import '../widgets/activity_card.dart';
-import '../widgets/section_progress_card.dart';
 
 /// Home screen of the social situations section.
 ///
@@ -48,8 +48,8 @@ class _SocialSituationsScreenState extends State<SocialSituationsScreen> {
   static const double _screenPadding = 20;
   static const double _gap = 16;
   static const double _gridBottomPadding = 8;
-  static const double _minCardHeight = 150;
-  static const double _maxCardHeight = 280;
+  static const double _minCardHeight = 170;
+  static const double _maxCardHeight = 230;
   static const int _columnCount = 2;
 
   late final QuestionStoryRepository _repository =
@@ -129,6 +129,7 @@ class _SocialSituationsScreenState extends State<SocialSituationsScreen> {
   @override
   Widget build(BuildContext context) {
     final library = _library;
+    final storyCount = library?.readyStories.length ?? 0;
     return Scaffold(
       appBar: SectionAppBar(onBack: widget.onBack),
       body: SafeArea(
@@ -136,16 +137,14 @@ class _SocialSituationsScreenState extends State<SocialSituationsScreen> {
           padding: const EdgeInsets.all(_screenPadding),
           child: Column(
             children: [
-              SectionProgressCard(
+              SectionHero(
                 title: widget.title ?? SocialSituationsTexts.sectionTitle,
-                progressText: SocialSituationsTexts.progress(
+                subtitle: SocialSituationsTexts.progress(
                   completed: _completedStories,
-                  total: library?.readyStories.length ?? 0,
+                  total: storyCount,
                 ),
-                icon: Image.asset(SocialSituationsImages.section),
-                backgroundColor: SocialSituationsColors.background,
-                edgeColor: SocialSituationsColors.edge,
-                textColor: SocialSituationsColors.text,
+                art: const SectionArt(SectionArtKind.social),
+                progress: storyCount == 0 ? 0 : _completedStories / storyCount,
               ),
               const SizedBox(height: _gap),
               Expanded(child: _buildBody(library)),
@@ -195,7 +194,8 @@ class _SocialSituationsScreenState extends State<SocialSituationsScreen> {
   Widget _cardImage(String? path) {
     const fallback = Icon(
       Icons.auto_stories_rounded,
-      color: SocialSituationsColors.edge,
+      color: SocialSituationsColors.text,
+      size: 56,
     );
     if (path == null) return fallback;
     return Image.asset(

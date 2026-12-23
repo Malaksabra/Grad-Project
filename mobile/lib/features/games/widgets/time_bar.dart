@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 
-import '../games_colors.dart';
+import '../../../core/theme/app_colors.dart';
 
 /// The bar that gets shorter while the time runs out.
 class TimeBar extends StatelessWidget {
@@ -12,18 +12,17 @@ class TimeBar extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Container(
-      height: 14,
+      height: 10,
       decoration: BoxDecoration(
-        color: Colors.white,
+        color: AppColors.track,
         borderRadius: BorderRadius.circular(99),
-        border: Border.all(color: GamesColors.line, width: 2),
       ),
       alignment: AlignmentDirectional.centerStart,
       child: FractionallySizedBox(
         widthFactor: value.clamp(0.0, 1.0),
         child: Container(
           decoration: BoxDecoration(
-            color: GamesColors.edge,
+            color: AppColors.primary,
             borderRadius: BorderRadius.circular(99),
           ),
         ),

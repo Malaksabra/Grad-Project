@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../../../core/theme/app_colors.dart';
 import '../communication_colors.dart';
 import '../communication_models.dart';
 
@@ -30,10 +31,8 @@ class NeedCard extends StatelessWidget {
         color: isSelected ? CommunicationColors.background : Colors.white,
         borderRadius: borderRadius,
         border: Border.all(
-          color: isSelected
-              ? CommunicationColors.text
-              : CommunicationColors.edge,
-          width: _borderWidth,
+          color: isSelected ? AppColors.primary : CommunicationColors.edge,
+          width: isSelected ? 3 : _borderWidth,
         ),
         // A shadow without blur gives the card its solid bottom edge.
         boxShadow: const [

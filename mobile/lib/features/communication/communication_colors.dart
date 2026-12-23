@@ -1,17 +1,20 @@
 import 'package:flutter/material.dart';
 
+import '../../core/theme/app_colors.dart';
+
 /// A family of three colors. Every card of the communication section picks
-/// one; blue is the default. A new family is one new line here.
+/// one; blue is the default. Both are white cards on the warm background, so
+/// the whole app looks like one. A new family is one new line here.
 enum CommunicationHue {
   blue(
-    background: Color(0xFFE8F3FC),
-    edge: Color(0xFF8FC1EA),
-    text: Color(0xFF1E5A8C),
+    background: Colors.white,
+    edge: AppColors.cardEdge,
+    text: AppColors.primaryDark,
   ),
   green(
-    background: Color(0xFFE6F6EC),
-    edge: Color(0xFF6FBF8E),
-    text: Color(0xFF1F6B3F),
+    background: Colors.white,
+    edge: AppColors.cardEdge,
+    text: AppColors.primaryDark,
   );
 
   const CommunicationHue({
@@ -30,12 +33,9 @@ enum CommunicationHue {
 class CommunicationColors {
   const CommunicationColors._();
 
-  static const Color background = Color(0xFFE8F3FC);
-  static const Color edge = Color(0xFF8FC1EA);
-  static const Color text = Color(0xFF1E5A8C);
-
-  // The stage of the signs page.
-  static const Color stage = Color(0xFFF4F9FE);
+  static const Color background = AppColors.primarySoft;
+  static const Color edge = AppColors.cardEdge;
+  static const Color text = AppColors.primaryDark;
 
   // The teddy.
   static const Color teddyFace = Color(0xFFE8B98A);

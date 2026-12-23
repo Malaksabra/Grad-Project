@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../../../core/theme/app_colors.dart';
 import '../../Home/home_style.dart';
 import '../follow_up_style.dart';
 import '../logic/home_questionnaires.dart';
@@ -128,7 +129,6 @@ class _HomeQuestionnaireScreenState extends State<HomeQuestionnaireScreen> {
         appBar: AppBar(
           backgroundColor: HomeStyle.appBarBackground,
           scrolledUnderElevation: 0,
-          centerTitle: true,
           title: Text(
             _draft.isStartingPoint
                 ? QuestionnaireTexts.startingPoint
@@ -207,7 +207,7 @@ class _PageProgress extends StatelessWidget {
               minHeight: _height,
               borderRadius: BorderRadius.circular(_height / 2),
               color: FollowUpStyle.card.accent,
-              backgroundColor: FollowUpStyle.card.background,
+              backgroundColor: AppColors.track,
             ),
           ),
         ),

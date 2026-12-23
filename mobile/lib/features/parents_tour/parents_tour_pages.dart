@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 
-import '../Home/home_style.dart';
 import '../child_profile/current_child.dart';
 import '../child_profile/models/child_profile.dart';
 import 'models/tour_page.dart';
@@ -12,7 +11,7 @@ List<TourPage> parentsTourPages() => [
   TourPage(
     title: ParentsTourTexts.welcomeTitle,
     body: ParentsTourTexts.welcomeBody.current,
-    picture: const TourImage(HomeAssets.bear),
+    picture: const TourMascot(),
   ),
   TourPage(
     title: ParentsTourTexts.childPageTitle.current,

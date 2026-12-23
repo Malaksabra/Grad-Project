@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../../../shared/widgets/step_turtle.dart';
 import '../../Home/home_style.dart';
 import '../models/tour_page.dart';
 import '../parents_tour_style.dart';
@@ -54,9 +55,8 @@ class _TourPicture extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return switch (page.picture) {
-      TourImage(:final asset) => Image.asset(
-        asset,
-        height: ParentsTourStyle.pictureHeight,
+      TourMascot() => const Center(
+        child: StepTurtle(size: ParentsTourStyle.pictureHeight),
       ),
       TourIcon(:final icon) => _RoundFrame(
         child: Icon(

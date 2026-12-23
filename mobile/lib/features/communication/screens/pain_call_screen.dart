@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 
+import '../../../core/theme/app_colors.dart';
+
 import '../communication_colors.dart';
 import '../communication_texts.dart';
 import '../services/mama_call.dart';
@@ -61,7 +63,7 @@ class _PainCallScreenState extends State<PainCallScreen> {
         appBar: AppBar(
           title: const Text(CommunicationTexts.mamaIsComing),
           automaticallyImplyLeading: false,
-          backgroundColor: CommunicationColors.background,
+          backgroundColor: AppColors.background,
           foregroundColor: CommunicationColors.text,
         ),
         body: SafeArea(

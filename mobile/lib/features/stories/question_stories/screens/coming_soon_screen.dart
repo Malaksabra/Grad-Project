@@ -36,14 +36,14 @@ class ComingSoonScreen extends StatelessWidget {
                       ? const Icon(
                           Icons.auto_stories_rounded,
                           size: _imageSize / 2,
-                          color: StoriesColors.edge,
+                          color: StoriesColors.main,
                         )
                       : Image.asset(
                           path,
                           errorBuilder: (context, error, stackTrace) =>
                               const Icon(
                                 Icons.image_not_supported_outlined,
-                                color: StoriesColors.edge,
+                                color: StoriesColors.main,
                               ),
                         ),
                 ),
@@ -60,7 +60,7 @@ class ComingSoonScreen extends StatelessWidget {
                   StoriesTexts.comingSoonTitle,
                   textAlign: TextAlign.center,
                   style: textTheme.headlineMedium?.copyWith(
-                    color: StoriesColors.edge,
+                    color: StoriesColors.main,
                   ),
                 ),
                 const SizedBox(height: _gap / 2),
@@ -74,9 +74,9 @@ class ComingSoonScreen extends StatelessWidget {
                 const SizedBox(height: _gap * 2),
                 StoryNavigationButton(
                   label: StoriesTexts.back,
-                  backgroundColor: StoriesColors.background,
-                  edgeColor: StoriesColors.edge,
-                  textColor: StoriesColors.text,
+                  backgroundColor: StoriesColors.main,
+                  edgeColor: StoriesColors.mainEdge,
+                  textColor: StoriesColors.onMain,
                   onPressed: () => Navigator.of(context).pop(),
                 ),
               ],

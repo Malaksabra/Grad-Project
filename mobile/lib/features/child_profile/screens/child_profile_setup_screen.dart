@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 
+import '../../../core/theme/app_colors.dart';
+import '../../../shared/widgets/step_turtle.dart';
 import '../../Home/home_style.dart';
 import '../child_profile_texts.dart';
 import '../data/child_profile_storage.dart';
@@ -82,7 +84,6 @@ class _ChildProfileSetupScreenState extends State<ChildProfileSetupScreen> {
       appBar: widget.isEditing
           ? AppBar(
               title: const Text(ChildProfileTexts.editTitle),
-              centerTitle: true,
               backgroundColor: HomeStyle.screenBackground,
               foregroundColor: HomeStyle.primaryText,
             )
@@ -93,15 +94,13 @@ class _ChildProfileSetupScreenState extends State<ChildProfileSetupScreen> {
           children: [
             _StepBar(step: step, total: _stepCount),
             const SizedBox(height: 24),
-            Center(
-              child: Image.asset(HomeAssets.bear, width: 110, height: 110),
-            ),
+            const Center(child: StepTurtle(size: 120)),
             const SizedBox(height: 8),
             if (!widget.isEditing)
               Text(
                 ChildProfileTexts.welcome,
                 textAlign: TextAlign.center,
-                style: _bodyStyle(context, color: HomeStyle.welcomeAccent),
+                style: _bodyStyle(context, color: AppColors.primary),
               ),
             const SizedBox(height: 20),
             AnimatedSwitcher(
@@ -159,7 +158,7 @@ class _ChildProfileSetupScreenState extends State<ChildProfileSetupScreen> {
           ),
           child: Row(
             children: [
-              const Icon(Icons.cake_outlined, color: HomeStyle.welcomeAccent),
+              const Icon(Icons.cake_outlined, color: AppColors.onReward),
               const SizedBox(width: 10),
               Expanded(
                 child: Text(
@@ -231,10 +230,7 @@ class _ChildProfileSetupScreenState extends State<ChildProfileSetupScreen> {
             ),
             focusedBorder: OutlineInputBorder(
               borderRadius: BorderRadius.circular(20),
-              borderSide: BorderSide(
-                color: HomeStyle.communication.accent,
-                width: 2,
-              ),
+              borderSide: BorderSide(color: AppColors.primary, width: 2),
             ),
           ),
         ),
@@ -244,7 +240,7 @@ class _ChildProfileSetupScreenState extends State<ChildProfileSetupScreen> {
           child: FilledButton(
             onPressed: _isSaving ? null : () => _finish(withName: true),
             style: FilledButton.styleFrom(
-              backgroundColor: HomeStyle.dailyRoutine.accent,
+              backgroundColor: AppColors.primary,
               shape: RoundedRectangleBorder(
                 borderRadius: BorderRadius.circular(20),
               ),
@@ -301,7 +297,7 @@ class _StepBar extends StatelessWidget {
   final int step;
   final int total;
 
-  static const double _height = 12;
+  static const double _height = 8;
 
   @override
   Widget build(BuildContext context) {
@@ -327,7 +323,7 @@ class _StepBar extends StatelessWidget {
                   height: _height,
                   decoration: BoxDecoration(
                     color: index <= step
-                        ? HomeStyle.dailyRoutine.accent
+                        ? AppColors.primary
                         : HomeStyle.badgeBorder,
                     borderRadius: BorderRadius.circular(_height),
                   ),
@@ -384,12 +380,12 @@ class _GenderCard extends StatelessWidget {
       selected: isSelected,
       label: label,
       child: Material(
-        color: colors.background,
+        color: Colors.white,
         shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(HomeStyle.cardRadius),
           side: BorderSide(
-            color: isSelected ? colors.accent : Colors.transparent,
-            width: 3,
+            color: isSelected ? AppColors.primary : AppColors.line,
+            width: isSelected ? 3 : 1.5,
           ),
         ),
         child: InkWell(
@@ -404,7 +400,7 @@ class _GenderCard extends StatelessWidget {
                   height: 84,
                   alignment: Alignment.center,
                   decoration: const BoxDecoration(
-                    color: HomeStyle.iconCircle,
+                    color: AppColors.primarySoft,
                     shape: BoxShape.circle,
                   ),
                   child: Text(emoji, style: const TextStyle(fontSize: 48)),
