@@ -18,6 +18,7 @@ import 'package:grad_project/features/games/practice/practice_page.dart';
 import 'package:grad_project/features/games/practice/puzzle_practice.dart';
 import 'package:grad_project/features/games/screens/child_game_screen.dart';
 import 'package:grad_project/features/games/screens/memory_game_screen.dart';
+import 'package:grad_project/features/games/widgets/game_icon.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 const Key _hand = ValueKey('practice_hand');
@@ -360,13 +361,96 @@ void main() {
 
       await tester.tap(find.text(GamesTexts.practicePlay));
       await tester.pump();
-      await tester.pump(const Duration(milliseconds: 500));
+      await tester.pump(const Duration(milliseconds: 700));
       expect(find.byType(PracticePage), findsNothing);
       // The same round goes on from the same second.
       expect(find.text('1:57'), findsOneWidget);
       await tester.pump(const Duration(seconds: 2));
       expect(find.text('1:55'), findsOneWidget);
       expect(storage.saved!.usedSeconds, used + 2);
+    });
+  });
+
+  group('the help button', () {
+    const help = ValueKey('practice_help');
+
+    Widget app(
+      GameKind game, {
+      PracticeStorage? storage,
+      bool reduceMotion = false,
+    }) => MaterialApp(
+      builder: (context, child) => MediaQuery(
+        data: MediaQuery.of(context).copyWith(disableAnimations: reduceMotion),
+        child: child!,
+      ),
+      home: GameWithPractice(
+        game: game,
+        levelIndex: 0,
+        player: GamePlayer.child,
+        storage: storage ?? _MemoryPracticeStorage(),
+      ),
+    );
+
+    for (final game in GameKind.values) {
+      testWidgets('${game.name}: shows its game, without words', (
+        tester,
+      ) async {
+        _useScreen(tester, const Size(400, 800));
+        final storage = _MemoryPracticeStorage()
+          ..seen.add('child ${game.name}');
+        await tester.pumpWidget(app(game, storage: storage));
+        await tester.pump();
+        final button = find.byKey(help);
+        expect(
+          find.descendant(of: button, matching: find.byType(Text)),
+          findsNothing,
+        );
+        final picture = tester.widget<GameIcon>(
+          find.descendant(of: button, matching: find.byType(GameIcon)),
+        );
+        expect(picture.path, game.image);
+        expect(tester.getSize(button).shortestSide, greaterThanOrEqualTo(48));
+        expect(find.bySemanticsLabel(GamesTexts.practiceHelp), findsOneWidget);
+      });
+    }
+
+    testWidgets('the practice shrinks into it, over a game that already '
+        'answers', (tester) async {
+      _useScreen(tester, const Size(400, 800));
+      await tester.pumpWidget(app(GameKind.memory));
+      await tester.pump();
+      await tester.tap(find.text(GamesTexts.practicePlay));
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 500));
+      expect(find.byType(PracticePage), findsOneWidget);
+      final button = tester.getRect(find.byKey(help));
+      final page = tester.getRect(find.byType(PracticePage));
+      expect((page.center - button.center).distance, lessThan(20));
+
+      await tester.tap(find.byKey(const ValueKey('card_0')));
+      await tester.pump(const Duration(milliseconds: 100));
+      await tester.pump();
+      expect(find.byType(PracticePage), findsNothing);
+    });
+
+    testWidgets('leaving while it shrinks is safe', (tester) async {
+      _useScreen(tester, const Size(400, 800));
+      await tester.pumpWidget(app(GameKind.puzzle));
+      await tester.pump();
+      await tester.tap(find.text(GamesTexts.practicePlay));
+      await tester.pump(const Duration(milliseconds: 100));
+      await tester.pumpWidget(const SizedBox());
+      expect(tester.takeException(), isNull);
+    });
+
+    testWidgets('with reduced motion nothing shrinks', (tester) async {
+      _useScreen(tester, const Size(400, 800));
+      await tester.pumpWidget(app(GameKind.memory, reduceMotion: true));
+      await tester.pump();
+      await tester.tap(find.text(GamesTexts.practicePlay));
+      await tester.pump();
+      expect(find.byType(PracticePage), findsNothing);
+      expect(find.byKey(help), findsOneWidget);
     });
   });
 

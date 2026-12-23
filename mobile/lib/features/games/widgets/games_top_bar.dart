@@ -11,14 +11,14 @@ class GamesTopBar extends StatelessWidget {
     super.key,
     required this.title,
     required this.onBack,
-    this.onHelp,
+    this.trailing,
   });
 
   final String title;
   final VoidCallback onBack;
 
-  /// Opens "how do we play?". No button if null.
-  final VoidCallback? onHelp;
+  /// A button at the end of the bar. Nothing if null.
+  final Widget? trailing;
 
   static const double _buttonSize = 48;
 
@@ -56,42 +56,27 @@ class GamesTopBar extends StatelessWidget {
             ),
           ),
           const SizedBox(width: 12),
-          Expanded(
-            child: Text(
-              title,
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
-              style: GamesStyles.display(size: 22),
-            ),
-          ),
-          if (onHelp != null) ...[
-            const SizedBox(width: 12),
-            Semantics(
-              button: true,
-              label: GamesTexts.practiceHelp,
-              excludeSemantics: true,
-              child: GestureDetector(
-                key: const ValueKey('practice_help'),
-                onTap: onHelp,
-                behavior: HitTestBehavior.opaque,
-                child: Container(
-                  width: _buttonSize,
-                  height: _buttonSize,
-                  decoration: const BoxDecoration(
-                    color: AppColors.primary,
-                    shape: BoxShape.circle,
-                  ),
-                  child: const Icon(
-                    Icons.question_mark_rounded,
-                    color: Colors.white,
-                    size: 24,
-                  ),
-                ),
-              ),
-            ),
-          ],
+          Expanded(child: _buildTitle()),
+          if (trailing != null) ...[const SizedBox(width: 12), trailing!],
         ],
       ),
+    );
+  }
+
+  Widget _buildTitle() {
+    final text = Text(
+      title,
+      maxLines: 1,
+      overflow: TextOverflow.ellipsis,
+      style: GamesStyles.display(size: 22),
+    );
+    if (trailing == null) return text;
+    // Next to a button the title gets smaller on a small phone, so the
+    // number of the level is never cut.
+    return FittedBox(
+      fit: BoxFit.scaleDown,
+      alignment: AlignmentDirectional.centerStart,
+      child: text,
     );
   }
 }

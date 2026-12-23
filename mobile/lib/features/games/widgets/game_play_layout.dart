@@ -4,6 +4,7 @@ import '../../../core/feedback/reaction_overlay.dart';
 import '../games_colors.dart';
 import '../games_styles.dart';
 import '../practice/practice_help.dart';
+import '../practice/practice_help_button.dart';
 import 'games_page.dart';
 import 'games_panel.dart';
 import 'guide_row.dart';
@@ -60,10 +61,17 @@ class GamePlayLayout extends StatelessWidget {
   Widget build(BuildContext context) {
     final fraction = timeFraction;
     final end = result;
+    final help = PracticeHelp.maybeOf(context);
 
     return GamesPage(
       title: pageTitle,
-      onHelp: PracticeHelp.maybeOf(context)?.open,
+      trailing: help == null
+          ? null
+          : PracticeHelpButton(
+              key: help.buttonKey,
+              game: help.game,
+              onTap: help.open,
+            ),
       child: Padding(
         padding: const EdgeInsets.fromLTRB(16, 6, 16, 16),
         child: Column(

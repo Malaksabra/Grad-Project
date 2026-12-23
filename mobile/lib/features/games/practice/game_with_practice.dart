@@ -5,6 +5,7 @@ import '../models/game_kind.dart';
 import '../screens/game_launcher.dart';
 import 'practice_help.dart';
 import 'practice_page.dart';
+import 'shrinks_into_button.dart';
 
 /// A game with "how do we play?" before it, only the first time [player]
 /// opens it. After that the game opens at once, and a button in it opens the
@@ -46,10 +47,18 @@ class GameWithPractice extends StatefulWidget {
   State<GameWithPractice> createState() => _GameWithPracticeState();
 }
 
-enum _Stage { loading, practice, game }
+/// [closing] is the short moment when the practice shrinks over the game.
+enum _Stage { loading, practice, closing, game }
 
-class _GameWithPracticeState extends State<GameWithPractice> {
+class _GameWithPracticeState extends State<GameWithPractice>
+    with SingleTickerProviderStateMixin {
+  final GlobalKey _buttonKey = GlobalKey();
   final ValueNotifier<bool> _isHelpOpen = ValueNotifier(false);
+  late final AnimationController _practiceSize = AnimationController(
+    vsync: this,
+    value: 1,
+    duration: ShrinksIntoButton.duration,
+  );
   _Stage _stage = _Stage.loading;
 
   @override
@@ -65,6 +74,7 @@ class _GameWithPracticeState extends State<GameWithPractice> {
 
   @override
   void dispose() {
+    _practiceSize.dispose();
     _isHelpOpen.dispose();
     super.dispose();
   }
@@ -90,8 +100,18 @@ class _GameWithPracticeState extends State<GameWithPractice> {
     widget.onGameStart?.call();
   }
 
+  // The game is already open under the practice while it shrinks.
+  void _shrinkPractice() {
+    if (MediaQuery.disableAnimationsOf(context)) return;
+    setState(() => _stage = _Stage.closing);
+    _practiceSize.reverse().whenCompleteOrCancel(() {
+      if (mounted) setState(() => _stage = _Stage.game);
+    });
+  }
+
   Future<void> _finishPractice() async {
     _openGame();
+    _shrinkPractice();
     try {
       await widget.storage.markSeen(widget.player, widget.game.name);
     } catch (_) {
@@ -103,11 +123,21 @@ class _GameWithPracticeState extends State<GameWithPractice> {
     if (_isHelpOpen.value) return;
     _isHelpOpen.value = true;
     widget.onHelpChanged?.call(true);
+    final duration = MediaQuery.disableAnimationsOf(context)
+        ? Duration.zero
+        : ShrinksIntoButton.duration;
     await Navigator.of(context).push(
-      MaterialPageRoute<void>(
-        builder: (context) => PracticePage(
+      PageRouteBuilder<void>(
+        transitionDuration: duration,
+        reverseTransitionDuration: duration,
+        pageBuilder: (context, _, _) => PracticePage(
           game: widget.game,
           onPlay: () => Navigator.of(context).pop(),
+        ),
+        transitionsBuilder: (context, animation, _, child) => ShrinksIntoButton(
+          animation: animation,
+          buttonKey: _buttonKey,
+          child: child,
         ),
       ),
     );
@@ -118,23 +148,40 @@ class _GameWithPracticeState extends State<GameWithPractice> {
 
   @override
   Widget build(BuildContext context) {
-    return switch (_stage) {
-      _Stage.loading => const Scaffold(),
-      _Stage.practice => PracticePage(
-        game: widget.game,
-        onPlay: _finishPractice,
-      ),
-      _Stage.game => PracticeHelp(
-        isOpen: _isHelpOpen,
-        open: _openHelp,
-        child: buildGameScreen(
-          widget.game,
-          widget.levelIndex,
-          onFinished: widget.onFinished,
-          savedProgress: widget.savedProgress,
-          onProgress: widget.onProgress,
-        ),
-      ),
-    };
+    if (_stage == _Stage.loading) return const Scaffold();
+    final isClosing = _stage == _Stage.closing;
+    return Stack(
+      fit: StackFit.expand,
+      children: [
+        if (_stage != _Stage.practice)
+          PracticeHelp(
+            key: const ValueKey('game'),
+            game: widget.game,
+            buttonKey: _buttonKey,
+            isOpen: _isHelpOpen,
+            open: _openHelp,
+            child: buildGameScreen(
+              widget.game,
+              widget.levelIndex,
+              onFinished: widget.onFinished,
+              savedProgress: widget.savedProgress,
+              onProgress: widget.onProgress,
+            ),
+          ),
+        if (_stage != _Stage.game)
+          ExcludeSemantics(
+            key: const ValueKey('practice'),
+            excluding: isClosing,
+            child: IgnorePointer(
+              ignoring: isClosing,
+              child: ShrinksIntoButton(
+                animation: _practiceSize,
+                buttonKey: _buttonKey,
+                child: PracticePage(game: widget.game, onPlay: _finishPractice),
+              ),
+            ),
+          ),
+      ],
+    );
   }
 }

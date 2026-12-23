@@ -9,14 +9,14 @@ class GamesPage extends StatelessWidget {
     super.key,
     required this.title,
     required this.child,
-    this.onHelp,
+    this.trailing,
   });
 
   final String title;
   final Widget child;
 
-  /// Opens "how do we play?". No button if null.
-  final VoidCallback? onHelp;
+  /// A button at the end of the top bar. Nothing if null.
+  final Widget? trailing;
 
   @override
   Widget build(BuildContext context) {
@@ -27,7 +27,7 @@ class GamesPage extends StatelessWidget {
             GamesTopBar(
               title: title,
               onBack: () => Navigator.of(context).maybePop(),
-              onHelp: onHelp,
+              trailing: trailing,
             ),
             Expanded(child: child),
           ],
