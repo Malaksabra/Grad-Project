@@ -4,6 +4,7 @@ import 'package:grad_project/features/games/data/games_plan_storage.dart';
 import 'package:grad_project/features/games/games_texts.dart';
 import 'package:grad_project/features/games/models/game_kind.dart';
 import 'package:grad_project/features/games/screens/games_screen.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 // 2026-11-07 is a Saturday.
 final DateTime _today = DateTime(2026, 11, 7, 10);
@@ -23,6 +24,8 @@ Future<void> _openGame(WidgetTester tester, String title) async {
 }
 
 void main() {
+  setUp(() => SharedPreferences.setMockInitialValues({}));
+
   testWidgets('shows the section header and the memory cards game', (
     tester,
   ) async {
@@ -46,6 +49,10 @@ void main() {
     expect(find.text(GamesTexts.levelsTitle), findsOneWidget);
 
     await tester.tap(find.text(GamesTexts.levelTitle(0)));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 500));
+    // The practice comes first, then the game.
+    await tester.tap(find.text(GamesTexts.practicePlay));
     await tester.pumpAndSettle();
     expect(find.text(GamesTexts.gameGuide), findsOneWidget);
   });

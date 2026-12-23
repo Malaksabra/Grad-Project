@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../../../core/feedback/reaction_overlay.dart';
 import '../games_colors.dart';
 import '../games_styles.dart';
+import '../practice/practice_help.dart';
 import 'games_page.dart';
 import 'games_panel.dart';
 import 'guide_row.dart';
@@ -62,6 +63,7 @@ class GamePlayLayout extends StatelessWidget {
 
     return GamesPage(
       title: pageTitle,
+      onHelp: PracticeHelp.maybeOf(context)?.open,
       child: Padding(
         padding: const EdgeInsets.fromLTRB(16, 6, 16, 16),
         child: Column(

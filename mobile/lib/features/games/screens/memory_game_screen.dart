@@ -4,9 +4,9 @@ import 'dart:math';
 import 'package:flutter/material.dart';
 
 import '../../../core/feedback/reaction_overlay.dart';
+import '../games_colors.dart';
 import '../games_images.dart';
 import '../games_styles.dart';
-import '../games_colors.dart';
 import '../games_texts.dart';
 import '../logic/board_layout.dart';
 import '../logic/memory_game.dart';
@@ -14,10 +14,8 @@ import '../models/game_level.dart';
 import '../widgets/clock_pauses_in_background.dart';
 import '../widgets/end_panel.dart';
 import '../widgets/filled_grid.dart';
-import '../widgets/game_icon.dart';
 import '../widgets/game_play_layout.dart';
-import '../widgets/games_image.dart';
-import '../widgets/thick_box.dart';
+import '../widgets/memory_card_view.dart';
 import '../widgets/time_label.dart';
 
 /// The memory game page. The rules live in [MemoryGame]. This screen only
@@ -197,44 +195,13 @@ class _MemoryGameScreenState extends State<MemoryGameScreen>
           maxCellRatio: 1.2,
           itemCount: cards.length,
           gap: _gap,
-          itemBuilder: (context, i) => _CardView(
+          itemBuilder: (context, i) => MemoryCardView(
             key: ValueKey('card_$i'),
             card: cards[i],
             onTap: () => _onCardTap(i),
           ),
         );
       },
-    );
-  }
-}
-
-class _CardView extends StatelessWidget {
-  const _CardView({super.key, required this.card, required this.onTap});
-
-  final MemoryCard card;
-  final VoidCallback onTap;
-
-  @override
-  Widget build(BuildContext context) {
-    final shown = card.isFaceUp || card.isMatched;
-
-    return GestureDetector(
-      onTap: card.isMatched ? null : onTap,
-      child: ThickBox(
-        fill: Colors.white,
-        border: shown ? GamesColors.text : GamesColors.edge,
-        radius: BorderRadius.circular(24),
-        padding: const EdgeInsets.all(6),
-        child: shown
-            ? WholeGamesImage(card.image)
-            : const Center(
-                child: GameIcon(
-                  GamesImages.question,
-                  size: 40,
-                  key: ValueKey('card_back'),
-                ),
-              ),
-      ),
     );
   }
 }

@@ -14,8 +14,7 @@ import '../widgets/clock_pauses_in_background.dart';
 import '../widgets/end_panel.dart';
 import '../widgets/filled_grid.dart';
 import '../widgets/game_play_layout.dart';
-import '../widgets/games_image.dart';
-import '../widgets/thick_box.dart';
+import '../widgets/odd_item_view.dart';
 import '../widgets/time_label.dart';
 
 /// The "pick the different one" page. The rules live in [OddOneOutGame]. This
@@ -195,7 +194,7 @@ class _OddOneOutGameScreenState extends State<OddOneOutGameScreen>
         columns: 2,
         maxCellRatio: 1.2,
         itemCount: items.length,
-        itemBuilder: (context, i) => _ItemView(
+        itemBuilder: (context, i) => OddItemView(
           key: ValueKey('item_$i'),
           item: items[i],
           onTap: () => _onPick(i),
@@ -208,31 +207,6 @@ class _OddOneOutGameScreenState extends State<OddOneOutGameScreen>
               onPlayAgain: _newRound,
               onExit: () => Navigator.of(context).maybePop(),
             ),
-    );
-  }
-}
-
-class _ItemView extends StatelessWidget {
-  const _ItemView({super.key, required this.item, required this.onTap});
-
-  final OddItem item;
-  final VoidCallback onTap;
-
-  @override
-  Widget build(BuildContext context) {
-    return GestureDetector(
-      onTap: onTap,
-      child: Opacity(
-        // A wrong picture fades, so the child sees it was already tried.
-        opacity: item.isWrongPick ? 0.35 : 1,
-        child: ThickBox(
-          fill: Colors.white,
-          border: item.isCorrectPick ? GamesColors.correct : GamesColors.edge,
-          radius: BorderRadius.circular(24),
-          padding: const EdgeInsets.all(6),
-          child: WholeGamesImage(item.image),
-        ),
-      ),
     );
   }
 }

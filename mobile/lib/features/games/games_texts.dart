@@ -114,6 +114,14 @@ class GamesTexts {
   static const String oddGameTitle = 'مين المختلف؟';
   static String roundOf(int round, int rounds) => 'الجولة $round من $rounds';
 
+  // "How do we play?", before every game. Only the button is written on the
+  // page; the rest is for the screen reader.
+  static const String practicePlay = 'يلا نلعب';
+  static const String practiceWatch = 'نتفرّج الأول';
+  static const String practiceTry = 'دورنا نجرّب';
+  static const String practiceHelp = 'إزاي نلعب';
+  static const String practiceAgain = 'نشوف تاني';
+
   // End of the game.
   static const String won = 'خلصت! برافو';
   static const String timeUp = 'الوقت خلص. مفيش مشكلة!';

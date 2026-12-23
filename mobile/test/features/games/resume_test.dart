@@ -13,12 +13,15 @@ import 'package:grad_project/features/games/models/game_kind.dart';
 import 'package:grad_project/features/games/models/games_plan.dart';
 import 'package:grad_project/features/games/screens/child_game_screen.dart';
 import 'package:grad_project/features/games/screens/memory_game_screen.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 // Saved data goes through JSON on the phone, so the tests do the same.
 Map<String, Object?> _throughJson(Map<String, Object?> data) =>
     jsonDecode(jsonEncode(data)) as Map<String, Object?>;
 
 void main() {
+  setUp(() => SharedPreferences.setMockInitialValues({}));
+
   group('memory game', () {
     MemoryGame game([int seed = 1]) => MemoryGame(
       images: const ['a', 'b', 'c', 'd'],
@@ -251,6 +254,8 @@ void main() {
     }
 
     await openGame();
+    await tester.tap(find.text(GamesTexts.practicePlay));
+    await tester.pump();
     await tester.tap(find.byKey(const ValueKey('card_0')));
     await tester.pump(const Duration(seconds: 3));
     final saved =
@@ -263,6 +268,7 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.byType(MemoryGameScreen), findsNothing);
 
+    // A level left in the middle opens right away, without the practice.
     await openGame();
     // The level time did not move while the child was away.
     expect(find.text('1:57'), findsOneWidget);

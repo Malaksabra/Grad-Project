@@ -5,16 +5,16 @@ import '../../../shared/widgets/parent_card.dart';
 import '../../../shared/widgets/section_art.dart';
 import '../../../shared/widgets/section_hero.dart';
 import '../../../shared/widgets/section_top_bar.dart';
-
 import '../data/games_plan_storage.dart';
+import '../data/practice_storage.dart';
 import '../games_colors.dart';
 import '../games_styles.dart';
 import '../games_texts.dart';
 import '../logic/games_settings.dart';
 import '../models/game_kind.dart';
+import '../practice/game_with_practice.dart';
 import '../widgets/games_image.dart';
 import '../widgets/parent_plan_panel.dart';
-import 'game_launcher.dart';
 import 'levels_screen.dart';
 
 /// The parent's games section: the child's plan (this week's game, an extra
@@ -84,7 +84,11 @@ class _GamesScreenState extends State<GamesScreen> {
   void _openGame(GameKind game, int levelIndex) {
     Navigator.of(context).push(
       MaterialPageRoute<void>(
-        builder: (_) => buildGameScreen(game, levelIndex),
+        builder: (_) => GameWithPractice(
+          game: game,
+          levelIndex: levelIndex,
+          player: GamePlayer.parent,
+        ),
       ),
     );
   }
