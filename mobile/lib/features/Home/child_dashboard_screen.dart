@@ -13,7 +13,7 @@ import '../../features/daily_routines/self_reliance_categories_screen.dart';
 import '../../features/games/screens/child_game_screen.dart';
 import '../../features/social_situations/screens/social_situations_screen.dart';
 import '../../features/stories/stories_texts.dart';
-import '../../shared/widgets/step_turtle.dart';
+import '../child_profile/character/child_friend.dart';
 import '../child_profile/child_profile_texts.dart';
 import '../child_profile/current_child.dart';
 import '../parent_lock/parent_lock.dart';
@@ -201,7 +201,7 @@ class _SectionWheel extends StatelessWidget {
               Positioned(
                 left: centerX - hub / 2,
                 top: centerY - hub / 2,
-                child: _TurtleHub(size: hub),
+                child: _FriendHub(size: hub),
               ),
               for (var i = 0; i < sections.length; i++)
                 Positioned(
@@ -302,13 +302,13 @@ class _WheelButton extends StatelessWidget {
   }
 }
 
-/// The middle of the wheel: the turtle, the child's friend in the app.
-class _TurtleHub extends StatelessWidget {
-  const _TurtleHub({required this.size});
+/// The middle of the wheel: the child's friend in the app.
+class _FriendHub extends StatelessWidget {
+  const _FriendHub({required this.size});
 
   final double size;
 
-  static const double _turtleShare = 0.8;
+  static const double _borderWidth = 2;
 
   @override
   Widget build(BuildContext context) {
@@ -328,7 +328,7 @@ class _TurtleHub extends StatelessWidget {
           ),
         ],
       ),
-      child: StepTurtle(size: size * _turtleShare),
+      child: ChildFriendFace(size: size - _borderWidth * 2, hasRing: false),
     );
   }
 }

@@ -5,7 +5,7 @@ import '../../core/theme/app_colors.dart';
 import '../../core/theme/app_fonts.dart';
 import '../../shared/widgets/parent_card.dart';
 import '../../shared/widgets/section_art.dart';
-import '../../shared/widgets/step_turtle.dart';
+import '../child_profile/character/child_friend.dart';
 import '../child_follow_up/follow_up_texts.dart';
 import '../child_follow_up/logic/session_evaluations.dart';
 import '../child_follow_up/models/session_evaluation.dart';
@@ -131,7 +131,7 @@ class _HomeScreenState extends State<HomeScreen> {
               children: [
                 Expanded(child: WelcomeCard()),
                 SizedBox(width: 12),
-                StepTurtle(size: 72),
+                ChildFriendFace(size: 72),
               ],
             ),
             const SizedBox(height: _gap),

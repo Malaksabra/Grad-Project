@@ -4,7 +4,7 @@ import 'package:flutter/material.dart';
 
 import '../../../core/feedback/reaction_overlay.dart';
 import '../../../core/theme/app_colors.dart';
-import '../../../shared/widgets/step_turtle.dart';
+import '../../child_profile/character/child_friend.dart';
 import '../games_texts.dart';
 import '../models/game_kind.dart';
 import '../widgets/game_button.dart';
@@ -243,7 +243,7 @@ class _WatchThenTry extends StatelessWidget {
       child: Row(
         mainAxisAlignment: MainAxisAlignment.center,
         children: [
-          const StepTurtle(size: 60),
+          const ChildFriendFace(size: 60),
           const SizedBox(width: 14),
           _Sign(icon: Icons.visibility_rounded, isOn: isWatching),
           const Padding(

@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../../../shared/widgets/guide_bubble.dart';
 
-/// The turtle with a speech bubble that tells the player what to do.
+/// The child's friend with a speech bubble that tells the player what to do.
 class GuideRow extends StatelessWidget {
   const GuideRow({super.key, required this.text});
 

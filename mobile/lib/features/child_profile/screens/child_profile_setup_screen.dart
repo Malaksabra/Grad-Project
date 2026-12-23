@@ -1,8 +1,9 @@
 import 'package:flutter/material.dart';
 
 import '../../../core/theme/app_colors.dart';
-import '../../../shared/widgets/step_turtle.dart';
 import '../../Home/home_style.dart';
+import '../character/child_friend.dart';
+import '../character/child_pose.dart';
 import '../child_profile_texts.dart';
 import '../data/child_profile_storage.dart';
 import '../models/child_profile.dart';
@@ -94,8 +95,6 @@ class _ChildProfileSetupScreenState extends State<ChildProfileSetupScreen> {
           children: [
             _StepBar(step: step, total: _stepCount),
             const SizedBox(height: 24),
-            const Center(child: StepTurtle(size: 120)),
-            const SizedBox(height: 8),
             if (!widget.isEditing)
               Text(
                 ChildProfileTexts.welcome,
@@ -130,9 +129,8 @@ class _ChildProfileSetupScreenState extends State<ChildProfileSetupScreen> {
           children: [
             Expanded(
               child: _GenderCard(
-                emoji: '👦',
+                gender: ChildGender.boy,
                 label: ChildProfileTexts.boy,
-                colors: HomeStyle.communication,
                 isSelected: _gender == ChildGender.boy,
                 onTap: () => _pickGender(ChildGender.boy),
               ),
@@ -140,9 +138,8 @@ class _ChildProfileSetupScreenState extends State<ChildProfileSetupScreen> {
             const SizedBox(width: 16),
             Expanded(
               child: _GenderCard(
-                emoji: '👧',
+                gender: ChildGender.girl,
                 label: ChildProfileTexts.girl,
-                colors: HomeStyle.socialSituations,
                 isSelected: _gender == ChildGender.girl,
                 onTap: () => _pickGender(ChildGender.girl),
               ),
@@ -178,6 +175,15 @@ class _ChildProfileSetupScreenState extends State<ChildProfileSetupScreen> {
       key: const ValueKey('name'),
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
+        // The one they picked says hello.
+        Center(
+          child: ChildFriend(
+            height: 170,
+            gender: _gender,
+            pose: ChildPose.waving,
+          ),
+        ),
+        const SizedBox(height: 12),
         Row(
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
@@ -360,18 +366,19 @@ class _Heading extends StatelessWidget {
 
 class _GenderCard extends StatelessWidget {
   const _GenderCard({
-    required this.emoji,
+    required this.gender,
     required this.label,
-    required this.colors,
     required this.isSelected,
     required this.onTap,
   });
 
-  final String emoji;
+  final ChildGender gender;
   final String label;
-  final HomeSectionColors colors;
   final bool isSelected;
   final VoidCallback onTap;
+
+  static const double _circleSize = 124;
+  static const double _friendHeight = 188;
 
   @override
   Widget build(BuildContext context) {
@@ -392,18 +399,23 @@ class _GenderCard extends StatelessWidget {
           onTap: onTap,
           borderRadius: BorderRadius.circular(HomeStyle.cardRadius),
           child: Padding(
-            padding: const EdgeInsets.symmetric(vertical: 24),
+            padding: const EdgeInsets.symmetric(vertical: 16),
             child: Column(
               children: [
-                Container(
-                  width: 84,
-                  height: 84,
+                Stack(
                   alignment: Alignment.center,
-                  decoration: const BoxDecoration(
-                    color: AppColors.primarySoft,
-                    shape: BoxShape.circle,
-                  ),
-                  child: Text(emoji, style: const TextStyle(fontSize: 48)),
+                  children: [
+                    const SizedBox.square(
+                      dimension: _circleSize,
+                      child: DecoratedBox(
+                        decoration: BoxDecoration(
+                          color: AppColors.primarySoft,
+                          shape: BoxShape.circle,
+                        ),
+                      ),
+                    ),
+                    ChildFriend(height: _friendHeight, gender: gender),
+                  ],
                 ),
                 const SizedBox(height: 12),
                 Text(
@@ -412,7 +424,7 @@ class _GenderCard extends StatelessWidget {
                     fontFamily: HomeStyle.headingFont,
                     fontSize: 24,
                     fontWeight: FontWeight.w700,
-                    color: colors.title,
+                    color: AppColors.primaryDark,
                   ),
                 ),
               ],

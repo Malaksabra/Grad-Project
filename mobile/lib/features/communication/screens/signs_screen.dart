@@ -15,7 +15,7 @@ import '../services/speech_service.dart';
 import '../signs_data.dart';
 import '../widgets/action_buttons.dart';
 import '../widgets/sign_character.dart';
-import '../widgets/teddy_guide.dart';
+import '../widgets/friend_guide.dart';
 
 // The signs page uses the blue of the communication section.
 const CommunicationHue _hue = CommunicationHue.blue;
@@ -202,7 +202,7 @@ class _SignsScreenState extends State<SignsScreen> {
             child: ListView(
               padding: const EdgeInsets.all(20),
               children: [
-                TeddyGuide(
+                FriendGuide(
                   message: message,
                   hue: _hue,
                   onListen: () => _speech.speak(message),

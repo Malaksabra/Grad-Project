@@ -10,7 +10,7 @@ import 'games_panel.dart';
 import 'guide_row.dart';
 import 'time_bar.dart';
 
-/// The page every game uses while it is played: the top bar, the teddy guide,
+/// The page every game uses while it is played: the top bar, the guide,
 /// and one panel that takes all the rest of the screen. The [board] fills the
 /// space inside the panel, and the [result] covers it when the round is over.
 class GamePlayLayout extends StatelessWidget {
@@ -30,7 +30,7 @@ class GamePlayLayout extends StatelessWidget {
   /// The title in the top bar.
   final String pageTitle;
 
-  /// What the teddy says.
+  /// What the guide says.
   final String guide;
 
   /// The title inside the panel.

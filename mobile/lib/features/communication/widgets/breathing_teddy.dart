@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../communication_colors.dart';
 import '../communication_texts.dart';
-import 'teddy_guide.dart';
+import 'teddy_face.dart';
 
 /// The teddy breathes slowly and the child breathes with it: it grows while
 /// breathing in and shrinks while breathing out.

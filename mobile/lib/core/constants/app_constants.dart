@@ -1,6 +1,6 @@
 class AppConstants {
   const AppConstants._();
 
-  // Temporary name until the team decides on the final one.
-  static const String appName = 'Grad Project';
+  static const String appName = 'خطوة بخطوة';
+  static const String appNameLatin = 'KHATWA B KHATWA';
 }

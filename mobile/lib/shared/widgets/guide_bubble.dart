@@ -1,9 +1,9 @@
 import 'package:flutter/material.dart';
 
 import '../../core/theme/app_colors.dart';
-import 'step_turtle.dart';
+import '../../features/child_profile/character/child_friend.dart';
 
-/// The turtle with a speech bubble that tells the child what to do, and a
+/// The child's friend with a speech bubble that tells the child what to do, and a
 /// button that reads it aloud.
 class GuideBubble extends StatelessWidget {
   const GuideBubble({
@@ -19,22 +19,22 @@ class GuideBubble extends StatelessWidget {
   final VoidCallback? onListen;
   final String? listenTooltip;
 
-  static const double _turtleSize = 72;
+  static const double _faceSize = 72;
   static const double _radius = 22;
 
   @override
   Widget build(BuildContext context) {
     return Row(
       children: [
-        const StepTurtle(size: _turtleSize),
+        const ChildFriendFace(size: _faceSize),
         const SizedBox(width: 10),
         Expanded(
           child: Container(
-            constraints: const BoxConstraints(minHeight: _turtleSize),
+            constraints: const BoxConstraints(minHeight: _faceSize),
             padding: const EdgeInsetsDirectional.fromSTEB(16, 10, 10, 10),
             decoration: BoxDecoration(
               color: Colors.white,
-              // The sharper corner points at the turtle.
+              // The sharper corner points at the friend.
               borderRadius: const BorderRadiusDirectional.only(
                 topStart: Radius.circular(_radius),
                 topEnd: Radius.circular(_radius),
