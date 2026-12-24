@@ -31,42 +31,6 @@ class ParentsTourStyle {
   static const double handOverArrowSize = 26;
   static const double handOverChildSize = 56;
 
-  // The small circles of the child's page drawing, with the same colors and
-  // icons as the circles on the real page.
-  static const double previewCircleSize = 30;
-  static const double previewIconSize = 16;
-  static const double previewGap = 6;
-  static const List<({Color color, Color background, IconData icon})>
-  childPageCircles = [
-    (
-      color: SectionHue.communicationInk,
-      background: SectionHue.communicationFill,
-      icon: Icons.chat_bubble_outline_rounded,
-    ),
-    (
-      color: SectionHue.dailyRoutineInk,
-      background: SectionHue.dailyRoutineFill,
-      icon: Icons.schedule_rounded,
-    ),
-    (
-      color: SectionHue.selfRelianceInk,
-      background: SectionHue.selfRelianceFill,
-      icon: Icons.checkroom_rounded,
-    ),
-    (
-      color: SectionHue.storiesInk,
-      background: SectionHue.storiesFill,
-      icon: Icons.menu_book_rounded,
-    ),
-    (
-      color: SectionHue.signsInk,
-      background: SectionHue.signsFill,
-      icon: Icons.sentiment_satisfied_alt_rounded,
-    ),
-    (
-      color: SectionHue.gamesInk,
-      background: SectionHue.gamesFill,
-      icon: Icons.sports_esports_outlined,
-    ),
-  ];
+  // The small places of the child's page drawing.
+  static const double previewPlaceSize = 56;
 }

@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../../../core/theme/app_colors.dart';
 import '../../Home/home_style.dart';
 import '../data/report_data_source.dart';
 import '../follow_up_style.dart';
@@ -224,14 +225,27 @@ class _SectionTile extends StatelessWidget {
                       const _Muted(FollowUpTexts.noPracticeInSection)
                     else ...[
                       _Muted(FollowUpTexts.sectionStars(summary.units)),
-                      if (rate != null && rateLabel != null)
+                      if (rate != null && rateLabel != null) ...[
                         _Muted(FollowUpTexts.rateLine(rateLabel, rate)),
+                        const SizedBox(height: 6),
+                        ClipRRect(
+                          borderRadius: BorderRadius.circular(8),
+                          child: LinearProgressIndicator(
+                            value: rate,
+                            minHeight: 8,
+                            backgroundColor: AppColors.track,
+                            color: AppColors.secondary,
+                          ),
+                        ),
+                      ],
                     ],
                   ],
                 ),
               ),
-              if (summary.trend != SectionTrend.noComparison)
+              if (summary.trend != SectionTrend.noComparison) ...[
+                const SizedBox(width: 12),
                 _TrendChip(summary.trend),
+              ],
             ],
           ),
         ),

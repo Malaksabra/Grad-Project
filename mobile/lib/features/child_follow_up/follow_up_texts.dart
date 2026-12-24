@@ -5,15 +5,15 @@ class FollowUpTexts {
   const FollowUpTexts._();
 
   static const String homeHeading = 'متابعة طفلي';
-  static const String cardTitle = 'تقييم طفلي';
-  static const String cardDescription = 'جلسات العلاج والتقرير الشهري';
-
-  static const String pageTitle = 'تقييم طفلي';
   static const String sessionsTitle = 'جلسات العلاج';
   static const String addEvaluation = 'سجّل تقييم الجلسة';
   static const String noSessionsYet = 'لسه مفيش تقييمات جلسات';
+  static const String sessionsHint =
+      'بعد كل جلسة، سجّلوا اشتغلتوا على إيه والطفل عامل إيه. '
+      'هتلاقوا كل التقييمات هنا.';
   static const String previousSessions = 'التقييمات اللي فاتت';
   static const String reportTitle = 'التقرير الشهري';
+  static const String reportNote = 'النجوم والتقدّم في الشهر';
   static const String previousMonth = 'الشهر اللي فات';
   static const String nextMonth = 'الشهر اللي بعده';
   static const String reportLoading = 'بنجهّز التقرير…';

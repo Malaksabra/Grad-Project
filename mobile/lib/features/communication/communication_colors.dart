@@ -36,11 +36,4 @@ class CommunicationColors {
   static const Color background = AppColors.primarySoft;
   static const Color edge = AppColors.cardEdge;
   static const Color text = AppColors.primaryDark;
-
-  // The teddy.
-  static const Color teddyFace = Color(0xFFE8B98A);
-  static const Color teddyEar = Color(0xFFC98E5B);
-  static const Color teddyCheek = Color(0xFFF2A0A0);
-  static const Color teddyEye = Color(0xFF3B2A20);
-  static const Color teddyNose = Color(0xFF5A3A28);
 }

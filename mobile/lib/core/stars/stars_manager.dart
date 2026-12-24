@@ -137,6 +137,14 @@ class StarsManager extends ChangeNotifier {
     return _claimedToday.contains(_unitKey(type, unitId.trim()));
   }
 
+  /// How many units the child finished today: of one [type], or of all of
+  /// them. It starts from zero on a new day.
+  int doneToday([StarUnitType? type]) {
+    if (_trackedDate != _todayKey()) return 0;
+    if (type == null) return _claimedToday.length;
+    return _claimedToday.where((key) => key.startsWith('${type.name}:')).length;
+  }
+
   /// تمنح نجمة واحدة فقط إذا لم تُحتسب هذه الوحدة اليوم ولم يكن المستخدم في وضع معاينة الأهل.
   /// ترجع true لو تم إضافة نجمة جديدة، و false لو كانت مأخوذة اليوم أو غير مسموحة.
   Future<bool> awardStarForUnit({

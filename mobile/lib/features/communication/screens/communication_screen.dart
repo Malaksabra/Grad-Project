@@ -5,6 +5,7 @@ import '../../../shared/widgets/section_hero.dart';
 import '../../../shared/widgets/section_top_bar.dart';
 
 import '../../social_situations/widgets/activity_card.dart';
+import '../../Home/home_progress.dart';
 import '../communication_data.dart';
 import '../communication_models.dart';
 import '../communication_texts.dart';
@@ -17,9 +18,6 @@ class CommunicationScreen extends StatelessWidget {
   const CommunicationScreen({super.key, required this.onBack});
 
   final VoidCallback onBack;
-
-  // Placeholder until the child's real progress is stored.
-  static const int _completedActivities = 0;
 
   static const double _screenPadding = 20;
   static const double _gap = 16;
@@ -36,14 +34,23 @@ class CommunicationScreen extends StatelessWidget {
         child: ListView(
           padding: const EdgeInsets.all(_screenPadding),
           children: [
-            SectionHero(
-              title: CommunicationTexts.sectionTitle,
-              subtitle: CommunicationTexts.progress(
-                completed: _completedActivities,
-                total: communicationActivities.length,
+            ListenableBuilder(
+              listenable: HomeProgress.instance,
+              builder: (context, _) => SectionHero(
+                title: CommunicationTexts.sectionTitle,
+                subtitle: CommunicationTexts.progress(
+                  completed: HomeProgress.instance.completedOf(
+                    HomeSection.communication,
+                  ),
+                  total: HomeProgress.instance.totalOf(
+                    HomeSection.communication,
+                  ),
+                ),
+                art: const SectionArt(SectionArtKind.communication),
+                progress: HomeProgress.instance.shareOf(
+                  HomeSection.communication,
+                ),
               ),
-              art: const SectionArt(SectionArtKind.communication),
-              progress: _completedActivities / communicationActivities.length,
             ),
             const SizedBox(height: _gap + 4),
             SizedBox(

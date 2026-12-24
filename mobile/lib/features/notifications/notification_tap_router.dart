@@ -3,8 +3,9 @@ import 'package:flutter/material.dart';
 import '../../app_shell.dart';
 import '../child_follow_up/logic/home_questionnaires.dart';
 import '../child_follow_up/models/session_evaluation.dart';
-import '../child_follow_up/screens/child_follow_up_screen.dart';
+import '../child_follow_up/screens/child_at_home_screen.dart';
 import '../child_follow_up/screens/home_questionnaire_screen.dart';
+import '../child_follow_up/screens/monthly_report_screen.dart';
 import '../games/screens/games_screen.dart';
 import '../parent_lock/parent_lock_scope.dart';
 import '../parent_lock/require_parent_unlock.dart';
@@ -18,8 +19,8 @@ import 'logic/reminder_planner.dart';
 ///
 /// * next week's game: the games section, where it is chosen;
 /// * a questionnaire: the questionnaire, if it is open now, or else the
-///   follow-up page;
-/// * the monthly report: the follow-up page.
+///   page of the answers before;
+/// * the monthly report: its page.
 class NotificationTapRouter {
   NotificationTapRouter._();
 
@@ -71,10 +72,10 @@ class NotificationTapRouter {
           dateOnly(DateTime.now()),
         );
         return month == null
-            ? const ChildFollowUpScreen()
+            ? const ChildAtHomeScreen()
             : HomeQuestionnaireScreen(month: month);
       case ReminderKind.reportReady:
-        return const ChildFollowUpScreen();
+        return const MonthlyReportScreen();
     }
   }
 

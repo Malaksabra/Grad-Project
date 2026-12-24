@@ -3,7 +3,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:grad_project/features/child_follow_up/follow_up_texts.dart';
 import 'package:grad_project/features/child_follow_up/logic/session_evaluations.dart';
 import 'package:grad_project/features/child_follow_up/models/session_evaluation.dart';
-import 'package:grad_project/features/child_follow_up/screens/child_follow_up_screen.dart';
+import 'package:grad_project/features/child_follow_up/screens/sessions_screen.dart';
 import 'package:grad_project/features/child_follow_up/screens/session_evaluation_screen.dart';
 import 'package:grad_project/features/parent_lock/data/fresh_install_guard.dart';
 import 'package:grad_project/features/parent_lock/parent_lock.dart';
@@ -22,7 +22,7 @@ void main() {
   });
   tearDown(SessionEvaluations.instance.clear);
 
-  final followUpPage = find.byType(ChildFollowUpScreen);
+  final followUpPage = find.byType(SessionsScreen);
   final form = find.byType(SessionEvaluationScreen);
   final lock = find.byType(ParentRelockScreen);
   final pinSheet = find.text(ParentLockTexts.unlockHint);
@@ -50,7 +50,7 @@ void main() {
     tester
         .state<NavigatorState>(find.byType(Navigator))
         .push(
-          MaterialPageRoute<void>(builder: (_) => const ChildFollowUpScreen()),
+          MaterialPageRoute<void>(builder: (_) => const SessionsScreen()),
         );
     await tester.pumpAndSettle();
   }
@@ -144,7 +144,7 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.text('child page'), findsOneWidget);
-    expect(find.byType(ChildFollowUpScreen, skipOffstage: false), findsNothing);
+    expect(find.byType(SessionsScreen, skipOffstage: false), findsNothing);
   });
 
   testWidgets('the fingerprint opens it with no PIN', (tester) async {

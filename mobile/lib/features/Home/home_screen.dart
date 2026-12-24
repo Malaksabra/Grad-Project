@@ -5,12 +5,9 @@ import '../../core/theme/app_colors.dart';
 import '../../core/theme/app_fonts.dart';
 import '../../shared/widgets/parent_card.dart';
 import '../../shared/widgets/section_art.dart';
-import '../child_profile/character/child_friend.dart';
 import '../child_follow_up/follow_up_texts.dart';
 import '../child_follow_up/logic/session_evaluations.dart';
 import '../child_follow_up/models/session_evaluation.dart';
-import '../child_follow_up/questionnaire_texts.dart';
-import '../child_follow_up/screens/child_follow_up_screen.dart';
 import '../child_follow_up/widgets/questionnaire_reminder.dart';
 import '../child_profile/current_child.dart';
 import '../games/logic/games_settings.dart';
@@ -18,6 +15,8 @@ import '../games/widgets/games_home_card.dart';
 import '../parent_lock/parent_lock.dart';
 import '../parent_lock/parent_lock_texts.dart';
 import 'home_progress.dart';
+import 'widgets/child_details_button.dart';
+import 'widgets/follow_up_cards.dart';
 import 'widgets/welcome_card.dart';
 
 /// The parents' home page, read from top to bottom: the greeting, the way to
@@ -55,6 +54,7 @@ class _HomeScreenState extends State<HomeScreen> {
   void initState() {
     super.initState();
     _sessions.load();
+    HomeProgress.instance.load();
     // Told after the frame: the child's page under this one listens to the
     // stars, and it must not be rebuilt while this page is being built.
     WidgetsBinding.instance.addPostFrameCallback(
@@ -76,15 +76,13 @@ class _HomeScreenState extends State<HomeScreen> {
     Navigator.pop(context);
   }
 
-  void _push(Widget page) {
-    Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => page));
-  }
-
   // The parents' area is already unlocked here, so the settings open
   // directly. Deleting all data still asks for the lock again.
-  void _openSettings() => _push(const ParentSettingsScreen());
-
-  void _openFollowUp() => _push(const ChildFollowUpScreen());
+  void _openSettings() {
+    Navigator.of(context).push(
+      MaterialPageRoute<void>(builder: (_) => const ParentSettingsScreen()),
+    );
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -131,7 +129,7 @@ class _HomeScreenState extends State<HomeScreen> {
               children: [
                 Expanded(child: WelcomeCard()),
                 SizedBox(width: 12),
-                ChildFriendFace(size: 72),
+                ChildDetailsButton(),
               ],
             ),
             const SizedBox(height: _gap),
@@ -140,9 +138,7 @@ class _HomeScreenState extends State<HomeScreen> {
             const QuestionnaireReminder(),
             _TodayCard(
               stars: stars.totalStars,
-              doneActivities: HomeSection.values
-                  .map(progress.completedOf)
-                  .fold(0, (sum, done) => sum + done),
+              doneActivities: stars.doneToday(),
             ),
             const SizedBox(height: _gap),
             const _Heading('بيتعلّم إيه'),
@@ -152,6 +148,7 @@ class _HomeScreenState extends State<HomeScreen> {
                 section: section,
                 done: progress.completedOf(section),
                 total: progress.totalOf(section),
+                share: progress.shareOf(section),
                 onTap: widget.onSectionTap == null
                     ? null
                     : () => widget.onSectionTap!(section),
@@ -163,13 +160,11 @@ class _HomeScreenState extends State<HomeScreen> {
             const SizedBox(height: _gap),
             const _Heading(FollowUpTexts.homeHeading),
             const SizedBox(height: _headingGap),
-            _FollowUpGrid(
+            FollowUpCards(
               lastSessionNote: FollowUpTexts.lastSessionLine(
                 _sessions.lastSession?.date,
                 dateOnly(DateTime.now()),
               ),
-              onFollowUpTap: _openFollowUp,
-              onChildTap: _openSettings,
             ),
           ],
         ),
@@ -369,12 +364,16 @@ class _SectionCard extends StatelessWidget {
     required this.section,
     required this.done,
     required this.total,
+    required this.share,
     required this.onTap,
   });
 
   final HomeSection section;
   final int done;
   final int total;
+
+  /// The finished part, from 0 to 1.
+  final double share;
   final VoidCallback? onTap;
 
   static const double _artBox = 84;
@@ -436,7 +435,7 @@ class _SectionCard extends StatelessWidget {
                       child: ClipRRect(
                         borderRadius: BorderRadius.circular(_barHeight),
                         child: LinearProgressIndicator(
-                          value: total == 0 ? 0 : done / total,
+                          value: share,
                           minHeight: _barHeight,
                           backgroundColor: AppColors.track,
                           color: AppColors.secondary,
@@ -457,117 +456,6 @@ class _SectionCard extends StatelessWidget {
           ),
           const SizedBox(width: 6),
           const Icon(Icons.chevron_left_rounded, color: AppColors.primary),
-        ],
-      ),
-    );
-  }
-}
-
-/// Four small cards: sessions, home questions, the monthly report and the
-/// child's details.
-class _FollowUpGrid extends StatelessWidget {
-  const _FollowUpGrid({
-    required this.lastSessionNote,
-    required this.onFollowUpTap,
-    required this.onChildTap,
-  });
-
-  final String lastSessionNote;
-  final VoidCallback onFollowUpTap;
-  final VoidCallback onChildTap;
-
-  static const double _gap = 12;
-
-  @override
-  Widget build(BuildContext context) {
-    final tiles = [
-      _FollowUpTile(
-        title: FollowUpTexts.sessionsTitle,
-        note: lastSessionNote,
-        icon: Icons.assignment_outlined,
-        onTap: onFollowUpTap,
-      ),
-      _FollowUpTile(
-        title: QuestionnaireTexts.sectionTitle,
-        note: 'أسئلة كل شهر',
-        icon: Icons.checklist_rounded,
-        onTap: onFollowUpTap,
-      ),
-      _FollowUpTile(
-        title: FollowUpTexts.reportTitle,
-        note: 'النجوم والتقدّم في الشهر',
-        icon: Icons.bar_chart_rounded,
-        onTap: onFollowUpTap,
-      ),
-      _FollowUpTile(
-        title: 'بيانات طفلي',
-        note: 'الاسم والنوع',
-        icon: Icons.face_outlined,
-        onTap: onChildTap,
-      ),
-    ];
-
-    return Column(
-      children: [
-        for (var row = 0; row < tiles.length; row += 2) ...[
-          if (row > 0) const SizedBox(height: _gap),
-          IntrinsicHeight(
-            child: Row(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                Expanded(child: tiles[row]),
-                const SizedBox(width: _gap),
-                Expanded(child: tiles[row + 1]),
-              ],
-            ),
-          ),
-        ],
-      ],
-    );
-  }
-}
-
-class _FollowUpTile extends StatelessWidget {
-  const _FollowUpTile({
-    required this.title,
-    required this.note,
-    required this.icon,
-    required this.onTap,
-  });
-
-  final String title;
-  final String note;
-  final IconData icon;
-  final VoidCallback onTap;
-
-  @override
-  Widget build(BuildContext context) {
-    final textTheme = Theme.of(context).textTheme;
-    return ParentCard(
-      onTap: onTap,
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          SoftIconBox(
-            size: 44,
-            child: Icon(icon, color: AppColors.primary, size: 24),
-          ),
-          const SizedBox(height: 12),
-          Text(
-            title,
-            style: textTheme.titleSmall?.copyWith(
-              fontWeight: FontWeight.w600,
-              color: AppColors.text,
-            ),
-          ),
-          const SizedBox(height: 4),
-          Text(
-            note,
-            style: textTheme.bodySmall?.copyWith(
-              height: 1.5,
-              color: AppColors.mutedText,
-            ),
-          ),
         ],
       ),
     );

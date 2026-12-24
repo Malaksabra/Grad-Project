@@ -1,4 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
+import 'package:grad_project/core/stars/stars_manager.dart';
 import 'package:grad_project/features/Home/home_progress.dart';
 import 'package:grad_project/features/child_follow_up/logic/home_questionnaires.dart';
 import 'package:grad_project/features/child_follow_up/logic/session_evaluations.dart';
@@ -23,7 +24,11 @@ void main() {
         ratings: const {SessionSkill.socialSkills: SkillRating.improved},
       ),
     );
-    HomeProgress.instance.markStepCompleted(HomeSection.communication);
+    await StarsManager.instance.awardStarForUnit(
+      type: StarUnitType.signSituation,
+      unitId: 'sign_0',
+    );
+    expect(HomeProgress.instance.completedOf(HomeSection.communication), 1);
 
     await HomeQuestionnaires.instance.save(
       HomeQuestionnaire(
