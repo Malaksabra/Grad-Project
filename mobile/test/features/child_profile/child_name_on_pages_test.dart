@@ -68,16 +68,20 @@ void main() {
     expect(find.textContaining('أهلاً يا ملك!'), findsOneWidget);
   });
 
-  testWidgets('the parents page shows the name and follows an edit', (
+  testWidgets('the parents page greets the parents, not the child', (
     tester,
   ) async {
     CurrentChild.instance.value = boy;
     await pumpPage(tester, const Scaffold(body: WelcomeCard()));
-    expect(find.text('أهلاً يا بيتر!'), findsOneWidget);
+    expect(find.text('أهلاً بيكم!'), findsOneWidget);
+    expect(find.text('ده ملخّص يوم بيتر.'), findsOneWidget);
 
     CurrentChild.instance.value = girl;
     await tester.pump();
+    expect(find.text('ده ملخّص يوم ملك.'), findsOneWidget);
 
-    expect(find.text('أهلاً يا ملك!'), findsOneWidget);
+    CurrentChild.instance.value = const ChildProfile(gender: ChildGender.girl);
+    await tester.pump();
+    expect(find.text('ده ملخّص يوم طفلتكم.'), findsOneWidget);
   });
 }

@@ -1,11 +1,10 @@
 import 'package:flutter/material.dart';
 
 import '../child_profile_texts.dart';
-import '../current_child.dart';
 import '../data/child_profile_storage.dart';
 import '../data/shared_preferences_child_profile_storage.dart';
+import '../edit_child_profile.dart';
 import '../models/child_profile.dart';
-import '../screens/child_profile_setup_screen.dart';
 
 /// A row for the parents' settings: shows the child's gender and name, and
 /// opens the questions to change them.
@@ -37,19 +36,12 @@ class _ChildProfileTileState extends State<ChildProfileTile> {
   }
 
   Future<void> _edit() async {
-    final edited = await Navigator.of(context).push<ChildProfile>(
-      MaterialPageRoute(
-        builder: (pageContext) => ChildProfileSetupScreen(
-          storage: _storage,
-          initialProfile:
-              _profile ?? const ChildProfile(gender: ChildGender.boy),
-          onDone: (profile) => Navigator.of(pageContext).pop(profile),
-        ),
-      ),
+    final edited = await editChildProfile(
+      context,
+      profile: _profile,
+      storage: _storage,
     );
-    if (edited == null) return;
-    CurrentChild.instance.value = edited;
-    if (mounted) setState(() => _profile = edited);
+    if (edited != null && mounted) setState(() => _profile = edited);
   }
 
   String get _summary {

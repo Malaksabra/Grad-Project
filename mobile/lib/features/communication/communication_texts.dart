@@ -76,7 +76,7 @@ class CommunicationTexts {
   static const String breatheIn = 'ناخد نفس طويل...';
   static const String breatheOut = 'ونطلّعه بالراحة...';
   static const String calmGuidance =
-      'نتنفس بالراحة مع الدبدوب: ناخد نفس طويل، ونطلّعه بالراحة.';
+      'نتنفس بالراحة مع بعض: ناخد نفس طويل، ونطلّعه بالراحة.';
   static const String holdToClose = 'ماما: اضغطي ضغطة طويلة للإغلاق';
 
   static const String mama = 'ماما!';
@@ -85,7 +85,7 @@ class CommunicationTexts {
   static String callMama(String sentence) => '$mama\n$sentence';
 
   static String progress({required int completed, required int total}) {
-    return 'خلّصت $completed من $total';
+    return 'خلّصت $completed من $total إشارات النهارده';
   }
 
   // Signs page.

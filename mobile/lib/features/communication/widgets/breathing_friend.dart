@@ -1,22 +1,22 @@
 import 'package:flutter/material.dart';
 
+import '../../child_profile/character/child_friend.dart';
 import '../communication_colors.dart';
 import '../communication_texts.dart';
-import 'teddy_face.dart';
 
-/// The teddy breathes slowly and the child breathes with it: it grows while
-/// breathing in and shrinks while breathing out.
-class BreathingTeddy extends StatefulWidget {
-  const BreathingTeddy({super.key});
+/// The child's friend, a boy or a girl, breathes slowly and the child breathes
+/// along: the picture grows while breathing in and shrinks while breathing out.
+class BreathingFriend extends StatefulWidget {
+  const BreathingFriend({super.key});
 
   /// One breath in, or one breath out.
   static const Duration halfBreath = Duration(seconds: 4);
 
   @override
-  State<BreathingTeddy> createState() => _BreathingTeddyState();
+  State<BreathingFriend> createState() => _BreathingFriendState();
 }
 
-class _BreathingTeddyState extends State<BreathingTeddy>
+class _BreathingFriendState extends State<BreathingFriend>
     with SingleTickerProviderStateMixin {
   static const double _size = 160;
   static const double _smallScale = 0.75;
@@ -24,8 +24,8 @@ class _BreathingTeddyState extends State<BreathingTeddy>
 
   late final AnimationController _breath = AnimationController(
     vsync: this,
-    duration: BreathingTeddy.halfBreath,
-    // With "remove animations" on, the teddy stays still but the words must
+    duration: BreathingFriend.halfBreath,
+    // With "remove animations" on, the friend stays still but the words must
     // keep their slow pace.
     animationBehavior: AnimationBehavior.preserve,
   )..repeat(reverse: true);
@@ -44,11 +44,11 @@ class _BreathingTeddyState extends State<BreathingTeddy>
   @override
   Widget build(BuildContext context) {
     final isCalm = MediaQuery.disableAnimationsOf(context);
-    const teddy = SizedBox.square(dimension: _size, child: TeddyFace());
+    const friend = ChildFriendFace(size: _size);
 
     return Column(
       children: [
-        if (isCalm) teddy else ScaleTransition(scale: _scale, child: teddy),
+        if (isCalm) friend else ScaleTransition(scale: _scale, child: friend),
         const SizedBox(height: _gap),
         AnimatedBuilder(
           animation: _breath,

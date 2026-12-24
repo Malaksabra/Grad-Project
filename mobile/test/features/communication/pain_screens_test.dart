@@ -9,7 +9,7 @@ import 'package:grad_project/features/communication/screens/pain_screens.dart';
 import 'package:grad_project/features/communication/services/mama_call.dart';
 import 'package:grad_project/features/communication/services/speech_service.dart';
 import 'package:grad_project/features/communication/widgets/action_buttons.dart';
-import 'package:grad_project/features/communication/widgets/breathing_teddy.dart';
+import 'package:grad_project/features/communication/widgets/breathing_friend.dart';
 import 'package:grad_project/features/communication/widgets/hold_to_close_button.dart';
 
 class FakeSpeech implements SpeechService {
@@ -85,7 +85,7 @@ void main() {
     await tester.pumpAndSettle();
   }
 
-  // The teddy never stops breathing, so pumpAndSettle cannot be used here.
+  // The friend never stops breathing, so pumpAndSettle cannot be used here.
   Future<void> callMama(WidgetTester tester) async {
     await pick(tester, 'وشي', 'راسي');
     await tapVisible(tester, find.text(CommunicationTexts.tellMama));
@@ -140,7 +140,7 @@ void main() {
     final call = CommunicationTexts.callMama('راسي بتوجعني كتير');
     int calls() => speech.spoken.where((text) => text == call).length;
 
-    expect(find.byType(BreathingTeddy), findsOneWidget);
+    expect(find.byType(BreathingFriend), findsOneWidget);
     expect(calls(), 1);
     await tester.pump(MamaCall.repeatEvery);
     expect(calls(), 2);
@@ -192,7 +192,7 @@ void main() {
     await callMama(tester);
     expect(find.text(CommunicationTexts.breatheIn), findsOneWidget);
 
-    await tester.pump(BreathingTeddy.halfBreath);
+    await tester.pump(BreathingFriend.halfBreath);
     expect(find.text(CommunicationTexts.breatheOut), findsOneWidget);
   });
 

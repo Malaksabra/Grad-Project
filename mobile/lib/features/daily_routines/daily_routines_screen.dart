@@ -5,43 +5,22 @@ import '../../shared/widgets/section_art.dart';
 import '../../shared/widgets/section_hero.dart';
 import '../../shared/widgets/section_top_bar.dart';
 import '../social_situations/widgets/activity_card.dart';
-import 'data/routine_progress_storage.dart';
+import '../Home/home_progress.dart';
 import 'routine_details_screen.dart'; // استيراد صفحة تفاصيل الروتين
-import 'routine_model.dart';
 import 'self_reliance_categories_screen.dart'; // استيراد صفحة أنشطة أعتمد على نفسي
 
-class DailyRoutinesScreen extends StatefulWidget {
+class DailyRoutinesScreen extends StatelessWidget {
   const DailyRoutinesScreen({super.key, required this.onBack});
 
   /// بيرجّع المستخدم لتاب الرئيسية (بييجي من AppShell).
   final VoidCallback onBack;
 
-  @override
-  State<DailyRoutinesScreen> createState() => _DailyRoutinesScreenState();
-}
-
-class _DailyRoutinesScreenState extends State<DailyRoutinesScreen> {
   static const double _baseCardHeight = 220;
-
-  int _doneRoutines = 0;
-
-  @override
-  void initState() {
-    super.initState();
-    _loadProgress();
-  }
-
-  /// How many morning routines the child finished today.
-  Future<void> _loadProgress() async {
-    final progress = await const SharedPreferencesRoutineProgressStorage()
-        .readToday();
-    if (!mounted) return;
-    setState(() => _doneRoutines = progress.completedRoutines.length);
-  }
 
   @override
   Widget build(BuildContext context) {
-    final total = morningRoutinesData.length;
+    final progress = HomeProgress.instance;
+    const section = HomeSection.dailyRoutine;
     final cardHeight = MediaQuery.textScalerOf(context).scale(_baseCardHeight);
 
     return Scaffold(
@@ -49,17 +28,22 @@ class _DailyRoutinesScreenState extends State<DailyRoutinesScreen> {
         child: Column(
           children: [
             // شريط علوي مشترك: زر الرجوع للرئيسية
-            SectionTopBar(onBack: widget.onBack),
+            SectionTopBar(onBack: onBack),
             Expanded(
               child: SingleChildScrollView(
                 padding: const EdgeInsets.fromLTRB(20, 8, 20, 28),
                 child: Column(
                   children: [
-                    SectionHero(
-                      title: 'الروتين اليومي',
-                      subtitle: 'أنجزت $_doneRoutines من $total روتين النهارده',
-                      art: const SectionArt(SectionArtKind.routine),
-                      progress: _doneRoutines / total,
+                    ListenableBuilder(
+                      listenable: progress,
+                      builder: (context, _) => SectionHero(
+                        title: 'الروتين اليومي',
+                        subtitle:
+                            'أنجزت ${progress.completedOf(section)} من '
+                            '${progress.totalOf(section)} نشاط النهارده',
+                        art: const SectionArt(SectionArtKind.routine),
+                        progress: progress.shareOf(section),
+                      ),
                     ),
                     const SizedBox(height: 20),
                     SizedBox(
@@ -71,15 +55,14 @@ class _DailyRoutinesScreenState extends State<DailyRoutinesScreen> {
                             child: _RoutineCard(
                               title: 'الروتين اليومي',
                               art: SectionArtKind.daySteps,
-                              onTap: () async {
-                                await Navigator.push(
+                              onTap: () {
+                                Navigator.push(
                                   context,
                                   MaterialPageRoute(
                                     builder: (context) =>
                                         const RoutineDetailsScreen(),
                                   ),
                                 );
-                                await _loadProgress();
                               },
                             ),
                           ),

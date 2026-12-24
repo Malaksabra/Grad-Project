@@ -7,10 +7,10 @@ import '../communication_texts.dart';
 import '../services/mama_call.dart';
 import '../services/speech_service.dart';
 import '../widgets/action_buttons.dart';
-import '../widgets/breathing_teddy.dart';
+import '../widgets/breathing_friend.dart';
 import '../widgets/hold_to_close_button.dart';
 
-/// Calls mama until she comes, while the child breathes with the teddy
+/// Calls mama until she comes, while the child breathes with a friend
 /// (requirements 6.2 and 6.3). Only a long press closes it.
 class PainCallScreen extends StatefulWidget {
   const PainCallScreen({
@@ -88,7 +88,7 @@ class _PainCallScreenState extends State<PainCallScreen> {
                           ),
                         ),
                         const SizedBox(height: _gap),
-                        const BreathingTeddy(),
+                        const BreathingFriend(),
                         const SizedBox(height: _gap),
                         SoundButton(
                           onPressed: () =>

@@ -19,7 +19,7 @@ class QuestionnaireTexts {
   static const String inviteStart = 'نبدأ دلوقتي';
   static const String inviteLater = 'بعدين';
   static const String inviteWhere =
-      'هتلاقوا الأسئلة في أي وقت في صفحة الأهل، في «تقييم طفلي».';
+      'هتلاقوا الأسئلة في أي وقت في صفحة الأهل، في «طفلي في البيت».';
   static const GenderedText reminder = GenderedText(
     boy: 'لسه ماجاوبتوش على أسئلة البداية. 4 دقايق نعرف فيهم طفلك عامل إيه.',
     girl: 'لسه ماجاوبتوش على أسئلة البداية. 4 دقايق نعرف فيهم طفلتك عاملة إيه.',
@@ -28,8 +28,9 @@ class QuestionnaireTexts {
   static String monthReminder(String month) =>
       'أسئلة $month جاهزة. 4 دقايق نشوف فيهم إيه اللي اتغيّر.';
 
-  // On the follow-up page.
+  // On the page of the questions, and its card on the parents' Home.
   static const String sectionTitle = 'طفلي في البيت';
+  static const String cardNote = 'أسئلة كل شهر';
   static const GenderedText firstTime = GenderedText(
     boy:
         'جاوبوا أول مرة عشان نعرف نقطة البداية، وبعدها كل آخر شهر نشوف إيه اللي اتغيّر في حياته.',

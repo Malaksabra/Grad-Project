@@ -19,6 +19,9 @@ enum SectionArtKind {
   takingTurns,
   sharing,
   feelings,
+  sessions,
+  childAtHome,
+  report,
 }
 
 /// One section drawing. It has no background of its own.
@@ -55,6 +58,8 @@ class _SectionArtPainter extends CustomPainter {
   static const Color _tealLight = AppColors.primaryRing;
   static const Color _gold = AppColors.secondary;
   static const Color _goldLight = AppColors.rewardRing;
+  // Warm white, so it shows on a white box too.
+  static const Color _paper = AppColors.rewardSoft;
   static const Color _skin = Color(0xFFF3D3B3);
   static const Color _skinShade = Color(0xFFE5BA92);
   static const Color _hairDark = Color(0xFF5B4032);
@@ -87,6 +92,12 @@ class _SectionArtPainter extends CustomPainter {
         _sharing(canvas);
       case SectionArtKind.feelings:
         _feelings(canvas);
+      case SectionArtKind.sessions:
+        _sessions(canvas);
+      case SectionArtKind.childAtHome:
+        _childAtHome(canvas);
+      case SectionArtKind.report:
+        _report(canvas);
     }
   }
 
@@ -397,6 +408,102 @@ class _SectionArtPainter extends CustomPainter {
       Paint()..color = _teal,
     );
     _heart(canvas, const Offset(82, 78), 9, _teal);
+  }
+
+  // The specialist talks with the child, who answers with a star.
+  void _sessions(Canvas canvas) {
+    canvas
+      ..save()
+      ..clipRect(const Rect.fromLTWH(0, 0, 100, 92));
+    // Her long hair, behind her.
+    _box(canvas, 10, 28, 44, 42, 19, _hairDark);
+    _friend(canvas, const Offset(32, 40), _teal, _hairDark);
+    canvas
+      ..save()
+      ..translate(74, 66)
+      ..scale(0.78);
+    _friend(canvas, Offset.zero, _gold, const Color(0xFF3C2C24));
+    canvas
+      ..restore()
+      ..restore();
+    _box(canvas, 58, 6, 36, 29, 11, _tealLight);
+    _triangle(canvas, const [
+      Offset(68, 32),
+      Offset(80, 32),
+      Offset(75, 42),
+    ], _tealLight);
+    _star(canvas, const Offset(76, 20.5), 9.5, _gold);
+  }
+
+  // A home with a heart in it.
+  void _childAtHome(Canvas canvas) {
+    _box(canvas, 66, 14, 11, 26, 3, _tealDark);
+    _box(canvas, 19, 42, 62, 48, 7, _paper);
+    canvas.drawPath(
+      Path()
+        ..moveTo(12, 47)
+        ..lineTo(50, 15)
+        ..lineTo(88, 47),
+      Paint()
+        ..color = _teal
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = 11
+        ..strokeCap = StrokeCap.round
+        ..strokeJoin = StrokeJoin.round,
+    );
+    _triangle(canvas, const [
+      Offset(50, 22),
+      Offset(78, 46),
+      Offset(22, 46),
+    ], _paper);
+    _heart(canvas, const Offset(50, 45), 10, _gold);
+    _box(canvas, 41, 64, 18, 26, 6, _teal);
+    _circle(canvas, const Offset(54.5, 78), 1.8, _goldLight);
+    for (final x in const [25.5, 64.5]) {
+      _box(canvas, x, 64, 10, 11, 3, _tealLight);
+    }
+    _line(canvas, const Offset(10, 91), const Offset(90, 91), _tealLight, 4);
+  }
+
+  // A page with bars that go up to a star.
+  void _report(Canvas canvas) {
+    _box(canvas, 14, 10, 72, 82, 12, _paper);
+    _box(canvas, 23, 20, 28, 6, 3, _tealLight);
+    _box(canvas, 23, 31, 18, 5, 2.5, AppColors.track);
+    for (final (x, top, color) in const [
+      (24.0, 63.0, _tealLight),
+      (38.0, 54.0, _goldLight),
+      (52.0, 45.0, _gold),
+      (66.0, 36.0, _teal),
+    ]) {
+      _box(canvas, x, top, 10, 80 - top, 4, color);
+    }
+    _line(canvas, const Offset(23, 83), const Offset(77, 83), _tealDark, 3);
+    _star(canvas, const Offset(71, 23), 9.5, _gold);
+  }
+
+  void _star(Canvas canvas, Offset center, double r, Color color) {
+    final path = Path();
+    for (var i = 0; i < 10; i++) {
+      final angle = -math.pi / 2 + i * math.pi / 5;
+      final reach = i.isEven ? r : r * 0.52;
+      final point = center + Offset(math.cos(angle), math.sin(angle)) * reach;
+      i == 0
+          ? path.moveTo(point.dx, point.dy)
+          : path.lineTo(point.dx, point.dy);
+    }
+    path.close();
+    canvas
+      ..drawPath(path, Paint()..color = color)
+      // Soft corners.
+      ..drawPath(
+        path,
+        Paint()
+          ..color = color
+          ..style = PaintingStyle.stroke
+          ..strokeWidth = r * 0.28
+          ..strokeJoin = StrokeJoin.round,
+      );
   }
 
   void _check(Canvas canvas, Offset center, Color color) {

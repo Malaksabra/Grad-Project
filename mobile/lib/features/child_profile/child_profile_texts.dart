@@ -10,6 +10,14 @@ class ChildProfileTexts {
     return 'أهلاً يا ${profile?.name ?? hero}!';
   }
 
+  /// On the parents' page. The app never asks for the parent's own name.
+  static const String parentsGreeting = 'أهلاً بيكم!';
+
+  static String daySummary(ChildProfile? profile) {
+    final child = profile?.gender == ChildGender.girl ? 'طفلتكم' : 'طفلكم';
+    return 'ده ملخّص يوم ${profile?.name ?? child}.';
+  }
+
   static String step({required int number, required int total}) {
     return 'سؤال $number من $total';
   }

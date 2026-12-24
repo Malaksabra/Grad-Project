@@ -12,7 +12,7 @@ import '../models/child_profile.dart';
 /// name (optional). [onDone] runs after the answers are saved.
 ///
 /// With [initialProfile] it edits saved answers instead, from the parents'
-/// settings: the answers start filled in and there is a back arrow.
+/// area: both answers are on one page, filled in, with a back arrow.
 class ChildProfileSetupScreen extends StatefulWidget {
   const ChildProfileSetupScreen({
     super.key,
@@ -58,7 +58,8 @@ class _ChildProfileSetupScreenState extends State<ChildProfileSetupScreen> {
   void _pickGender(ChildGender gender) {
     setState(() {
       _gender = gender;
-      _isOnNameStep = true;
+      // Both answers are already on the page when editing.
+      _isOnNameStep = !widget.isEditing;
     });
   }
 
@@ -93,19 +94,32 @@ class _ChildProfileSetupScreenState extends State<ChildProfileSetupScreen> {
         child: ListView(
           padding: const EdgeInsets.fromLTRB(24, 16, 24, 32),
           children: [
-            _StepBar(step: step, total: _stepCount),
-            const SizedBox(height: 24),
-            if (!widget.isEditing)
+            if (widget.isEditing) ...[
+              const _Heading(ChildProfileTexts.genderQuestion),
+              const SizedBox(height: 16),
+              _genderCards(),
+              const SizedBox(height: 28),
+              _nameHeading(context),
+              const SizedBox(height: 14),
+              _nameField(),
+              const SizedBox(height: 24),
+              _saveButton(ChildProfileTexts.save),
+            ] else ...[
+              _StepBar(step: step, total: _stepCount),
+              const SizedBox(height: 24),
               Text(
                 ChildProfileTexts.welcome,
                 textAlign: TextAlign.center,
                 style: _bodyStyle(context, color: AppColors.primary),
               ),
-            const SizedBox(height: 20),
-            AnimatedSwitcher(
-              duration: _switchDuration,
-              child: _isOnNameStep ? _nameStep(context) : _genderStep(context),
-            ),
+              const SizedBox(height: 20),
+              AnimatedSwitcher(
+                duration: _switchDuration,
+                child: _isOnNameStep
+                    ? _nameStep(context)
+                    : _genderStep(context),
+              ),
+            ],
           ],
         ),
       ),
@@ -125,27 +139,7 @@ class _ChildProfileSetupScreenState extends State<ChildProfileSetupScreen> {
           style: _bodyStyle(context),
         ),
         const SizedBox(height: 24),
-        Row(
-          children: [
-            Expanded(
-              child: _GenderCard(
-                gender: ChildGender.boy,
-                label: ChildProfileTexts.boy,
-                isSelected: _gender == ChildGender.boy,
-                onTap: () => _pickGender(ChildGender.boy),
-              ),
-            ),
-            const SizedBox(width: 16),
-            Expanded(
-              child: _GenderCard(
-                gender: ChildGender.girl,
-                label: ChildProfileTexts.girl,
-                isSelected: _gender == ChildGender.girl,
-                onTap: () => _pickGender(ChildGender.girl),
-              ),
-            ),
-          ],
-        ),
+        _genderCards(),
         const SizedBox(height: 24),
         Container(
           padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
@@ -184,85 +178,11 @@ class _ChildProfileSetupScreenState extends State<ChildProfileSetupScreen> {
           ),
         ),
         const SizedBox(height: 12),
-        Row(
-          mainAxisAlignment: MainAxisAlignment.center,
-          children: [
-            const Flexible(child: _Heading(ChildProfileTexts.nameQuestion)),
-            const SizedBox(width: 8),
-            Container(
-              padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 2),
-              decoration: BoxDecoration(
-                color: HomeStyle.badgeBorder,
-                borderRadius: BorderRadius.circular(12),
-              ),
-              child: Text(
-                ChildProfileTexts.optional,
-                style: _bodyStyle(context).copyWith(fontSize: 13),
-              ),
-            ),
-          ],
-        ),
+        _nameHeading(context),
         const SizedBox(height: 20),
-        TextField(
-          controller: _name,
-          maxLength: _maxNameLength,
-          textAlign: TextAlign.center,
-          textInputAction: TextInputAction.done,
-          onSubmitted: (_) => _finish(withName: true),
-          style: const TextStyle(
-            fontFamily: HomeStyle.bodyFont,
-            fontSize: 20,
-            color: HomeStyle.primaryText,
-          ),
-          decoration: InputDecoration(
-            hintText: ChildProfileTexts.nameHint,
-            counterText: '',
-            filled: true,
-            fillColor: Colors.white,
-            contentPadding: const EdgeInsets.symmetric(vertical: 18),
-            border: OutlineInputBorder(
-              borderRadius: BorderRadius.circular(20),
-              borderSide: const BorderSide(
-                color: HomeStyle.badgeBorder,
-                width: 2,
-              ),
-            ),
-            enabledBorder: OutlineInputBorder(
-              borderRadius: BorderRadius.circular(20),
-              borderSide: const BorderSide(
-                color: HomeStyle.badgeBorder,
-                width: 2,
-              ),
-            ),
-            focusedBorder: OutlineInputBorder(
-              borderRadius: BorderRadius.circular(20),
-              borderSide: BorderSide(color: AppColors.primary, width: 2),
-            ),
-          ),
-        ),
+        _nameField(),
         const SizedBox(height: 24),
-        SizedBox(
-          height: 56,
-          child: FilledButton(
-            onPressed: _isSaving ? null : () => _finish(withName: true),
-            style: FilledButton.styleFrom(
-              backgroundColor: AppColors.primary,
-              shape: RoundedRectangleBorder(
-                borderRadius: BorderRadius.circular(20),
-              ),
-            ),
-            child: Text(
-              widget.isEditing
-                  ? ChildProfileTexts.save
-                  : ChildProfileTexts.start,
-              style: const TextStyle(
-                fontFamily: HomeStyle.headingFont,
-                fontSize: 20,
-                fontWeight: FontWeight.w700,
-              ),
-            ),
-          ),
-        ),
+        _saveButton(ChildProfileTexts.start),
         const SizedBox(height: 8),
         Row(
           mainAxisAlignment: MainAxisAlignment.spaceBetween,
@@ -274,15 +194,115 @@ class _ChildProfileSetupScreenState extends State<ChildProfileSetupScreen> {
               icon: const Icon(Icons.arrow_back_rounded),
               label: const Text(ChildProfileTexts.back),
             ),
-            // When editing, clearing the box removes the name instead.
-            if (!widget.isEditing)
-              TextButton(
-                onPressed: _isSaving ? null : () => _finish(withName: false),
-                child: const Text(ChildProfileTexts.skip),
-              ),
+            TextButton(
+              onPressed: _isSaving ? null : () => _finish(withName: false),
+              child: const Text(ChildProfileTexts.skip),
+            ),
           ],
         ),
       ],
+    );
+  }
+
+  Widget _genderCards() {
+    return Row(
+      children: [
+        Expanded(
+          child: _GenderCard(
+            gender: ChildGender.boy,
+            label: ChildProfileTexts.boy,
+            isSelected: _gender == ChildGender.boy,
+            onTap: () => _pickGender(ChildGender.boy),
+          ),
+        ),
+        const SizedBox(width: 16),
+        Expanded(
+          child: _GenderCard(
+            gender: ChildGender.girl,
+            label: ChildProfileTexts.girl,
+            isSelected: _gender == ChildGender.girl,
+            onTap: () => _pickGender(ChildGender.girl),
+          ),
+        ),
+      ],
+    );
+  }
+
+  Widget _nameHeading(BuildContext context) {
+    return Row(
+      mainAxisAlignment: MainAxisAlignment.center,
+      children: [
+        const Flexible(child: _Heading(ChildProfileTexts.nameQuestion)),
+        const SizedBox(width: 8),
+        Container(
+          padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 2),
+          decoration: BoxDecoration(
+            color: HomeStyle.badgeBorder,
+            borderRadius: BorderRadius.circular(12),
+          ),
+          child: Text(
+            ChildProfileTexts.optional,
+            style: _bodyStyle(context).copyWith(fontSize: 13),
+          ),
+        ),
+      ],
+    );
+  }
+
+  Widget _nameField() {
+    return TextField(
+      controller: _name,
+      maxLength: _maxNameLength,
+      textAlign: TextAlign.center,
+      textInputAction: TextInputAction.done,
+      onSubmitted: (_) => _finish(withName: true),
+      style: const TextStyle(
+        fontFamily: HomeStyle.bodyFont,
+        fontSize: 20,
+        color: HomeStyle.primaryText,
+      ),
+      decoration: InputDecoration(
+        hintText: ChildProfileTexts.nameHint,
+        counterText: '',
+        filled: true,
+        fillColor: Colors.white,
+        contentPadding: const EdgeInsets.symmetric(vertical: 18),
+        border: OutlineInputBorder(
+          borderRadius: BorderRadius.circular(20),
+          borderSide: const BorderSide(color: HomeStyle.badgeBorder, width: 2),
+        ),
+        enabledBorder: OutlineInputBorder(
+          borderRadius: BorderRadius.circular(20),
+          borderSide: const BorderSide(color: HomeStyle.badgeBorder, width: 2),
+        ),
+        focusedBorder: OutlineInputBorder(
+          borderRadius: BorderRadius.circular(20),
+          borderSide: BorderSide(color: AppColors.primary, width: 2),
+        ),
+      ),
+    );
+  }
+
+  Widget _saveButton(String label) {
+    return SizedBox(
+      height: 56,
+      child: FilledButton(
+        onPressed: _isSaving ? null : () => _finish(withName: true),
+        style: FilledButton.styleFrom(
+          backgroundColor: AppColors.primary,
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(20),
+          ),
+        ),
+        child: Text(
+          label,
+          style: const TextStyle(
+            fontFamily: HomeStyle.headingFont,
+            fontSize: 20,
+            fontWeight: FontWeight.w700,
+          ),
+        ),
+      ),
     );
   }
 

@@ -5,9 +5,8 @@ import 'package:grad_project/core/theme/app_theme.dart';
 import 'package:grad_project/features/child_follow_up/logic/home_questionnaires.dart';
 import 'package:grad_project/features/child_follow_up/models/home_questionnaire.dart';
 import 'package:grad_project/features/child_follow_up/questionnaire_texts.dart';
-import 'package:grad_project/features/child_follow_up/screens/child_follow_up_screen.dart';
+import 'package:grad_project/features/child_follow_up/screens/child_at_home_screen.dart';
 import 'package:grad_project/features/child_follow_up/screens/home_questionnaire_screen.dart';
-import 'package:grad_project/features/child_follow_up/widgets/questionnaire_panel.dart';
 import 'package:grad_project/features/child_follow_up/widgets/questionnaire_reminder.dart';
 import 'package:grad_project/features/child_profile/current_child.dart';
 import 'package:grad_project/features/child_profile/models/child_profile.dart';
@@ -98,7 +97,7 @@ void main() {
   }
 
   testWidgets('the first time saves the starting point', (tester) async {
-    await pumpPage(tester, const ChildFollowUpScreen());
+    await pumpPage(tester, const ChildAtHomeScreen());
     expect(find.text(QuestionnaireTexts.sectionTitle), findsOneWidget);
 
     await tapText(tester, find.text(QuestionnaireTexts.start));
@@ -139,7 +138,7 @@ void main() {
   testWidgets('leaving in the middle asks first and saves nothing', (
     tester,
   ) async {
-    await pumpPage(tester, const ChildFollowUpScreen());
+    await pumpPage(tester, const ChildAtHomeScreen());
     await tapText(tester, find.text(QuestionnaireTexts.start));
     await answerSkill(tester, HomeSkill.values.first);
 
@@ -186,15 +185,11 @@ void main() {
     await saved.save(answered('2', DateTime(2026, 12, 28), 1));
     await pumpPage(
       tester,
-      Scaffold(
-        body: SingleChildScrollView(
-          child: QuestionnairePanel(today: DateTime(2026, 12, 29)),
-        ),
-      ),
+      ChildAtHomeScreen(today: DateTime(2026, 12, 29)),
       size: const Size(400, 2400),
     );
 
-    await tester.tap(find.byIcon(Icons.chevron_right_rounded).first);
+    await tester.tap(find.byIcon(Icons.chevron_left_rounded).first);
     await tester.pumpAndSettle();
     final labels = AnswerScale.focusTime.labels;
     expect(find.text(labels[1]), findsOneWidget);
@@ -232,17 +227,11 @@ void main() {
   testWidgets('it opens again at the end of the month', (tester) async {
     await saved.save(answered('1', DateTime(2026, 12, 10), 0));
 
-    await pumpPage(
-      tester,
-      Scaffold(body: QuestionnairePanel(today: DateTime(2026, 12, 20))),
-    );
+    await pumpPage(tester, ChildAtHomeScreen(today: DateTime(2026, 12, 20)));
     expect(find.text(QuestionnaireTexts.start), findsNothing);
 
     await tester.pumpWidget(const SizedBox());
-    await pumpPage(
-      tester,
-      Scaffold(body: QuestionnairePanel(today: DateTime(2026, 12, 25))),
-    );
+    await pumpPage(tester, ChildAtHomeScreen(today: DateTime(2026, 12, 25)));
     expect(find.text(QuestionnaireTexts.start), findsOneWidget);
   });
 
