@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:grad_project/features/Home/child_map/child_place.dart';
+import 'package:grad_project/features/Home/child_map/place_art.dart';
 import 'package:grad_project/features/child_profile/current_child.dart';
 import 'package:grad_project/features/child_profile/models/child_profile.dart';
 import 'package:grad_project/features/parents_tour/parents_tour_pages.dart';
@@ -53,14 +55,13 @@ void main() {
     expect(find.text(ParentsTourTexts.welcomeTitle), findsOneWidget);
   });
 
-  testWidgets('the child page shows a drawing of its circles', (tester) async {
+  testWidgets('the child page shows a drawing of its places', (tester) async {
     await pumpTour(tester);
 
     await tapNext(tester);
 
     expect(find.byType(Image), findsNothing);
-    expect(find.byIcon(Icons.sports_esports_outlined), findsOneWidget);
-    expect(find.byIcon(Icons.menu_book_rounded), findsOneWidget);
+    expect(find.byType(PlaceArt), findsNWidgets(ChildPlace.values.length));
   });
 
   testWidgets('the last page shows the phone going to the boy', (tester) async {

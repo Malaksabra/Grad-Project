@@ -3,6 +3,7 @@ import 'dart:math' as math;
 import 'package:flutter/material.dart';
 
 import '../../core/theme/app_colors.dart';
+import '../../features/child_profile/character/drawing.dart';
 
 /// The small drawings of the app's sections. All of them share the same
 /// flat style and the app's own colors, so they look like one family.
@@ -22,6 +23,7 @@ enum SectionArtKind {
   sessions,
   childAtHome,
   report,
+  stories,
 }
 
 /// One section drawing. It has no background of its own.
@@ -98,6 +100,8 @@ class _SectionArtPainter extends CustomPainter {
         _childAtHome(canvas);
       case SectionArtKind.report:
         _report(canvas);
+      case SectionArtKind.stories:
+        _stories(canvas);
     }
   }
 
@@ -480,6 +484,25 @@ class _SectionArtPainter extends CustomPainter {
     }
     _line(canvas, const Offset(23, 83), const Offset(77, 83), _tealDark, 3);
     _star(canvas, const Offset(71, 23), 9.5, _gold);
+  }
+
+  // An open book with a star on its page.
+  void _stories(Canvas canvas) {
+    canvas
+      ..fill(
+        'M50 30C38 20 22 19 8 23V79C22 75 38 77 50 87C62 77 78 75 92 79V23C78 '
+        '19 62 20 50 30Z',
+        _teal,
+      )
+      ..fill('M50 33C39 25 26 24 14 27V72C27 69 40 71 50 79Z', Colors.white)
+      ..fill('M50 33C61 25 74 24 86 27V72C73 69 60 71 50 79Z', _paper)
+      ..line('M50 33V79', _tealLight, 2.5)
+      ..line(
+        'M22 39Q32 37 42 42M22 49Q32 47 42 52M22 59Q32 57 38 60',
+        _tealLight,
+        3.6,
+      )
+      ..star(68, 49, _gold, scale: 1.05);
   }
 
   void _star(Canvas canvas, Offset center, double r, Color color) {

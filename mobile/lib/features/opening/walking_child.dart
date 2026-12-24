@@ -13,7 +13,8 @@ class WalkingChild {
 
   final ChildGender gender;
 
-  static const double _scale = 1.44;
+  /// How big the figure is on the board of the opening.
+  static const double scale = 1.44;
 
   /// Where the star waits in the sky, and its scale there.
   static const Offset starInSky = Offset(86, 250);
@@ -27,13 +28,13 @@ class WalkingChild {
     final bounce = 2 * math.sin(gait.stepShare * math.pi) * walking;
     final hip = Offset(
       gait.hip.dx,
-      gait.hip.dy - _scale * (61 + bounce + 5.4 * gait.stopped),
+      gait.hip.dy - scale * (61 + bounce + 5.4 * gait.stopped),
     );
 
     canvas
       ..save()
       ..translate(hip.dx, hip.dy)
-      ..scale(_scale);
+      ..scale(scale);
     ChildFigure(gender).paint(canvas, _poseAt(time, gait, hip));
     canvas.restore();
   }
@@ -48,7 +49,7 @@ class WalkingChild {
     final isLaughing = hasStar > 0.5;
 
     FootPose foot(int index) {
-      final ground = (gait.feet[index] - hip) / _scale;
+      final ground = (gait.feet[index] - hip) / scale;
       return (
         // The ankle is above the sole and a little behind the toes.
         ankle: ground + const Offset(3, -10),
@@ -76,13 +77,13 @@ class WalkingChild {
   HeldStar _star(double time, Offset hip) {
     const end = OpeningTimes.walkEnd;
     final share = easeInOut(part(time, end + 0.3, end + 1.25));
-    final inSky = (starInSky - hip) / _scale;
+    final inSky = (starInSky - hip) / scale;
     return (
       center: Offset(
         mix(inSky.dx, -32, share),
         mix(inSky.dy, -23, share) - math.sin(share * math.pi) * 8,
       ),
-      scale: mix(starScale / _scale, 1.95, share),
+      scale: mix(starScale / scale, 1.95, share),
       turn: mix(starTurn(time), -8, share),
     );
   }

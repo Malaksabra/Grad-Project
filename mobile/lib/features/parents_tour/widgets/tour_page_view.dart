@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 
+import '../../Home/child_map/child_place.dart';
+import '../../Home/child_map/place_art.dart';
 import '../../child_profile/character/child_friend.dart';
 import '../../child_profile/character/child_pose.dart';
 import '../../Home/home_style.dart';
@@ -69,7 +71,7 @@ class _TourPicture extends StatelessWidget {
           color: ParentsTourStyle.accent,
         ),
       ),
-      TourChildPagePreview() => const _RoundFrame(child: _ChildPageCircles()),
+      TourChildPagePreview() => const _RoundFrame(child: _ChildPagePlaces()),
       TourHandOver(:final childIcon) => _RoundFrame(
         child: _HandOver(childIcon: childIcon),
       ),
@@ -133,65 +135,31 @@ class _HandOver extends StatelessWidget {
   }
 }
 
-/// The six circles of the child's page, in two rows of three.
-class _ChildPageCircles extends StatelessWidget {
-  const _ChildPageCircles();
+/// The three places of the child's map, laid out like the real page.
+class _ChildPagePlaces extends StatelessWidget {
+  const _ChildPagePlaces();
+
+  static const Widget _tree = SizedBox.square(
+    dimension: ParentsTourStyle.previewPlaceSize,
+    child: PlaceArt(ChildPlace.talking),
+  );
+  static const Widget _house = SizedBox.square(
+    dimension: ParentsTourStyle.previewPlaceSize,
+    child: PlaceArt(ChildPlace.myDay),
+  );
+  static const Widget _tent = SizedBox.square(
+    dimension: ParentsTourStyle.previewPlaceSize,
+    child: PlaceArt(ChildPlace.playing),
+  );
 
   @override
   Widget build(BuildContext context) {
-    const circles = ParentsTourStyle.childPageCircles;
-    const perRow = 3;
-
-    return ExcludeSemantics(
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          for (var start = 0; start < circles.length; start += perRow)
-            Padding(
-              padding: const EdgeInsets.all(ParentsTourStyle.previewGap / 2),
-              child: Row(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  for (final circle in circles.skip(start).take(perRow))
-                    _SmallCircle(
-                      color: circle.color,
-                      background: circle.background,
-                      icon: circle.icon,
-                    ),
-                ],
-              ),
-            ),
-        ],
-      ),
-    );
-  }
-}
-
-class _SmallCircle extends StatelessWidget {
-  const _SmallCircle({
-    required this.color,
-    required this.background,
-    required this.icon,
-  });
-
-  final Color color;
-  final Color background;
-  final IconData icon;
-
-  @override
-  Widget build(BuildContext context) {
-    return Container(
-      width: ParentsTourStyle.previewCircleSize,
-      height: ParentsTourStyle.previewCircleSize,
-      margin: const EdgeInsets.symmetric(
-        horizontal: ParentsTourStyle.previewGap / 2,
-      ),
-      decoration: BoxDecoration(
-        shape: BoxShape.circle,
-        color: background,
-        border: Border.all(color: color, width: 2),
-      ),
-      child: Icon(icon, size: ParentsTourStyle.previewIconSize, color: color),
+    return const Column(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        _tent,
+        Row(mainAxisSize: MainAxisSize.min, children: [_house, _tree]),
+      ],
     );
   }
 }

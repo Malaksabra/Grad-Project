@@ -34,8 +34,8 @@ class TourIcon extends TourPicture {
   final IconData icon;
 }
 
-/// A small drawing of the child's page: a big circle holding its colored
-/// circles, so the parents recognise the page when it opens.
+/// A small drawing of the child's page: the three places of its map,
+/// so the parents recognise the page when it opens.
 class TourChildPagePreview extends TourPicture {
   const TourChildPagePreview();
 }
